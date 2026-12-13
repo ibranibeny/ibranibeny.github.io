@@ -1,0 +1,356 @@
+1
+00:00:00,550 --> 00:00:07,533
+This is a walkthrough of billing GitHub Copilot to an Azure subscription, and of how Copilot licensing works today.
+
+2
+00:00:07,533 --> 00:00:16,682
+The screens are re-created from the real GitHub, Microsoft and Azure portals, checked on the ninth of December 2026, with Contoso sample names.
+
+3
+00:00:16,982 --> 00:00:18,739
+First, the architecture.
+
+4
+00:00:18,739 --> 00:00:20,497
+It has four parts.
+
+5
+00:00:20,497 --> 00:00:24,081
+Your GitHub enterprise or organization is the control plane.
+
+6
+00:00:24,081 --> 00:00:31,164
+It holds the seats, the Copilot policies and the budgets, and it stores the ID of the Azure subscription that pays.
+
+7
+00:00:31,164 --> 00:00:37,621
+In your Microsoft Entra tenant, an admin consents once to GitHub's Subscription Permission Validation app,
+
+8
+00:00:37,621 --> 00:00:44,401
+which lets GitHub see, through Azure Resource Manager, which subscriptions the person connecting owns.
+
+9
+00:00:44,401 --> 00:00:54,298
+Developers use Copilot from their IDE, the CLI or github.com, and GitHub's Copilot service measures that work in AI credits.
+
+10
+00:00:54,298 --> 00:00:57,940
+Finally, the Azure subscription is the billing target.
+
+11
+00:00:57,940 --> 00:01:06,928
+GitHub sends usage to Azure every day, where it shows up in Cost Management and on your invoice, and counts toward any Azure consumption commitment.
+
+12
+00:01:07,556 --> 00:01:10,337
+Before you start, sort out three things.
+
+13
+00:01:10,337 --> 00:01:16,529
+The person connecting must own the GitHub organization or enterprise, and be an Owner of the Azure subscription.
+
+14
+00:01:16,529 --> 00:01:20,715
+Someone has to be able to grant tenant-wide consent in Entra ID.
+
+15
+00:01:20,715 --> 00:01:24,031
+And the subscription must be a type GitHub accepts.
+
+16
+00:01:24,031 --> 00:01:30,675
+Enterprise Agreement and Microsoft Customer Agreement subscriptions aren't on GitHub's exclusion list.
+
+17
+00:01:30,675 --> 00:01:37,933
+Free trial, student, Azure Pass, Visual Studio and, according to GitHub's table, Pay-As-You-Go offers are.
+
+18
+00:01:37,933 --> 00:01:44,266
+One more catch: if Copilot is already paid by credit card or PayPal, it can't be moved to Azure.
+
+19
+00:01:44,883 --> 00:01:47,417
+The walkthrough starts in the Azure portal.
+
+20
+00:01:47,417 --> 00:01:53,768
+Open Subscriptions, pick the one that will pay, and copy its subscription ID from Essentials.
+
+21
+00:01:53,768 --> 00:01:56,216
+Check that My role says Owner.
+
+22
+00:01:56,216 --> 00:02:04,299
+Then look at the consent settings in the Entra admin center, so you know whether a regular user can consent, or an admin has to.
+
+23
+00:02:04,897 --> 00:02:06,457
+Now connect it.
+
+24
+00:02:06,457 --> 00:02:11,554
+In GitHub, open Settings, Billing and licensing, Payment information.
+
+25
+00:02:11,554 --> 00:02:15,553
+Under Metered billing via Azure, click Add Azure Subscription.
+
+26
+00:02:15,553 --> 00:02:18,804
+Microsoft sign-in asks you to choose an account.
+
+27
+00:02:18,804 --> 00:02:26,574
+The Permissions requested screen lists three permissions for GitHub Subscription Permission Validation, published by GitHub.
+
+28
+00:02:26,574 --> 00:02:31,645
+An admin can tick Consent on behalf of your organization, and accept.
+
+29
+00:02:31,645 --> 00:02:34,506
+Then you pick the subscription and connect it.
+
+30
+00:02:35,135 --> 00:02:37,821
+With Azure connected, turn on Copilot.
+
+31
+00:02:37,821 --> 00:02:43,875
+On the Licensing page, choose Sign up for Copilot Business, at nineteen dollars per user per month.
+
+32
+00:02:43,875 --> 00:02:50,163
+Then, under Copilot, Access, decide who gets it: all members, or selected members and teams.
+
+33
+00:02:50,163 --> 00:02:54,990
+A seat is billed from the moment you assign it, pro rata for the rest of the month.
+
+34
+00:02:55,614 --> 00:02:57,864
+Next, the guardrails.
+
+35
+00:02:57,864 --> 00:03:02,259
+In Copilot policies, decide on AI credit paid usage.
+
+36
+00:03:02,259 --> 00:03:10,617
+It's on by default, so work carries on after the included credits run out, and that extra usage is billed.
+
+37
+00:03:10,617 --> 00:03:19,336
+Then create an AI credits budget under Budgets and alerts, and keep Stop usage when budget limit is reached ticked.
+
+38
+00:03:19,336 --> 00:03:22,618
+Without it, a budget only sends alerts.
+
+39
+00:03:23,212 --> 00:03:30,139
+To check it's working, the AI usage page shows how many included credits have been used and when the pool resets.
+
+40
+00:03:30,139 --> 00:03:36,325
+In Azure, Cost analysis on the subscription shows the GitHub charges after the first billing cycle.
+
+41
+00:03:37,019 --> 00:03:40,832
+On an enterprise the steps are much the same, with a few differences.
+
+42
+00:03:40,832 --> 00:03:44,646
+You connect Azure on the enterprise's own Payment information page.
+
+43
+00:03:44,646 --> 00:03:50,647
+You turn on Copilot Business or Copilot Enterprise for each organization from Licensing.
+
+44
+00:03:50,647 --> 00:03:53,831
+The paid usage policy sits under AI controls.
+
+45
+00:03:53,831 --> 00:03:58,053
+And each cost center can be billed to its own Azure subscription.
+
+46
+00:03:58,649 --> 00:04:00,846
+Now the licensing model.
+
+47
+00:04:00,846 --> 00:04:05,338
+Copilot for organizations is a seat charge plus AI credits.
+
+48
+00:04:05,338 --> 00:04:11,653
+Copilot Business costs nineteen dollars and includes 1,900 credits per user per month.
+
+49
+00:04:11,653 --> 00:04:15,517
+Copilot Enterprise costs thirty-nine dollars and includes 3,900.
+
+50
+00:04:15,517 --> 00:04:17,274
+One credit is worth one cent.
+
+51
+00:04:17,274 --> 00:04:26,662
+The credits are pooled across the organization or enterprise, so heavy users draw on what lighter users leave.
+
+52
+00:04:26,662 --> 00:04:33,302
+The pool resets at midnight UTC on the first of every month, and unused credits don't carry over.
+
+53
+00:04:33,302 --> 00:04:37,530
+Code completions and next edit suggestions don't use credits at all.
+
+54
+00:04:38,135 --> 00:04:41,783
+Eligible enterprises can also choose Copilot access.
+
+55
+00:04:41,783 --> 00:04:50,735
+Users with a GitHub Enterprise Cloud licence pay no seat charge, but there are no included credits, so every credit is paid usage.
+
+56
+00:04:50,735 --> 00:04:56,718
+Budgets can be set per user, per cost center, per organization and for the whole enterprise.
+
+57
+00:04:57,318 --> 00:05:01,080
+So what happens if the credits run out before the end of the month?
+
+58
+00:05:01,080 --> 00:05:03,043
+You don't buy more credits.
+
+59
+00:05:03,043 --> 00:05:10,615
+If AI credit paid usage is on, people simply keep working, at one cent per credit, billed through Azure the following month.
+
+60
+00:05:10,615 --> 00:05:16,626
+If it's off, or a budget with Stop usage has been reached, credit-based features such as Copilot Chat,
+
+61
+00:05:16,626 --> 00:05:22,199
+the CLI and the cloud agent stop until the first of the month, unless you lift the limit.
+
+62
+00:05:22,199 --> 00:05:24,772
+Code completions keep working either way.
+
+63
+00:05:25,381 --> 00:05:27,972
+Here's how to get people working again.
+
+64
+00:05:27,972 --> 00:05:30,355
+It's the twenty-second of December.
+
+65
+00:05:30,355 --> 00:05:36,415
+Contoso has fifty Copilot Business seats, so a pool of ninety-five thousand credits.
+
+66
+00:05:36,415 --> 00:05:43,155
+AI usage shows the pool fully used, and additional usage has reached its one hundred dollar budget.
+
+67
+00:05:43,155 --> 00:05:49,370
+In Copilot policies, AI credit paid usage is enabled, so the block comes from the budget.
+
+68
+00:05:49,971 --> 00:05:51,892
+Open Budgets and alerts.
+
+69
+00:05:51,892 --> 00:05:56,872
+The AI credits budget is at a hundred percent, and usage is blocked.
+
+70
+00:05:56,872 --> 00:05:59,058
+Click the three dots, then Edit.
+
+71
+00:05:59,058 --> 00:06:05,658
+At five thousand credits a day, the last ten days need about fifty thousand credits, which is five hundred dollars.
+
+72
+00:06:05,658 --> 00:06:11,856
+So raise the budget from one hundred to six hundred dollars, keep Stop usage ticked, and save.
+
+73
+00:06:11,856 --> 00:06:14,693
+Usage resumes once the budget is increased.
+
+74
+00:06:15,298 --> 00:06:19,790
+If one developer is still blocked, their own user-level budget is the limit.
+
+75
+00:06:19,790 --> 00:06:24,119
+They can ask for more, and the request shows up under Requests from members.
+
+76
+00:06:24,119 --> 00:06:27,569
+Set a new amount and click Approve and increase.
+
+77
+00:06:27,569 --> 00:06:35,480
+Adding seats grows the pool straight away too, but GitHub says a new seat's credits may be prorated, and the seat is billed to the end of the month.
+
+78
+00:06:35,480 --> 00:06:39,732
+So add seats for new people, not as a way to buy credits.
+
+79
+00:06:40,336 --> 00:06:44,111
+Back on AI usage, additional usage is moving again.
+
+80
+00:06:44,111 --> 00:06:50,158
+It's sent to Azure every day and charged on the first of January, when the pool refills.
+
+81
+00:06:50,158 --> 00:06:54,982
+Budgets are monthly, so remember to lower it again if December was a one-off.
+
+82
+00:06:54,982 --> 00:06:59,425
+The mid-month check in the calculator does this sum with your own numbers.
+
+83
+00:07:00,047 --> 00:07:03,059
+The cost calculator estimates a whole month.
+
+84
+00:07:03,059 --> 00:07:07,445
+Fifty Business users averaging 2,600 credits each come to nine hundred and
+
+85
+00:07:07,445 --> 00:07:12,424
+fifty dollars in seats, plus three hundred and fifty dollars beyond the pool.
+
+86
+00:07:12,424 --> 00:07:14,605
+Thirteen hundred dollars in total.
+
+87
+00:07:15,213 --> 00:07:22,331
+Last, the troubleshooting table covers the common errors, and the verification ledger shows what was checked live and
+
+88
+00:07:22,331 --> 00:07:30,721
+what still needs testing in your proof of concept, such as whether self-service activation works for an Azure-only organization.
+
+89
+00:07:30,721 --> 00:07:33,837
+Every claim in the guide links to its source.
+
