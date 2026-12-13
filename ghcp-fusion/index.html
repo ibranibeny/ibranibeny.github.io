@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GitHub Copilot L400 · AI Models &amp; Copilot Fusion — interactive flows</title>
+<meta name="description" content="Twelve clickable, animated flows that explain GitHub Copilot, its AI models and Copilot Fusion: life of a prompt, the agent loop, issue to pull request, AI credits, how Fusion picks a model, execution patterns, cache-aware routing, custom agents and agent skills, and savings.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GitHub Copilot L400 · AI Models &amp; Copilot Fusion — interactive flows">
+<meta property="og:description" content="Twelve clickable, animated flows that explain GitHub Copilot, its AI models and Copilot Fusion: life of a prompt, the agent loop, issue to pull request, AI credits, how Fusion picks a model, execution patterns, cache-aware routing, custom agents and agent skills, and savings.">
+<meta property="og:url" content="https://ibranibeny.github.io/ghcp-fusion/">
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#0D1117;height:100%;width:100%}
+body{color:#E6EDF3;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.ghf-host{position:relative;overflow:hidden;background:#0D1117}
+.stg{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;background:#0D1117;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#E6EDF3}
+.stg *{box-sizing:border-box}
+.stg .mono{font-family:Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace}
+.hdr{position:absolute;left:40px;top:22px}
+.eb{font:600 18px/1.2 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;color:#3FB950;letter-spacing:3px;text-transform:uppercase;white-space:nowrap}
+.ttl{margin:8px 0 0 0;font-size:40px;line-height:1.2;font-weight:600;color:#E6EDF3;white-space:nowrap}
+.ctl{position:absolute;right:40px;top:26px;display:flex;gap:6px}
+.stg button{font:600 18px/1 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#E6EDF3;background:#1C2128;border:1px solid #30363D;border-radius:6px;height:44px;padding:0 12px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.stg button:hover{border-color:#58A6FF}
+.stg button:focus-visible{outline:2px solid #58A6FF;outline-offset:2px}
+.stg button.pri{background:#238636;border-color:#238636;color:#fff}
+.stg button.on{background:#238636;border-color:#238636;color:#fff}
+.nav{position:absolute;left:40px;right:40px;top:114px;height:44px;display:flex;align-items:center;gap:10px}
+.dots{display:flex;gap:6px}
+.stg button.dot{width:38px;height:38px;padding:0;border-radius:50%;font:700 18px/1 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;background:#161B22;color:#8B949E}
+.stg button.dot.vis{background:#1C2128;border-color:#238636;color:#E6EDF3}
+.stg button.dot.cur{background:#238636;border-color:#3FB950;color:#fff}
+.stepno{font:600 18px/1 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;color:#A8B3BF;margin-left:8px;white-space:nowrap}
+.sel{margin-left:auto;display:flex;gap:18px;align-items:center}
+.seg{display:flex;align-items:center;gap:0}
+.seg .sl{font-size:18px;color:#8B949E;margin-right:10px;white-space:nowrap}
+.stg .seg button{height:38px;border-radius:0;margin-left:-1px;padding:0 12px;font-weight:600}
+.stg .seg button:first-of-type{border-radius:6px 0 0 6px;margin-left:0}
+.stg .seg button:last-of-type{border-radius:0 6px 6px 0}
+.stg .seg button[aria-pressed=true]{background:#238636;border-color:#238636;color:#fff;position:relative;z-index:1}
+.dia{position:absolute;left:0;top:0;width:1600px;height:900px;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;overflow:hidden}
+.dia text{dominant-baseline:auto}
+.ovl{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.ovl>*{pointer-events:auto}
+.cap{position:absolute;left:40px;right:40px;top:746px;height:116px;background:#161B22;border:1px solid #30363D;border-radius:6px;display:flex;align-items:center;gap:22px;padding:0 24px}
+.capn{font:700 44px/1 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;color:#3FB950;min-width:64px;text-align:center}
+.capt{flex:1;min-width:0}
+.caph{font-size:26px;line-height:1.25;font-weight:700;color:#E6EDF3;margin:0 0 4px 0}
+.capb{font-size:20px;line-height:1.3;color:#A8B3BF;margin:0}
+.src{position:absolute;left:40px;right:40px;top:868px;font-size:16px;line-height:1.3;color:#8B949E;white-space:nowrap;overflow:hidden}
+.pop{position:absolute;width:420px;background:#1C2128;border:2px solid #58A6FF;border-radius:6px;padding:14px 18px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pop[hidden]{display:none}
+.pop h3{margin:0 0 6px 0;font-size:22px;line-height:1.25;color:#E6EDF3}
+.pop p{margin:0;font-size:18px;line-height:1.35;color:#A8B3BF}
+.pop .pk{margin-top:8px;font-size:16px;color:#8B949E}
+.hp{position:absolute;font-size:18px;line-height:1.3;color:#A8B3BF}
+.sld{position:absolute;display:flex;flex-direction:column;gap:4px;background:#161B22;border:1px solid #30363D;border-radius:6px;padding:8px 14px}
+.sld label{font-size:18px;line-height:1.25;color:#A8B3BF;white-space:nowrap}
+.sld label b{color:#E6EDF3;font-family:Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace}
+.sld input{width:100%;margin:0;accent-color:#3FB950;height:22px;cursor:pointer}
+.nd{cursor:pointer;outline:none}
+.nd .nb{fill:#161B22;stroke:#30363D;stroke-width:1.5;transition:fill .3s,stroke .3s,stroke-width .3s}
+.nd:hover .nb,.nd:focus-visible .nb{stroke:#58A6FF;stroke-width:2.5}
+.nd.act .nb{fill:#102A1A;stroke:#3FB950;stroke-width:3}
+.nd.act:hover .nb,.nd.act:focus-visible .nb{stroke:#7EE787}
+.nd.done .nb{fill:#1C2128;stroke:#238636;stroke-width:2}
+.nd.pend text{fill:#8B949E}
+.nd.pend .ich{fill:#161B22}
+.nd text,.bx text{transition:fill .3s}
+.nd .bdg,.nd .chk{display:none}
+.nd.act .bdg{display:inline}
+.nd.done .chk{display:inline}
+.nd .bdg text,.nd .chk text{fill:#0D1117}
+.nd .chk text{fill:#fff}
+.halo{fill:none;stroke:#3FB950;stroke-width:3;opacity:0;pointer-events:none}
+.halo.pulse{animation:ghfpulse .75s ease-out 1}
+@keyframes ghfpulse{0%{opacity:.95;stroke-width:3}100%{opacity:0;stroke-width:18}}
+.eg{fill:none;stroke:#484F58;stroke-width:2.5;transition:stroke .3s}
+.eg.on{stroke:#58A6FF;stroke-width:3}
+.eg.on.ok{stroke:#3FB950}
+.eg.on.warn{stroke:#F0883E}
+.egl{fill:#8B949E}
+.egl.on{fill:#58A6FF}
+.vw{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.vw.on{opacity:1;visibility:visible;transition:opacity .3s}
+.row{cursor:pointer}
+.row:hover .rr{stroke:#58A6FF}
+.row:focus-visible .rr{stroke:#58A6FF;stroke-width:2.5}
+.row{outline:none}
+.bar{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.stg *,.stg *::before{transition:none!important;animation:none!important}}
+.stg.rm *{transition:none!important;animation:none!important}
+.hdr,.ctl,.nav,.cap,.src{z-index:5}
+.dia{z-index:1}
+.ovl{z-index:3}
+
+body{display:flex;flex-direction:column;height:100vh}
+#top{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:6px 12px;background:#161B22;border-bottom:1px solid #30363D}
+#top h1{margin:0;font-size:16px;font-weight:600;color:#E6EDF3;white-space:nowrap;margin-right:8px}
+#top nav{display:contents}
+.grp{display:flex;align-items:center;gap:3px}
+.grp .gl{font:600 16px Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;color:#3FB950;margin-right:4px;white-space:nowrap}
+.tab{font:600 16px "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#A8B3BF;background:#0D1117;border:1px solid #30363D;border-radius:6px;padding:2px 8px;cursor:pointer;white-space:nowrap}
+.tab:hover{border-color:#58A6FF;color:#E6EDF3}
+.tab[aria-selected=true]{background:#238636;border-color:#238636;color:#fff}
+.tab b{font-family:Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;margin-right:5px}
+#host{flex:1 1 auto;position:relative;overflow:hidden;background:#0D1117}
+
+</style>
+</head>
+<body>
+<header id="top"><h1>GitHub Copilot L400 · AI Models &amp; Copilot Fusion — interactive flows</h1><nav role="tablist" aria-label="Flows"><div class="grp" role="group" aria-label="01 Foundations"><span class="gl">01 Foundations</span><button type="button" class="tab" role="tab" id="tab-1" data-flow="1" aria-selected="false" aria-label="Flow 1: Prompt flow"><b>1</b>Prompt flow</button><button type="button" class="tab" role="tab" id="tab-2" data-flow="2" aria-selected="false" aria-label="Flow 2: Agent loop"><b>2</b>Agent loop</button><button type="button" class="tab" role="tab" id="tab-3" data-flow="3" aria-selected="false" aria-label="Flow 3: Issue → PR"><b>3</b>Issue → PR</button></div><div class="grp" role="group" aria-label="02 AI models"><span class="gl">02 AI models</span><button type="button" class="tab" role="tab" id="tab-4" data-flow="4" aria-selected="false" aria-label="Flow 4: AI credits"><b>4</b>AI credits</button><button type="button" class="tab" role="tab" id="tab-5" data-flow="5" aria-selected="false" aria-label="Flow 5: Model choice"><b>5</b>Model choice</button></div><div class="grp" role="group" aria-label="04 How to use"><span class="gl">04 How to use</span><button type="button" class="tab" role="tab" id="tab-9" data-flow="9" aria-selected="false" aria-label="Flow 9: Rollout"><b>9</b>Rollout</button><button type="button" class="tab" role="tab" id="tab-11" data-flow="11" aria-selected="false" aria-label="Flow 11: Agents & skills"><b>11</b>Agents &amp; skills</button></div><div class="grp" role="group" aria-label="05 How it works"><span class="gl">05 How it works</span><button type="button" class="tab" role="tab" id="tab-6" data-flow="6" aria-selected="false" aria-label="Flow 6: Routing"><b>6</b>Routing</button><button type="button" class="tab" role="tab" id="tab-7" data-flow="7" aria-selected="false" aria-label="Flow 7: Patterns"><b>7</b>Patterns</button><button type="button" class="tab" role="tab" id="tab-8" data-flow="8" aria-selected="false" aria-label="Flow 8: Cache"><b>8</b>Cache</button><button type="button" class="tab" role="tab" id="tab-12" data-flow="12" aria-selected="false" aria-label="Flow 12: Fusion picks"><b>12</b>Fusion picks</button></div><div class="grp" role="group" aria-label="06 Savings"><span class="gl">06 Savings</span><button type="button" class="tab" role="tab" id="tab-10" data-flow="10" aria-selected="false" aria-label="Flow 10: Savings"><b>10</b>Savings</button></div></nav></header>
+<main id="host" class="ghf-host"></main>
+<script>
+var GHF = (function () {
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+var C = { bg: '#0D1117', card: '#161B22', raised: '#1C2128', border: '#30363D', ink: '#E6EDF3', muted: '#A8B3BF', dim: '#8B949E', green: '#3FB950', dgreen: '#238636', tint: '#102A1A', blue: '#58A6FF', orange: '#F0883E', purple: '#BC8CFF', edge: '#484F58', panel: '#11161D', otint: '#2A1D10', ptint: '#211A33', btint: '#0F2236' };
+var FONT = '"Segoe UI", system-ui, -apple-system, Arial, sans-serif';
+var MONO = 'Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace';
+var flows = [];
+var cvx = document.createElement('canvas').getContext('2d');
+function tw(str, size, weight, mono, ls) {
+cvx.font = (weight || 400) + ' ' + size + 'px ' + (mono ? MONO : FONT);
+return cvx.measureText(str).width + (ls || 0) * str.length;
+}
+function wrap(str, w, size, weight, mono, ls) {
+var out = [];
+String(str).split('\n').forEach(function (para) {
+var words = para.split(' '), line = '';
+words.forEach(function (wd) {
+var t = line ? line + ' ' + wd : wd;
+if (line && tw(t, size, weight, mono, ls) > w) { out.push(line); line = wd; } else line = t;
+});
+out.push(line);
+});
+return out;
+}
+function el(tag, attrs, parent, text) {
+var e = document.createElementNS(NS, tag);
+if (attrs) for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+if (text != null) e.textContent = text;
+if (parent) parent.appendChild(e);
+return e;
+}
+function h(tag, attrs, parent, text) {
+var e = document.createElement(tag);
+if (attrs) for (var k in attrs) if (attrs[k] != null) {
+if (k === 'class') e.className = attrs[k];
+else if (k === 'style') e.style.cssText = attrs[k];
+else e.setAttribute(k, attrs[k]);
+}
+if (text != null) e.textContent = text;
+if (parent) parent.appendChild(e);
+return e;
+}
+function res(v, S) { return typeof v === 'function' ? v(S) : v; }
+function fmtN(v, d) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+function svgText(p, x, y, str, o) {
+o = o || {};
+var t = el('text', { x: x, y: y, 'font-size': o.size || 18, 'font-weight': o.weight || 400, fill: o.fill || C.ink, 'text-anchor': o.anchor || null, 'letter-spacing': o.ls || null, 'class': (o.mono ? 'mono ' : '') + (o.cls || ''), 'data-nobox': o.nobox ? '1' : null }, p, str);
+return t;
+}
+function block(p, x, y, w, items, o) {
+o = o || {};
+var lines = [], hgt = 0;
+items.forEach(function (it, i) {
+if (it == null) return;
+var size = it.size || 18, lh = it.lh || Math.round(size * 1.3);
+var ww = (i === 0 && o.firstW) ? o.firstW : w;
+var ls = wrap(it.t, ww, size, it.weight, it.mono, it.ls);
+var gap = i ? (it.gap != null ? it.gap : 6) : 0;
+hgt += gap;
+ls.forEach(function (ln) { lines.push({ ln: ln, it: it, y: hgt + size * 0.95, size: size }); hgt += lh; });
+hgt -= (lh - size * 1.18);
+});
+var y0 = o.vcenter != null ? o.vcenter - hgt / 2 : y;
+var els = lines.map(function (L) {
+var it = L.it;
+return svgText(p, o.align === 'middle' ? x + w / 2 : x, Math.round(y0 + L.y), L.ln, { size: L.size, weight: it.weight, fill: it.fill || C.ink, mono: it.mono, ls: it.ls, anchor: o.align === 'middle' ? 'middle' : null, cls: it.cls });
+});
+return { bottom: y0 + hgt, height: hgt, els: els };
+}
+function mount(def, host, opts) {
+opts = opts || {};
+var rmq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+var rm = !!(rmq && rmq.matches);
+var S = def.init ? def.init() : {};
+var secs = def.tabs || [{ name: null, steps: def.steps, overview: def.overview }];
+var st = { sec: 0, step: 0, auto: false };
+var nodes = {}, nodeOrder = [], edges = {}, ctrls = [], timers = [], frameFns = [], packets = [], tl = null, tlStart = 0, prevAct = {};
+var raf = 0, autoT = 0, destroyed = false;
+var stage = h('div', { 'class': 'stg', role: 'application', 'aria-label': def.eyebrow + ' — ' + def.title }, host);
+if (rm) stage.classList.add('rm');
+var hdr = h('div', { 'class': 'hdr' }, stage);
+h('div', { 'class': 'eb' }, hdr, def.eyebrow);
+var ttl = h('h1', { 'class': 'ttl' }, hdr, def.title);
+var ctl = h('div', { 'class': 'ctl' }, stage);
+var bPrev = h('button', { type: 'button', 'aria-label': 'Previous step', 'data-bx': '1' }, ctl, '◀ Prev');
+var bNext = h('button', { type: 'button', 'aria-label': 'Next step', 'class': 'pri', 'data-bx': '1' }, ctl, 'Next ▶');
+var bAuto = h('button', { type: 'button', 'aria-label': 'Play automatically', 'aria-pressed': 'false', 'data-bx': '1' }, ctl, '▶ Auto');
+var bReset = h('button', { type: 'button', 'aria-label': 'Reset to the overview', 'data-bx': '1' }, ctl, '↺ Reset');
+var nav = h('div', { 'class': 'nav' }, stage);
+var dots = h('div', { 'class': 'dots', role: 'group', 'aria-label': 'Steps' }, nav);
+var stepno = h('div', { 'class': 'stepno' }, nav);
+var sel = h('div', { 'class': 'sel' }, nav);
+var svg = el('svg', { 'class': 'dia', viewBox: '0 0 1600 900', width: 1600, height: 900, role: 'group', 'aria-label': def.title }, stage);
+var defs = el('defs', null, svg);
+var uid = 'g' + Math.random().toString(36).slice(2, 7);
+[['n', C.edge], ['on', C.blue], ['ok', C.green], ['warn', C.orange]].forEach(function (m) {
+var mk = el('marker', { id: uid + m[0], viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 4.5, markerHeight: 4.5, orient: 'auto-start-reverse', markerUnits: 'strokeWidth' }, defs);
+el('path', { d: 'M0,0 L10,5 L0,10 z', fill: m[1] }, mk);
+});
+var gBack = el('g', null, svg), gEdges = el('g', null, svg), gNodes = el('g', null, svg), gTop = el('g', null, svg);
+var ovl = h('div', { 'class': 'ovl' }, stage);
+var cap = h('div', { 'class': 'cap', 'aria-live': 'polite', 'data-bx': '1' }, stage);
+var capn = h('div', { 'class': 'capn', 'aria-hidden': 'true' }, cap);
+var capt = h('div', { 'class': 'capt' }, cap);
+var caph = h('div', { 'class': 'caph' }, capt);
+var capb = h('div', { 'class': 'capb' }, capt);
+var srcEl = h('div', { 'class': 'src', 'data-bx': '1' }, stage, def.source);
+var pop = h('div', { 'class': 'pop', hidden: '', role: 'dialog', 'aria-label': 'Details', 'data-bx': '1' }, stage);
+var popH = h('h3', null, pop), popP = h('p', null, pop), popK = h('div', { 'class': 'pk' }, pop, 'Esc or click elsewhere to close');
+var gPk;
+function steps() { return secs[st.sec].steps; }
+function N() { return steps().length; }
+var api = {
+C: C, el: el, h: h, wrap: wrap, tw: tw, block: block, fmt: fmtN, svg: svg, back: gBack, top: gTop, layer: gNodes, ovl: ovl, stage: stage, nav: sel,
+get S() { return S; }, get step() { return st.step; }, get sec() { return st.sec; }, get rm() { return rm; }, get stepCount() { return N(); },
+text: svgText,
+bullets: function (p, x, y, w, arr, o) {
+o = o || {}; var yy = y, size = o.size || 20;
+arr.forEach(function (t, i) {
+if (i) yy += o.gap != null ? o.gap : 10;
+var r = block(p, x + 22, yy, w - 22, [{ t: t, size: size, fill: o.fill || C.ink }]);
+el('rect', { x: x + 2, y: yy + size * 0.38, width: 8, height: 8, fill: o.mark || C.green }, p);
+yy = r.bottom;
+});
+return yy;
+},
+clear: function (g) { while (g.firstChild) g.removeChild(g.firstChild); return g; },
+render: function () { render(true); },
+go: function (k) { go(k); },
+later: function (fn, ms) { var t = setTimeout(fn, rm ? 0 : ms); timers.push(t); return t; },
+onFrame: function (fn) { frameFns.push(fn); },
+show: function (e, on) { if (e) e.classList[on ? 'add' : 'remove']('on'); },
+box: function (o) {
+var g = el('g', { 'data-bx': '1', 'class': 'bx ' + (o.cls || '') }, o.parent || gNodes);
+var r = el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, rx: o.rx == null ? 6 : o.rx, fill: o.fill || C.card, stroke: o.stroke || C.border, 'stroke-width': o.sw || 1.5, 'data-box': '1', 'stroke-dasharray': o.dash || null }, g);
+g.rect = r;
+return g;
+},
+chip: function (p, x, y, w, hh, str, o) {
+o = o || {};
+var g = el('g', { 'data-bx': '1' }, p);
+el('rect', { x: x, y: y, width: w, height: hh, rx: 4, fill: o.fill || C.raised, stroke: o.stroke || C.border, 'stroke-width': o.sw || 1.5, 'data-box': '1', 'class': o.cls || 'ich' }, g);
+var t = svgText(g, o.align === 'start' ? x + 12 : x + w / 2, y + hh / 2 + (o.size || 18) * 0.35, str, { size: o.size || 18, weight: o.weight || 600, fill: o.color || C.ink, anchor: o.align === 'start' ? null : 'middle', mono: o.mono, ls: o.ls });
+g.t = t;
+return g;
+},
+node: function (o) {
+if (o.points) { o.x = o.bbox[0]; o.y = o.bbox[1]; o.w = o.bbox[2]; o.h = o.bbox[3]; }
+var g = el('g', { 'class': 'nd', id: uid + '-' + o.id, 'data-bx': '1', tabindex: 0, role: 'button', 'aria-label': (o.aria || o.title || o.tag) + ' — show details' }, o.parent || gNodes);
+var shape;
+if (o.points) shape = el('polygon', { points: o.points, 'class': 'nb', 'data-box': '1' }, g);
+else shape = el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, rx: o.rx == null ? 6 : o.rx, 'class': 'nb', 'data-box': '1' }, g);
+var halo = o.points ? el('polygon', { points: o.points, 'class': 'halo' }, g) : el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, rx: o.rx == null ? 6 : o.rx, 'class': 'halo' }, g);
+var pad = o.pad || 16, items = [];
+if (o.tag) items.push({ t: o.tag, size: 18, weight: 600, mono: true, ls: o.tagLs != null ? o.tagLs : 2, fill: o.tagFill || C.green });
+if (o.title) items.push({ t: o.title, size: o.titleSize || 22, weight: 700, fill: o.titleFill || C.ink, gap: 4 });
+(o.lines || []).forEach(function (L) { items.push(typeof L === 'string' ? { t: L, size: o.bodySize || 18, fill: C.muted } : L); });
+var cx = o.bx != null ? o.bx : o.x + pad, cw = o.bw != null ? o.bw : o.w - pad * 2;
+var bo = { align: o.align, firstW: o.badge ? cw : (o.align === 'middle' ? cw - 76 : cw - 36) };
+if (o.vcenter) bo.vcenter = o.y + o.h / 2 + (o.vshift || 0);
+var blk = items.length ? block(g, cx, o.y + pad - 2, cw, items, bo) : null;
+var bxp = o.badge || [o.x + o.w - 24, o.y + 24];
+var bdg = el('g', { 'class': 'bdg', 'aria-hidden': 'true' }, g);
+el('circle', { cx: bxp[0], cy: bxp[1], r: 15, fill: C.green }, bdg);
+var bt = svgText(bdg, bxp[0], bxp[1] + 6.5, '1', { size: 18, weight: 700, fill: C.bg, anchor: 'middle', nobox: true });
+var chk = el('g', { 'class': 'chk', 'aria-hidden': 'true' }, g);
+el('circle', { cx: bxp[0], cy: bxp[1], r: 13, fill: C.dgreen }, chk);
+svgText(chk, bxp[0], bxp[1] + 6.5, '✓', { size: 18, weight: 700, fill: '#fff', anchor: 'middle', nobox: true });
+var n = { id: o.id, g: g, shape: shape, halo: halo, bt: bt, o: o, blk: blk, x: o.x, y: o.y, w: o.w, h: o.h };
+if (o.points) { var bb = o.bbox; n.x = bb[0]; n.y = bb[1]; n.w = bb[2]; n.h = bb[3]; }
+nodes[o.id] = n; nodeOrder.push(o.id);
+g.addEventListener('click', function (e) { e.stopPropagation(); activateNode(o.id); });
+g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); activateNode(o.id); } });
+return n;
+},
+edge: function (o) {
+var p = el('path', { d: o.d, 'class': 'eg', id: uid + 'e-' + o.id, 'marker-end': o.noArrow ? null : 'url(#' + uid + 'n)' }, o.parent || gEdges);
+var lab = null;
+if (o.label) lab = svgText(o.parent || gEdges, o.lx, o.ly, o.label, { size: 18, weight: 700, mono: true, anchor: o.anchor || 'middle', cls: 'egl', fill: C.dim, ls: 1 });
+edges[o.id] = { p: p, lab: lab, o: o };
+return p;
+},
+seg: function (o) {
+var wrapEl = h('div', { 'class': 'seg', role: 'group', 'aria-label': o.label || 'Options', style: o.style || null }, o.into || sel);
+if (o.label && !o.compact) h('span', { 'class': 'sl' }, wrapEl, o.label);
+var bs = o.options.map(function (opt, i) {
+var b = h('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': (o.label ? o.label + ': ' : '') + opt, 'data-bx': '1' }, wrapEl, opt);
+b.addEventListener('click', function (e) { e.stopPropagation(); o.set(i); closePop(); render(true); });
+return b;
+});
+var c = { el: wrapEl, sync: function () { var v = o.get(); bs.forEach(function (b, i) { b.setAttribute('aria-pressed', i === v ? 'true' : 'false'); }); if (o.visible) wrapEl.style.display = o.visible(S) ? '' : 'none'; } };
+ctrls.push(c);
+return c;
+},
+button: function (o) {
+var b = h('button', { type: 'button', 'aria-label': o.aria || o.label, 'data-bx': '1', style: o.style || null, 'class': o.cls || null }, o.into || sel, o.label);
+b.addEventListener('click', function (e) { e.stopPropagation(); o.onClick(e); });
+if (o.visible) ctrls.push({ sync: function () { b.style.display = o.visible(S) ? '' : 'none'; } });
+return b;
+},
+slider: function (o) {
+var box = h('div', { 'class': 'sld', 'data-bx': '1', style: 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px' }, o.into || ovl);
+var id = uid + 's' + ctrls.length;
+var lab = h('label', { 'for': id }, box);
+var inp = h('input', { type: 'range', id: id, min: o.min, max: o.max, step: o.step, 'aria-label': o.label }, box);
+inp.value = o.get();
+inp.addEventListener('input', function () { o.set(+inp.value); render(true); });
+inp.addEventListener('keydown', function (e) { e.stopPropagation(); });
+var c = { el: box, inp: inp, sync: function () { var v = o.get(); if (+inp.value !== v) inp.value = v; lab.innerHTML = ''; lab.appendChild(document.createTextNode(o.label + ' ')); h('b', null, lab, o.fmt ? o.fmt(v) : String(v)); if (o.visible) box.style.display = o.visible(S) ? '' : 'none'; } };
+ctrls.push(c);
+return c;
+}
+};
+function closePop() { pop.hidden = true; }
+function openPop(id) {
+var n = nodes[id]; if (!n) return;
+var d = n.o.detail || {};
+popH.textContent = d.t || n.o.title || n.o.tag || '';
+popP.textContent = typeof d === 'string' ? d : (d.b || (n.o.lines || []).map(function (l) { return typeof l === 'string' ? l : l.t; }).join(' '));
+if (typeof d === 'string') popH.textContent = n.o.title || n.o.tag || '';
+pop.hidden = false;
+var ph = pop.offsetHeight, pw = 420, x, y;
+if (n.x + n.w + 16 + pw <= 1560) x = n.x + n.w + 16; else if (n.x - 16 - pw >= 40) x = n.x - 16 - pw; else x = Math.min(1560 - pw, Math.max(40, n.x + n.w / 2 - pw / 2));
+if (x === n.x + n.w + 16 || x === n.x - 16 - pw) y = n.y; else y = (n.y + n.h + 12 + ph <= 740) ? n.y + n.h + 12 : n.y - 12 - ph;
+y = Math.max(166, Math.min(740 - ph, y));
+pop.style.left = Math.round(x) + 'px'; pop.style.top = Math.round(y) + 'px';
+}
+function findStep(id) {
+var order = [st.sec];
+for (var s = 0; s < secs.length; s++) if (s !== st.sec) order.push(s);
+for (var oi = 0; oi < order.length; oi++) {
+var ss = secs[order[oi]].steps;
+for (var k = 0; k < ss.length; k++) if ((res(ss[k].active, S) || []).indexOf(id) >= 0) return [order[oi], k + 1];
+}
+return [st.sec, 0];
+}
+function activateNode(id) {
+stopAuto();
+var f = findStep(id);
+if (f[0] !== st.sec) { st.sec = f[0]; }
+st.step = f[1];
+if (def.onNode) def.onNode(api, id);
+render(true);
+openPop(id);
+}
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+function parseE(s) { var p = s.split(':'); return { id: p[0], kind: p[1] || '' }; }
+function render(user) {
+clearTimers();
+var s = st.step, ss = steps(), cur = s > 0 ? ss[s - 1] : null;
+var act = {}, done = {};
+if (cur) {
+(res(cur.active, S) || []).forEach(function (id) { act[id] = 1; });
+for (var k = 0; k < s - 1; k++) (res(ss[k].active, S) || []).forEach(function (id) { if (!act[id]) done[id] = 1; });
+}
+var scope = secs[st.sec].nodes;
+nodeOrder.forEach(function (id) {
+var n = nodes[id];
+var inScope = !scope || scope.indexOf(id) >= 0;
+var cls = 'nd ' + (s === 0 || !inScope ? 'idle' : act[id] ? 'act' : done[id] ? 'done' : 'pend');
+n.g.setAttribute('class', cls + (n.o.cls ? ' ' + n.o.cls : ''));
+n.bt.textContent = String(s);
+if (act[id] && !prevAct[id] && !rm) { n.halo.classList.remove('pulse'); void n.halo.getBBox(); n.halo.classList.add('pulse'); }
+});
+prevAct = act;
+var ae = {};
+(cur ? (res(cur.edges, S) || []) : (res(secs[st.sec].overviewEdges || def.overviewEdges, S) || [])).forEach(function (e) { var p = parseE(e); ae[p.id] = p.kind || 'on'; });
+tl = cur && cur.timeline ? res(cur.timeline, S) : null;
+if (tl) tl.items.forEach(function (it) { if (!ae[it.e]) ae[it.e] = it.kind || 'on'; });
+Object.keys(edges).forEach(function (id) {
+var E = edges[id], k = ae[id];
+E.p.setAttribute('class', 'eg' + (k ? ' on' + (k !== 'on' ? ' ' + k : '') : ''));
+E.p.setAttribute('marker-end', E.o.noArrow ? '' : 'url(#' + uid + (k ? k : 'n') + ')');
+if (E.lab) E.lab.setAttribute('class', 'mono egl' + (k ? ' on' : ''));
+});
+dots.innerHTML = '';
+for (var d = 0; d <= N(); d++) (function (d) {
+var b = h('button', { type: 'button', 'class': 'dot' + (d === s ? ' cur' : d < s ? ' vis' : ''), 'aria-label': d ? 'Go to step ' + d : 'Go to the overview', 'aria-current': d === s ? 'step' : null, 'data-bx': '1' }, dots, String(d));
+b.addEventListener('click', function (e) { e.stopPropagation(); stopAuto(); go(d); });
+})(d);
+stepno.textContent = s ? 'Step ' + s + ' / ' + N() : 'Overview · ' + N() + ' steps';
+var ov = secs[st.sec].overview || def.overview;
+capn.textContent = String(s);
+if (cur) { caph.textContent = res(cur.head, S); capb.textContent = res(cur.body, S); }
+else { caph.textContent = res(ov.head, S); capb.textContent = res(ov.body, S) + ' Click Next or any box to step through.'; }
+ctrls.forEach(function (c) { c.sync(); });
+if (def.update) def.update(api, s, cur);
+buildPackets(ae);
+if (st.auto) schedule();
+}
+function buildPackets(ae) {
+packets = [];
+while (gPk.firstChild) gPk.removeChild(gPk.firstChild);
+tlStart = performance.now();
+var colors = { on: [C.blue, '#CFE6FF'], ok: [C.green, '#D3F9DC'], warn: [C.orange, '#FFE2C8'] };
+function dot(color) {
+var g = el('g', { 'class': 'pkt', 'aria-hidden': 'true' }, gPk);
+el('circle', { r: 10, fill: color[0], opacity: 0.32 }, g);
+el('circle', { r: 4.5, fill: color[1] }, g);
+return g;
+}
+var tlEdges = {};
+if (tl) tl.items.forEach(function (it) { tlEdges[it.e] = 1; });
+Object.keys(ae).forEach(function (id) {
+var E = edges[id]; if (!E || tlEdges[id]) return;
+var len = E.p.getTotalLength(), col = colors[ae[id]] || colors.on;
+var per = Math.max(len / 170, 1.1) * 1000;
+for (var i = 0; i < 3; i++) {
+var g = dot(col);
+var q = { g: g, p: E.p, len: len, per: per, ph: i / 3 };
+packets.push(q);
+if (rm) place(q, 0.25 + i * 0.25);
+}
+});
+if (tl) {
+tl.items.forEach(function (it) {
+var E = edges[it.e]; if (!E) return;
+var col = colors[it.kind || ae[it.e]] || colors.on, len = E.p.getTotalLength();
+for (var i = 0; i < 3; i++) {
+var g = dot(col);
+var q = { g: g, p: E.p, len: len, tl: it, lag: i * 0.12 };
+packets.push(q);
+if (rm) place(q, 0.25 + i * 0.25);
+else g.setAttribute('visibility', 'hidden');
+}
+});
+if (rm && tl.tick) tl.tick(Infinity, api);
+}
+}
+function place(q, f) {
+var pt = q.p.getPointAtLength(Math.max(0, Math.min(1, f)) * q.len);
+q.g.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ')');
+}
+function frame(ts) {
+if (destroyed) return;
+if (!rm) {
+var period = tl ? tl.end + (tl.hold || 1400) : 0;
+var t = tl ? (ts - tlStart) % period : 0;
+for (var i = 0; i < packets.length; i++) {
+var q = packets[i];
+if (q.tl) {
+var f = (t - q.tl.at) / q.tl.dur - q.lag;
+if (f >= 0 && f <= 1) { place(q, f); q.g.setAttribute('visibility', 'visible'); } else q.g.setAttribute('visibility', 'hidden');
+} else place(q, ((ts / q.per) + q.ph) % 1);
+}
+if (tl && tl.tick) tl.tick(t, api);
+frameFns.forEach(function (fn) { fn(ts); });
+}
+raf = requestAnimationFrame(frame);
+}
+function go(k) {
+closePop();
+var n = N();
+if (k > n) {
+if (st.sec < secs.length - 1) { st.sec++; st.step = 0; }
+else if (st.auto) { st.sec = 0; st.step = 0; }
+else st.step = n;
+} else if (k < 0) {
+if (st.sec > 0) { st.sec--; st.step = N(); } else st.step = 0;
+} else st.step = k;
+if (def.onSection) def.onSection(api, st.sec);
+render(true);
+}
+function dwell() {
+var t = 3500;
+if (tl) t = Math.max(t, tl.end + 700);
+var cur = st.step ? steps()[st.step - 1] : null;
+if (cur && cur.dwell) t = Math.max(t, res(cur.dwell, S));
+return t;
+}
+function schedule() { clearTimeout(autoT); autoT = setTimeout(function () { go(st.step + 1); }, dwell()); }
+function setAuto(on) {
+st.auto = on; clearTimeout(autoT);
+bAuto.textContent = on ? '❚❚ Pause' : '▶ Auto';
+bAuto.setAttribute('aria-pressed', on ? 'true' : 'false');
+bAuto.setAttribute('aria-label', on ? 'Pause automatic play' : 'Play automatically');
+bAuto.classList.toggle('on', on);
+if (on) schedule();
+}
+function stopAuto() { if (st.auto) setAuto(false); }
+function reset() { stopAuto(); S = def.init ? def.init() : {}; st.sec = 0; if (def.onSection) def.onSection(api, 0); if (def.onReset) def.onReset(api); go(0); }
+bPrev.addEventListener('click', function (e) { e.stopPropagation(); stopAuto(); go(st.step - 1); });
+bNext.addEventListener('click', function (e) { e.stopPropagation(); stopAuto(); go(st.step + 1); });
+bAuto.addEventListener('click', function (e) { e.stopPropagation(); setAuto(!st.auto); });
+bReset.addEventListener('click', function (e) { e.stopPropagation(); reset(); });
+stage.addEventListener('click', function (e) { if (!pop.contains(e.target)) closePop(); });
+function key(e) {
+var t = e.target, tag = t && t.tagName ? t.tagName.toLowerCase() : '';
+var onCtl = tag === 'button' || tag === 'input' || tag === 'select' || (t && t.getAttribute && t.getAttribute('role') === 'button');
+var k = e.key;
+if (k === 'Escape') { closePop(); return; }
+if (tag === 'input' && (k.indexOf('Arrow') === 0 || k === 'Home' || k === 'End' || k === 'PageUp' || k === 'PageDown')) return;
+if (k === 'ArrowRight' || k === 'PageDown' || ((k === ' ' || k === 'Enter') && !onCtl)) { e.preventDefault(); stopAuto(); go(st.step + 1); }
+else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); stopAuto(); go(st.step - 1); }
+else if (k === 'Home') { e.preventDefault(); reset(); }
+}
+function fitTitle() {
+var avail = 1560 - ctl.offsetWidth - 24 - 40;
+ttl.style.fontSize = '40px'; ttl.style.letterSpacing = '';
+if (ttl.scrollWidth > avail) ttl.style.fontSize = '38px';
+if (ttl.scrollWidth > avail) ttl.style.letterSpacing = '-0.6px';
+[0, -0.2, -0.4, -0.6].some(function (ls) { srcEl.style.letterSpacing = ls ? ls + 'px' : ''; return srcEl.scrollWidth <= srcEl.clientWidth; });
+}
+function fit() {
+var W = host.clientWidth, H = host.clientHeight;
+var sc = Math.min(W / 1600, H / 900);
+stage.style.transform = 'translate(' + ((W - 1600 * sc) / 2).toFixed(2) + 'px,' + ((H - 900 * sc) / 2).toFixed(2) + 'px) scale(' + sc + ')';
+}
+if (def.build) def.build(api);
+if (def.tabs) {
+api.seg({ label: def.tabLabel || 'Show', options: def.tabs.map(function (t) { return t.name; }), get: function () { return st.sec; }, set: function (i) { st.sec = i; st.step = 0; stopAuto(); if (def.onSection) def.onSection(api, i); }, into: sel });
+}
+gPk = el('g', { 'class': 'pkl' }, svg);
+if (def.onSection) def.onSection(api, 0);
+render(false);
+fitTitle();
+fit();
+raf = requestAnimationFrame(frame);
+window.addEventListener('resize', fit);
+if (rmq && rmq.addEventListener) rmq.addEventListener('change', function (e) { rm = e.matches; stage.classList.toggle('rm', rm); render(true); });
+return {
+key: key, fit: fit, api: api, state: st,
+destroy: function () { destroyed = true; cancelAnimationFrame(raf); clearTimeout(autoT); clearTimers(); window.removeEventListener('resize', fit); if (stage.parentNode) stage.parentNode.removeChild(stage); }
+};
+}
+function standalone(id) {
+var def = flows.filter(function (f) { return f.id === id; })[0];
+document.body.classList.add('ghf-host');
+document.body.style.height = '100vh';
+var ctrl = mount(def, document.body);
+window.__ghf = ctrl;
+document.addEventListener('keydown', ctrl.key);
+window.addEventListener('load', ctrl.fit);
+}
+return { def: function (f) { flows.push(f); }, flows: flows, mount: mount, standalone: standalone, C: C };
+})();
+GHF.def({
+id: 1, file: 'flow-01-life-of-a-prompt', short: 'Life of a prompt',
+eyebrow: '01 · ARCHITECTURE', title: 'Life of a prompt: inbound & outbound',
+source: 'Source: Microsoft Learn — Introduction to prompt engineering with GitHub Copilot › GitHub Copilot user prompt process flow',
+overview: { head: 'Every prompt goes in through filters and comes back through checks', body: 'Inbound: proxy and content filters before the model. Outbound: post-processing and delivery, inside a GitHub-owned Microsoft Azure tenant.' },
+steps: [
+{ head: 'Secure transmission & context', body: 'The prompt travels over HTTPS with its context: code before and after the cursor, file name and type, open tabs, project structure, language and framework (Fill-in-the-Middle).', active: ['client'], edges: ['e1'] },
+{ head: 'Proxy filter', body: 'A proxy in a GitHub-owned Microsoft Azure tenant blocks prompt-hacking attempts and attempts to expose how the model generates suggestions.', active: ['proxy'], edges: ['e2'] },
+{ head: 'Content filter', body: 'Toxicity filtering removes hate speech and inappropriate content, and personal data such as names, addresses or ID numbers.', active: ['content'], edges: ['e3'] },
+{ head: 'The LLM generates', body: 'The model generates the code or response. With Copilot Fusion selected, a routing layer picks the model, reasoning effort and pattern per turn.', active: ['llm'], edges: ['e4'] },
+{ head: 'Post-processing', body: 'The output is checked again: toxicity, code quality and security (e.g. XSS, SQL injection), and an optional public code filter (~150 characters). Failing parts are truncated or discarded.', active: ['post'], edges: ['e5'] },
+{ head: 'Delivery & feedback', body: 'Only responses that pass every check are delivered. Accepting, editing or rejecting a suggestion feeds a feedback loop.', active: ['deliv', 'client'], edges: ['e6'] },
+{ head: 'Repeat', body: 'The next prompt runs the same inbound and outbound path — every request, every time.', active: ['client'], edges: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'] }
+],
+build: function (A) {
+var C = A.C;
+var ten = A.box({ x: 370, y: 176, w: 830, h: 556, fill: C.panel, stroke: C.border, dash: '6 5', parent: A.back });
+A.text(ten, 396, 206, 'GITHUB-OWNED MICROSOFT AZURE TENANT', { size: 18, weight: 600, mono: true, ls: 2, fill: C.dim });
+A.text(ten, 1176, 246, 'INBOUND →', { size: 18, weight: 700, mono: true, ls: 2, fill: C.blue, anchor: 'end' });
+A.text(ten, 396, 486, '← OUTBOUND', { size: 18, weight: 700, mono: true, ls: 2, fill: C.blue });
+A.node({ id: 'client', x: 40, y: 176, w: 284, h: 556, vcenter: true, tag: 'CLIENT', title: 'IDE · CLI · app · web',
+lines: [{ t: 'Prompt', size: 18, weight: 700, fill: C.ink, gap: 16 }, 'Chat, or a comment in code', { t: 'Context', size: 18, weight: 700, fill: C.ink, gap: 16 }, 'Code around the cursor, file name & type, open tabs, project structure, language & framework', { t: 'Fill-in-the-Middle', size: 18, weight: 600, fill: C.blue, gap: 16 }],
+detail: { t: 'Client', b: 'Your IDE, Copilot CLI, the Copilot app or the web. The prompt is a chat message or a comment in code; Copilot adds context — code before and after the cursor, file name and type, open tabs, project structure, language and framework — and applies Fill-in-the-Middle.' } });
+A.node({ id: 'proxy', x: 396, y: 262, w: 330, h: 196, title: 'Proxy filter', lines: ['Blocks prompt hacking and attempts to expose how the model generates suggestions'],
+detail: 'A proxy server in a GitHub-owned Microsoft Azure tenant filters traffic and blocks attempts to hack the prompt or make the system reveal how the model generates suggestions.' });
+A.node({ id: 'content', x: 846, y: 262, w: 330, h: 196, title: 'Content filter', lines: ['Removes hate speech, inappropriate content and personal data (names, addresses, ID numbers)'],
+detail: 'Toxicity filtering stops hate speech and inappropriate content, and screens out personal data such as names, addresses or ID numbers — before the prompt reaches the model.' });
+A.node({ id: 'post', x: 846, y: 512, w: 330, h: 206, title: 'Post-processing', lines: ['Toxicity, code quality & security (XSS, SQL injection); optional public code filter (~150 characters)'],
+detail: 'The output is checked again: toxicity, code quality and security (e.g. XSS, SQL injection), plus the optional public code filter (~150 characters). Parts that fail are truncated or discarded.' });
+A.node({ id: 'deliv', x: 396, y: 512, w: 330, h: 206, title: 'Delivery', lines: ['Only responses that pass every check are delivered', 'Accept, edit or reject → feedback loop'],
+detail: 'Only responses that pass every check reach you. Accepting, editing or rejecting a suggestion feeds a feedback loop.' });
+var llm = A.node({ id: 'llm', x: 1250, y: 176, w: 310, h: 556, tag: 'LLM', title: 'Generates code & responses',
+detail: 'The model generates the code or response. With Copilot Fusion selected, a routing layer picks the model, reasoning effort and pattern for each turn. Models come from OpenAI, Anthropic, Google, Microsoft (MAI), xAI and Moonshot AI.' });
+var fb = A.chip(llm.g, 1268, 290, 274, 70, '', { fill: C.tint, stroke: C.green, sw: 2 });
+fb.removeChild(fb.t);
+A.block(fb, 1278, 0, 254, [{ t: 'Copilot Fusion', size: 20, weight: 700, fill: C.green }, { t: 'routes to the right model', size: 18, fill: C.muted, gap: 2 }], { align: 'middle', vcenter: 325 });
+['OpenAI', 'Anthropic', 'Google', 'Microsoft (MAI)', 'xAI', 'Moonshot AI'].forEach(function (p, i) {
+A.chip(llm.g, 1268, 384 + i * 56, 274, 44, p, { size: 18, weight: 600 });
+});
+A.edge({ id: 'e1', d: 'M324,330 L388,330', label: 'HTTPS', lx: 354, ly: 316 });
+A.edge({ id: 'e2', d: 'M726,360 L838,360' });
+A.edge({ id: 'e3', d: 'M1176,360 L1242,360' });
+A.edge({ id: 'e4', d: 'M1250,615 L1184,615' });
+A.edge({ id: 'e5', d: 'M846,615 L734,615' });
+A.edge({ id: 'e6', d: 'M396,615 L332,615' });
+}
+});
+GHF.def({
+id: 2, file: 'flow-02-agent-loop', short: 'Agent loop',
+eyebrow: '01 · AGENT LOOP', title: 'The agent loop and the harness behind it',
+source: 'Source: Seismic — GitHub Copilot Fusion Customer Presentation (24 Nov 2026); GitHub Docs — About GitHub Copilot agents; Copilot on GitHub.com and Mobile',
+init: function () { return { mode: 0 }; },
+overview: { head: 'You set the goal; the agent loops; the harness keeps it safe', body: 'Plan, act, observe, adjust — until the goal is met. The harness routes models, runs tools, keeps context, applies policy and measures every step.' },
+steps: [
+{ head: 'Set the goal', body: 'You start from any surface and decide the goal and the access: repositories, tools and approvals.', active: ['goal', 'h4'], edges: ['gp'] },
+{ head: 'Plan', body: 'The agent breaks the goal into steps. Copilot Fusion routes each turn to a pattern, model and effort.', active: ['plan', 'h1', 'h3'], edges: [] },
+{ head: 'Act', body: 'It uses tools: edits files, runs commands and tests, in a local or cloud sandbox.', active: ['act', 'h2', 'h4'], edges: ['pa'] },
+{ head: 'Observe', body: 'It checks results and errors. Every step is logged and measured.', active: ['obs', 'h5'], edges: ['ao'] },
+{ head: 'Adjust', body: 'It revises and loops until the goal is met. Context and memory carry over; the harness enforces limits and recovers from failure.', active: ['adj', 'h3', 'h1'], edges: ['od', 'dp'] },
+{ head: 'Hand back', body: 'The work comes back as a diff or pull request. You decide what ships.', active: ['rev'], edges: ['lr'] }
+],
+build: function (A) {
+var C = A.C, S = function () { return A.S; };
+A.seg({ label: 'Mode', options: ['Collaborative', 'Asynchronous', 'Automated'], get: function () { return A.S.mode; }, set: function (i) { A.S.mode = i; } });
+['Copilot CLI', 'Copilot app', 'IDE', 'GitHub.com', 'Others (SDK)'].forEach(function (s, i) {
+A.chip(A.back, 40 + i * 187, 174, 172, 36, s, { size: 18, weight: 600, fill: C.raised });
+});
+var sdk = A.box({ x: 40, y: 216, w: 920, h: 36, fill: C.btint, stroke: C.blue, parent: A.back });
+A.text(sdk, 500, 241, 'Microsoft Copilot SDK', { size: 18, weight: 700, fill: C.blue, anchor: 'middle' });
+var nb = A.box({ x: 990, y: 174, w: 570, h: 78, fill: C.card, stroke: C.border, parent: A.back });
+A.noteBox = nb;
+var you = A.box({ x: 40, y: 270, w: 290, h: 464, fill: C.panel, parent: A.back });
+A.text(you, 58, 298, 'YOU', { size: 18, weight: 700, mono: true, ls: 3, fill: C.green });
+A.node({ id: 'goal', x: 58, y: 316, w: 254, h: 130, tag: 'GOAL', lines: ['Set the goal & the access'], detail: 'You start from any surface and decide the goal and the access: which repositories, which tools, which approvals.' });
+A.node({ id: 'rev', x: 58, y: 590, w: 254, h: 130, tag: 'REVIEW', lines: ['Diff, PR, tests'], detail: 'The work comes back as a diff or a pull request with tests. You review it and decide what ships.' });
+A.node({ id: 'plan', x: 655, y: 288, w: 210, h: 64, title: 'PLAN', align: 'middle', vcenter: true, detail: 'The agent breaks the goal into steps. Copilot Fusion routes each turn to a pattern, a model and a reasoning effort.' });
+A.node({ id: 'act', x: 840, y: 458, w: 210, h: 64, title: 'ACT', align: 'middle', vcenter: true, detail: 'It uses tools: edits files, runs commands and tests — in a local or cloud sandbox.' });
+A.node({ id: 'obs', x: 655, y: 628, w: 210, h: 64, title: 'OBSERVE', align: 'middle', vcenter: true, detail: 'It checks results and errors. Every step is logged and measured.' });
+A.node({ id: 'adj', x: 470, y: 458, w: 210, h: 64, title: 'ADJUST', align: 'middle', vcenter: true, detail: 'It revises and loops until the goal is met. Context and memory carry over; the harness enforces limits and recovers from failure.' });
+var disc = A.el('g', { 'data-bx': '1' }, A.back);
+A.el('circle', { cx: 760, cy: 490, r: 74, fill: C.panel, stroke: C.green, 'stroke-width': 1.5, 'stroke-dasharray': '4 5', 'data-box': '1' }, disc);
+A.block(disc, 690, 0, 140, [{ t: 'Loop until', size: 18, weight: 600, fill: C.ink }, { t: 'the goal', size: 18, weight: 600, fill: C.ink, gap: 0 }, { t: 'is met', size: 18, weight: 600, fill: C.ink, gap: 0 }], { align: 'middle', vcenter: 490 });
+var har = A.box({ x: 1100, y: 270, w: 460, h: 464, fill: C.panel, parent: A.back });
+A.text(har, 1118, 298, 'AGENTIC HARNESS', { size: 18, weight: 700, mono: true, ls: 3, fill: C.green });
+var rows = [['Model routing', 'Copilot Fusion'], ['Tools & execution', 'Local & cloud sandbox'], ['Sessions & context', 'Memory, skills, MCP'], ['Policy & approvals', 'Governance applies'], ['Telemetry & evals', 'Measure & feedback']];
+var det = ['Copilot Fusion routes each turn to a pattern, a model and a reasoning effort.', 'Tools run in a local or a cloud sandbox: edit files, run commands and tests.', 'Sessions keep context: memory, skills and MCP servers carry over between steps.', 'Your policies and approvals apply to everything the agent does.', 'Every step is logged and measured; evaluations feed back into the system.'];
+rows.forEach(function (r, i) {
+A.node({ id: 'h' + (i + 1), x: 1118, y: 306 + i * 68, w: 424, h: 62, vcenter: true, lines: [{ t: r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 0 }], aria: r[0], detail: { t: r[0], b: det[i] } });
+});
+var foot = A.box({ x: 1118, y: 650, w: 424, h: 74, fill: C.raised, stroke: C.border });
+A.block(foot, 1132, 0, 396, [{ t: 'Any model — GPT · Claude · Gemini · MAI · Grok · Kimi · bring your own key', size: 18, fill: C.muted }], { align: 'middle', vcenter: 687 });
+A.edge({ id: 'gp', d: 'M312,381 L400,381 L400,264 L720,264 L720,280' });
+A.edge({ id: 'pa', d: 'M865,320 Q945,320 945,450' });
+A.edge({ id: 'ao', d: 'M945,522 Q945,660 873,660' });
+A.edge({ id: 'od', d: 'M655,660 Q575,660 575,530' });
+A.edge({ id: 'dp', d: 'M575,458 Q575,320 647,320' });
+A.edge({ id: 'lr', d: 'M760,692 L760,718 L400,718 L400,655 L320,655' });
+A.noteG = A.el('g', null, nb);
+},
+update: function (A) {
+var notes = [['Collaborative', 'You work alongside the agent and steer it in real time (IDE agent mode, Copilot CLI).'], ['Asynchronous', 'You delegate a task and review the result later (cloud agent, Copilot app).'], ['Automated', 'It runs as an automated workflow — e.g. a weekly automation that proposes missing tests.']];
+var g = A.noteG; while (g.firstChild) g.removeChild(g.firstChild);
+var n = notes[A.S.mode];
+A.block(g, 1006, 0, 538, [{ t: n[0].toUpperCase(), size: 18, weight: 700, mono: true, ls: 2, fill: A.C.green }, { t: n[1], size: 18, fill: A.C.ink, gap: 2 }], { vcenter: 213 });
+}
+});
+GHF.def({
+id: 3, file: 'flow-03-issue-to-pr', short: 'Issue to PR',
+eyebrow: '01 · CLOUD AGENT', title: 'From issue to merged pull request',
+source: 'Source: GitHub Docs — Kick off a task with Copilot agents; Get started with Copilot agents; Copilot on GitHub.com and GitHub Mobile (accessed 13 Dec 2026)',
+init: function () { return { env: 0 }; },
+overview: { head: 'Assign an issue, review a pull request', body: 'Copilot reads the issue, works in its own environment and opens a pull request; you iterate and merge.' },
+steps: [
+{ head: 'Assign the issue to Copilot', body: 'Open the issue, click Assignees and choose Copilot — optionally add a prompt, pick the model and reasoning level, or a custom agent.', active: ['s1'], edges: ['b1'] },
+{ head: 'Copilot reads the issue', body: 'It gets the title, description and existing comments at assignment; later comments are not seen, so post follow-ups on the pull request.', active: ['s2'], edges: ['a1', 'b1'] },
+{ head: 'A session starts in its environment', body: 'By default a cloud sandbox; or GitHub Actions with custom compute, networking and self-hosted runners. copilot-setup-steps.yml pre-installs dependencies.', active: ['s3'], edges: ['a2', 'b2'] },
+{ head: 'It works — and you can steer', body: 'The log shows its reasoning, the files it reads and the changes it makes. Type in the prompt box to steer it while it runs.', active: ['s4'], edges: ['a3', 'b2'] },
+{ head: 'It opens a pull request', body: 'Assigning an issue always creates a pull request. When the work is done, Copilot requests your review.', active: ['s5'], edges: ['a4', 'b3'] },
+{ head: 'Iterate on the pull request', body: 'Mention @copilot in a PR comment to ask for changes; Copilot pushes new commits to the same branch. Or push your own commits.', active: ['s6'], edges: ['a5', 'b4'] },
+{ head: 'Review and merge', body: 'Check the diff matches what you intended, review it as you would any contributor\u2019s pull request, then approve and merge.', active: ['s7'], edges: ['a6', 'b4'] }
+],
+build: function (A) {
+var C = A.C;
+A.seg({ label: 'Environment', options: ['Cloud sandbox (default)', 'GitHub Actions', 'Remote'], get: function () { return A.S.env; }, set: function (i) { A.S.env = i; } });
+var ST = [['YOU', 'Assign'], ['COPILOT', 'Read the issue'], ['ENVIRONMENT', 'Start a session'], ['COPILOT', 'Work & steer'], ['REPOSITORY', 'Open a PR'], ['YOU', 'Iterate'], ['YOU', 'Merge']];
+A.D = [
+['Open the issue, click Assignees, then choose Copilot.', 'Optional prompt: coding patterns, files to change, testing needs.', 'Optionally pick the model and reasoning level, or a custom agent.'],
+['Copilot gets the title, description and existing comments at assignment.', 'Comments added later are not seen — post follow-ups on the pull request.', 'Custom instructions (.github/copilot-instructions.md, AGENTS.md) guide it.'],
+['Cloud sandbox (default): the session can continue in other clients.', 'GitHub Actions: custom compute, networking and self-hosted runners.', 'copilot-setup-steps.yml pre-installs your dependencies.'],
+['The log shows its reasoning, the files it reads and the changes it makes.', 'Type in the prompt box to steer it while it runs.', 'Run several sessions in parallel — e.g. a coding task and a research task.'],
+['Assigning an issue always creates a pull request.', 'When the work is done, Copilot requests your review.', 'Optional: request a Copilot code review — usually under 30 seconds.'],
+['Mention @copilot in a PR comment to ask for changes.', 'Copilot pushes new commits to the same branch.', 'Or check out the branch and push your own commits.'],
+['Review the diff and check it matches what you intended.', 'Review it as you would any contributor\u2019s pull request.', 'Approve and merge when you are satisfied.']
+];
+A.ST = ST;
+var W = 170, G = (1520 - 7 * W) / 6;
+ST.forEach(function (s, i) {
+var x = 40 + i * (W + G);
+var n = A.node({ id: 's' + (i + 1), x: x, y: 176, w: W, h: 132, tag: s[0], title: s[1], tagFill: s[0] === 'YOU' ? C.green : s[0] === 'COPILOT' ? C.blue : C.muted, badge: [x + W - 24, 176 + 132 - 24], tagLs: 1, aria: 'Step ' + (i + 1) + ': ' + s[1], detail: { t: (i + 1) + ' · ' + s[1], b: A.D[i].join(' ') } });
+A.text(n.g, x + 16, 176 + 132 - 16, '0' + (i + 1), { size: 18, weight: 700, mono: true, fill: C.dim });
+if (i) A.edge({ id: 'a' + i, d: 'M' + (x - G) + ',242 L' + (x - 8) + ',242' });
+});
+var ENT = ['Issue', 'Copilot', 'Environment', 'Pull request', 'You'];
+ENT.forEach(function (e, i) {
+var x = 40 + i * 330;
+A.chip(A.back, x, 340, 200, 48, e, { size: 20, weight: 700, fill: C.raised, stroke: i === 1 ? C.blue : C.border, color: i === 1 ? C.blue : C.ink });
+if (i) A.edge({ id: 'b' + i, d: 'M' + (x - 130) + ',364 L' + (x - 8) + ',364' });
+});
+A.det = A.box({ x: 40, y: 412, w: 860, h: 322, fill: C.card });
+A.detG = A.el('g', null, A.det);
+A.env = A.box({ x: 930, y: 412, w: 630, h: 322, fill: C.card });
+A.envG = A.el('g', null, A.env);
+},
+update: function (A, s) {
+var C = A.C, g = A.clear(A.detG), y;
+if (s === 0) {
+A.text(g, 64, 448, 'THE FLOW', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.text(g, 64, 484, 'Issue → Copilot → environment → pull request → you', { size: 24, weight: 700 });
+A.bullets(g, 64, 506, 812, ['You assign an issue to Copilot.', 'Copilot works in its own environment and opens a pull request.', 'You iterate on the pull request and merge it when you are satisfied.']);
+} else {
+A.text(g, 64, 448, 'STEP ' + s + ' · ' + A.ST[s - 1][0], { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.text(g, 64, 484, A.ST[s - 1][1], { size: 26, weight: 700 });
+A.bullets(g, 64, 506, 812, A.D[s - 1]);
+}
+var E = [['Cloud sandbox (default)', ['Sessions can be shared and resumed across clients (app, IDE, mobile, CLI)', 'Can span repositories in one organization', 'Chat data retained for the life of the account', 'Honors repository and organization firewall allowlists', 'No custom compute, Actions setup steps or self-hosted runners']],
+['GitHub Actions', ['Sessions only on the GitHub website', 'One repository per session', 'Chat data retained for 28 days', 'Supports custom compute, network and setup configuration, and self-hosted runners']],
+['Remote', ['A connection to a custom environment']]][A.S.env];
+g = A.clear(A.envG);
+A.text(g, 954, 448, 'WHERE IT RUNS', { size: 18, weight: 700, mono: true, ls: 2, fill: C.blue });
+A.text(g, 954, 482, E[0], { size: 24, weight: 700 });
+A.bullets(g, 954, 500, 586, E[1], { size: 18, gap: 8, mark: C.blue });
+}
+});
+GHF.def({
+id: 4, file: 'flow-04-tokens-to-credits', short: 'Tokens to credits',
+eyebrow: '02 · AI MODELS', title: 'From tokens to AI credits',
+source: 'Source: GitHub Docs — Models and pricing for GitHub Copilot; Usage-based billing (accessed 13 Dec 2026)',
+M: [['MAI Code 2 Flash*', 0.05, 0.005, 0.25], ['GPT-6 Luna', 0.10, 0.01, 0.50], ['Claude Haiku 5.5', 0.10, 0.01, 0.50], ['Gemini 3.8 Flash*', 0.75, 0.075, 3.75], ['GPT-6.1 Terra', 1.00, 0.05, 5.00], ['Claude Sonnet 5.5', 2.00, 0.10, 10.00], ['MAI Code 2*', 0.50, 0.025, 2.50], ['GPT-6.1 Sol', 2.00, 0.10, 10.00], ['Claude Opus 5.5', 4.00, 0.20, 20.00], ['Claude Fable 5.2', 8.00, 0.20, 40.00], ['GPT-6 Astra', 10.00, 1.00, 50.00]],
+init: function () { return { m: 8, miss: 0, cached: 70, fresh: 10, out: 3 }; },
+calc: function (S, miss) {
+var m = this.M[S.m], cr = miss ? m[1] : m[2];
+var t = [S.cached * 1000 / 1e6 * cr, S.fresh * 1000 / 1e6 * m[1], S.out * 1000 / 1e6 * m[3]];
+var cost = t[0] + t[1] + t[2];
+return { terms: t, rates: [cr, m[1], m[3]], cost: cost, credits: Math.round(cost / 0.01 * 1e6) / 1e6 };
+},
+overview: { head: 'Tokens × rates = cost; cost ÷ US$0.01 = AI credits', body: 'Pick a model, move the sliders and switch between a cache hit and a cache miss — every value is computed from the default-tier rates.' },
+steps: [
+{ head: 'Tokens in', body: 'Cached input (already processed earlier in the session) and fresh input enter as blocks of tokens.', active: ['rc', 'rf'] },
+{ head: 'Tokens out', body: 'The model writes output tokens — usually far fewer than input tokens, but priced highest.', active: ['ro'] },
+{ head: 'Price each kind', body: 'The selected model has three rates per 1M tokens: input, cached input and output. Click a model on the right to change them.', active: ['rates'] },
+{ head: 'Cost', body: 'Cost = Σ (tokens ÷ 1M × rate), computed term by term for cached input, fresh input and output.', active: ['cost'], edges: ['e_rc'] },
+{ head: 'AI credits', body: 'AI credits = Cost ÷ US$0.01. Code completions and next edit suggestions do not consume AI credits.', active: ['cred'], edges: ['e_cc'] },
+{ head: 'Cache miss', body: function (S) { var f = GHF.flows.filter(function (x) { return x.id === 4; })[0], h = f.calc(S, 0), m = f.calc(S, 1); return 'The same turn after a model switch: all input is billed at the fresh rate — ' + h.credits.toFixed(2) + ' vs ' + m.credits.toFixed(2) + ' AI credits' + (h.credits > 0 ? ' (' + (m.credits / h.credits).toFixed(1) + '×).' : '.'); }, active: ['miss'], edges: ['e_cm:warn'] }
+],
+build: function (A) {
+var C = A.C, F = this, S = function () { return A.S; };
+A.seg({ label: 'Cache', options: ['Cache hit', 'Cache miss'], get: function () { return A.S.miss; }, set: function (i) { A.S.miss = i; } });
+A.slider({ x: 40, y: 168, w: 320, label: 'Cached input', min: 0, max: 200, step: 1, get: function () { return A.S.cached; }, set: function (v) { A.S.cached = v; }, fmt: function (v) { return v + 'K'; } });
+A.slider({ x: 375, y: 168, w: 320, label: 'Fresh input', min: 0, max: 50, step: 1, get: function () { return A.S.fresh; }, set: function (v) { A.S.fresh = v; }, fmt: function (v) { return v + 'K'; } });
+A.slider({ x: 710, y: 168, w: 320, label: 'Output', min: 0, max: 20, step: 1, get: function () { return A.S.out; }, set: function (v) { A.S.out = v; }, fmt: function (v) { return v + 'K'; } });
+A.rows = {};
+[['rc', 'Cached input', 'Tokens the model already processed — billed at the cached-input rate on a cache hit, at the fresh input rate on a cache miss.'], ['rf', 'Fresh input', 'New tokens in this turn — billed at the input rate.'], ['ro', 'Output', 'Tokens the model writes — billed at the output rate, the highest of the three.']].forEach(function (r, i) {
+var n = A.node({ id: r[0], x: 40, y: 250 + i * 58, w: 990, h: 50, aria: r[1], detail: { t: r[1], b: r[2] } });
+n.cg = A.el('g', null, n.g);
+A.rows[r[0]] = n;
+});
+var rates = A.node({ id: 'rates', x: 1060, y: 168, w: 500, h: 566, tag: 'RATES · US$ PER 1M TOKENS', detail: { t: 'Rates per 1M tokens', b: 'Default-tier rates in US$ for input, cached input and output. * Promotional price: Gemini 3.8 Flash until 31 Dec 2026; MAI Code 2 and MAI Code 2 Flash until 17 May 2027.' } });
+A.text(rates.g, 1544, 226, 'input / cached / output', { size: 18, mono: true, fill: C.dim, anchor: 'end' });
+A.rowEls = F.M.map(function (m, i) {
+var y = 234 + i * 32;
+var g = A.el('g', { 'class': 'row', 'data-bx': '1', tabindex: 0, role: 'button', 'aria-label': 'Select ' + m[0].replace('*', '') }, rates.g);
+var r = A.el('rect', { x: 1072, y: y, width: 476, height: 30, rx: 4, 'class': 'rr', fill: C.card, stroke: C.border, 'stroke-width': 1, 'data-box': '1' }, g);
+var t1 = A.text(g, 1084, y + 22, m[0], { size: 18, fill: C.ink });
+var t2 = A.text(g, 1536, y + 22, fx(m[1]) + ' / ' + fx(m[2]) + ' / ' + fx(m[3]), { size: 18, mono: true, fill: C.muted, anchor: 'end' });
+function pick(e) { e.stopPropagation(); A.S.m = i; A.render(); }
+g.addEventListener('click', pick);
+g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+return { r: r, t1: t1, t2: t2 };
+});
+A.block(rates.g, 1076, 596, 468, [{ t: '* Promotional price: Gemini 3.8 Flash until 31 Dec 2026; MAI Code 2 and MAI Code 2 Flash until 17 May 2027.', size: 18, fill: C.dim }]);
+A.block(rates.g, 1076, 670, 468, [{ t: 'Code completions and next edit suggestions do not consume AI credits.', size: 18, fill: C.green, weight: 600 }]);
+function fx(v) { var s = v.toFixed(3); s = s.replace(/0$/, ''); return s; }
+A.fx = fx;
+var cost = A.node({ id: 'cost', x: 40, y: 450, w: 390, h: 222, tag: 'COST', detail: { t: 'Cost', b: 'Cost = Σ (tokens ÷ 1M × rate): cached input, fresh input and output, each multiplied by the selected model\u2019s rate per 1M tokens.' } });
+A.text(cost.g, 56, 518, 'Σ (tokens ÷ 1M × rate)', { size: 18, fill: C.muted });
+cost.cg = A.el('g', null, cost.g); A.costN = cost;
+var cred = A.node({ id: 'cred', x: 470, y: 450, w: 280, h: 222, tag: 'AI CREDITS', detail: { t: 'AI credits', b: 'AI credits = Cost ÷ US$0.01 — one AI credit is one US cent. Code completions and next edit suggestions do not consume AI credits.' } });
+cred.cg = A.el('g', null, cred.g); A.credN = cred;
+var miss = A.node({ id: 'miss', x: 790, y: 450, w: 240, h: 222, tag: 'HIT VS MISS', detail: { t: 'Cache miss', b: 'After a model switch the new model has no cache for this conversation, so all input — including the history — is billed at the fresh input rate.' } });
+miss.cg = A.el('g', null, miss.g); A.missN = miss;
+var strip = A.box({ x: 40, y: 682, w: 990, h: 52, fill: C.card });
+A.chip(strip, 50, 690, 318, 36, 'Illustrative — not guaranteed', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.block(strip, 382, 0, 640, [{ t: 'Illustrative calculation from GitHub Docs rates (default tier) — not an actual bill; cache writes ignored.', size: 18, fill: C.muted }], { vcenter: 708 });
+A.edge({ id: 'e_rc', d: 'M235,424 L235,442' });
+A.edge({ id: 'e_cc', d: 'M430,560 L462,560' });
+A.edge({ id: 'e_cm', d: 'M750,560 L782,560' });
+},
+update: function (A, s) {
+var C = A.C, F = this, S = A.S, R = F.calc(S, S.miss), m = F.M[S.m];
+var K = [S.cached, S.fresh, S.out], names = ['Cached input', 'Fresh input', 'Output'], ids = ['rc', 'rf', 'ro'];
+ids.forEach(function (id, i) {
+var n = A.rows[id], g = A.clear(n.cg), y = n.y;
+A.text(g, 56, y + 33, names[i], { size: 20, weight: 700, fill: C.ink });
+A.text(g, 290, y + 33, K[i] + 'K', { size: 20, weight: 700, mono: true, fill: C.blue, anchor: 'end' });
+var full = Math.floor(K[i] / 10), part = K[i] % 10, x = 306;
+var col = i === 2 ? C.green : (i === 0 && S.miss ? C.orange : C.blue), op = i === 0 && !S.miss ? 0.45 : 0.9;
+for (var b = 0; b < full; b++) A.el('rect', { x: x + b * 24, y: y + 13, width: 22, height: 24, rx: 2, fill: col, opacity: op }, g);
+if (part) A.el('rect', { x: x + full * 24, y: y + 13, width: Math.max(2, 22 * part / 10), height: 24, rx: 2, fill: col, opacity: op }, g);
+A.text(g, 980, y + 33, '× $' + A.fx(R.rates[i]) + (i === 0 && S.miss ? ' (fresh)' : ''), { size: 18, mono: true, fill: s === 3 ? C.blue : (i === 0 && S.miss ? C.orange : C.muted), anchor: 'end' });
+});
+A.rowEls.forEach(function (r, i) {
+var on = i === S.m;
+r.r.setAttribute('fill', on ? C.tint : C.card); r.r.setAttribute('stroke', on ? C.green : C.border); r.r.setAttribute('stroke-width', on ? 2 : 1);
+r.t1.setAttribute('font-weight', on ? 700 : 400);
+r.t2.setAttribute('fill', on ? C.ink : C.muted);
+});
+var g = A.clear(A.costN.cg);
+R.terms.forEach(function (t, i) {
+A.text(g, 56, 552 + i * 28, K[i] + 'K ÷ 1M × $' + A.fx(R.rates[i]) + ' = $' + t.toFixed(4), { size: 18, mono: true, fill: C.ink });
+});
+A.text(g, 56, 652, 'Cost = US$' + R.cost.toFixed(4), { size: 20, weight: 700, fill: S.miss ? C.orange : C.ink });
+g = A.clear(A.credN.cg);
+A.text(g, 486, 548, R.credits.toFixed(2), { size: 52, weight: 700, fill: S.miss ? C.orange : C.green });
+A.text(g, 486, 584, 'AI credits · ' + (S.miss ? 'cache miss' : 'cache hit'), { size: 18, fill: C.muted });
+A.text(g, 486, 618, 'US$' + R.cost.toFixed(4) + ' ÷ US$0.01', { size: 18, mono: true, fill: C.ink });
+A.text(g, 486, 652, m[0].replace('*', ''), { size: 18, weight: 600, fill: C.muted });
+g = A.clear(A.missN.cg);
+var h = F.calc(S, 0), mm = F.calc(S, 1), mx = Math.max(h.credits, mm.credits, 0.0001);
+A.text(g, 806, 508, 'Hit', { size: 18, fill: C.muted }); A.text(g, 1014, 508, h.credits.toFixed(2), { size: 18, weight: 700, mono: true, fill: C.green, anchor: 'end' });
+A.el('rect', { x: 806, y: 516, width: Math.max(2, 208 * h.credits / mx), height: 14, fill: C.green, 'class': 'bar' }, g);
+A.text(g, 806, 552, 'Miss', { size: 18, fill: C.muted }); A.text(g, 1014, 552, mm.credits.toFixed(2), { size: 18, weight: 700, mono: true, fill: C.orange, anchor: 'end' });
+A.el('rect', { x: 806, y: 560, width: Math.max(2, 208 * mm.credits / mx), height: 14, fill: C.orange, 'class': 'bar' }, g);
+A.text(g, 806, 624, h.credits > 0 ? (mm.credits / h.credits).toFixed(1) + '×' : '—', { size: 44, weight: 700, fill: C.orange });
+A.text(g, 806, 656, 'miss ÷ hit', { size: 18, fill: C.muted });
+window.__f4 = { credits: R.credits, cost: R.cost, hit: h.credits, miss: mm.credits };
+}
+});
+GHF.def({
+id: 5, file: 'flow-05-manual-auto-fusion', short: 'Three ways to choose',
+eyebrow: '02 · AI MODELS', title: 'Three ways to choose a model',
+source: 'Source: GitHub Docs — Auto model selection; About Copilot Fusion; GitHub Blog (7 Dec 2026)',
+init: function () { return { mode: 2, eff: 1 }; },
+T: [['TURN 1 · LIGHT', 'Explain this function'], ['TURN 2 · MECHANICAL, EASY TO CHECK', 'Rename a symbol across the repo'], ['TURN 3 · HARD, HIGH RISK', 'Fix a race condition in the job queue'], ['TURN 4 · LIGHT', 'Quick follow-up question']],
+AUTO: ['Efficiency tier', 'Balance tier', 'Intelligence tier', 'Efficiency tier'],
+FUS: [['Single · efficient model', 'Single · efficient model', 'Single · stronger model', 'Single · efficient model'],
+['Single · efficient model', 'Cascade · draft + judge', 'Critique · drafter + critics', 'Single · efficient model'],
+['Single · efficient model', 'Cascade · draft + judge', 'Critique · frontier drafter + critics', 'Single · efficient model']],
+MODES: ['Manual', 'Auto', 'Copilot Fusion'], EFF: ['Standard', 'High', 'Max'],
+route: function (S, i) {
+if (S.mode === 0) return 'Your chosen model';
+if (S.mode === 1) return this.AUTO[i];
+return this.FUS[S.eff][i];
+},
+overview: { head: 'One session, four turns — who picks the model?', body: 'Switch between Manual, Auto and Copilot Fusion (and its effort levels) to see how each turn is handled.' },
+steps: [0, 1, 2, 3].map(function (i) {
+return {
+head: function (S) { var f = GHF.flows.filter(function (x) { return x.id === 5; })[0]; return 'Turn ' + (i + 1) + ': ' + f.T[i][1] + ' → ' + f.route(S, i); },
+body: function (S) {
+if (S.mode === 0) return 'Manual: the model you picked handles this turn, light or hard — it stays until you change it.';
+if (S.mode === 1) return 'Auto picks one model per prompt from task complexity and real-time system health. Illustrative routing — actual choices vary.';
+return 'Copilot Fusion (' + ['Standard', 'High', 'Max'][S.eff] + ') picks the pattern, model and effort for this step. Illustrative routing — actual choices vary.';
+},
+active: ['t' + i, 'h' + i], edges: ['e' + i]
+};
+}).concat([{ head: 'Side by side', body: 'Manual keeps one model; Auto picks one model per prompt; Copilot Fusion routes and orchestrates every turn.', active: ['sum'] }]),
+build: function (A) {
+var C = A.C, F = this;
+A.seg({ label: 'Mode', options: F.MODES, get: function () { return A.S.mode; }, set: function (i) { A.S.mode = i; } });
+A.seg({ label: 'Effort', options: F.EFF, get: function () { return A.S.eff; }, set: function (i) { A.S.eff = i; }, visible: function (S) { return S.mode === 2; } });
+A.vTurns = A.el('g', { 'class': 'vw on' }, A.layer);
+A.hN = [];
+F.T.forEach(function (t, i) {
+var y = 176 + i * 104;
+A.node({ id: 't' + i, x: 40, y: y, w: 500, h: 92, tag: t[0], title: t[1], parent: A.vTurns, vcenter: true, tagLs: 1, detail: { t: 'Turn ' + (i + 1), b: t[1] + ' — ' + ['a light task.', 'a mechanical change that is easy to check.', 'a hard, high-risk task.', 'a light task.'][i] } });
+var h = A.node({ id: 'h' + i, x: 680, y: y, w: 880, h: 92, parent: A.vTurns, aria: 'How turn ' + (i + 1) + ' is handled', detail: { t: 'How turn ' + (i + 1) + ' is handled', b: 'Manual: your chosen model. Auto: ' + F.AUTO[i] + '. Copilot Fusion — Standard: ' + F.FUS[0][i] + '; High: ' + F.FUS[1][i] + '; Max: ' + F.FUS[2][i] + '. Illustrative routing — actual choices vary.' } });
+h.cg = A.el('g', null, h.g); A.hN.push(h);
+A.edge({ id: 'e' + i, d: 'M540,' + (y + 46) + ' L672,' + (y + 46), parent: A.vTurns });
+});
+A.note = A.box({ x: 40, y: 596, w: 1520, h: 138, parent: A.vTurns, fill: C.card });
+A.noteG = A.el('g', null, A.note);
+A.vSum = A.el('g', { 'class': 'vw' }, A.layer);
+var sum = A.node({ id: 'sum', x: 40, y: 176, w: 1520, h: 558, badge: [72, 210], parent: A.vSum, aria: 'Comparison of the three ways', detail: { t: 'Side by side', b: 'Manual: one model and reasoning level per session. Auto: one model per prompt, 10% off model costs in Chat & cloud agent on paid plans. Copilot Fusion: pattern, model and effort per step, 30% off model costs until 31 Dec 2026 on paid plans.' } });
+A.sumHi = A.el('rect', { x: 0, y: 186, width: 410, height: 538, rx: 6, fill: C.tint, stroke: C.green, 'stroke-width': 2 }); sum.g.insertBefore(A.sumHi, sum.halo.nextSibling);
+var cols = [['Manual', 'You pick 1 model & reasoning level per session', 'None; the model stays until you change it', '—', 'Every client'],
+['Auto', '1 model per prompt: task complexity + system health', 'Efficiency · Balance · Intelligence tiers', '10% off model costs in Chat & cloud agent (paid plans)', 'Copilot in the cloud, Mobile, Visual Studio, Eclipse, Xcode'],
+['Copilot Fusion', 'Router + orchestrator: pattern, model & effort per step', 'Effort Standard · High · Max; adapts every turn', '30% off model costs until 31 Dec 2026 (paid plans)', 'VS Code, CLI, Copilot app, JetBrains, github.com, Visual Studio']];
+var rowsL = ['HOW IT PICKS', 'ROUTING', 'DISCOUNT', 'WHERE'];
+rowsL.forEach(function (r, i) { A.text(sum.g, 60, 300 + i * 106, r, { size: 18, weight: 700, mono: true, ls: 1, fill: C.green }); });
+cols.forEach(function (c, j) {
+var x = 290 + j * 418;
+A.text(sum.g, x + 16, 228, c[0], { size: 26, weight: 700, fill: C.ink });
+for (var i = 1; i < 5; i++) A.block(sum.g, x + 16, 280 + (i - 1) * 106, 380, [{ t: c[i], size: 20, fill: C.ink }]);
+});
+for (var i = 0; i < 4; i++) A.el('line', { x1: 56, x2: 1544, y1: 262 + i * 106, y2: 262 + i * 106, stroke: C.border, 'stroke-width': 1 }, sum.g);
+},
+update: function (A, s) {
+var C = A.C, F = this, S = A.S;
+A.show(A.vTurns, s !== 5); A.show(A.vSum, s === 5);
+A.sumHi.setAttribute('x', 290 + S.mode * 418);
+A.hN.forEach(function (h, i) {
+var g = A.clear(h.cg), items = [];
+items.push({ t: S.mode === 2 ? 'COPILOT FUSION · ' + F.EFF[S.eff].toUpperCase() : F.MODES[S.mode].toUpperCase(), size: 18, weight: 700, mono: true, ls: 1, fill: S.mode === 0 ? C.muted : C.blue });
+items.push({ t: F.route(S, i), size: 22, weight: 700, fill: C.ink, gap: 2 });
+items.push(S.mode === 0 ? { t: 'Stays until you change it', size: 18, fill: C.dim, gap: 2 } : { t: 'Illustrative routing — actual choices vary', size: 18, fill: C.orange, gap: 2 });
+A.block(g, 696, 0, 800, items, { vcenter: h.y + 46 });
+});
+var notes = ['Risk: an expensive model on light tasks (or a weak one on hard tasks) — it stays until you change it.', '1 model per prompt, chosen from task complexity + real-time system health; tiers Efficiency · Balance · Intelligence; routes at cache boundaries.', 'Router + orchestrator: picks the pattern, model and effort per step; adapts every turn.'];
+var g = A.clear(A.noteG);
+A.block(g, 64, 0, 1472, [{ t: (S.mode === 2 ? 'COPILOT FUSION · ' + F.EFF[S.eff] : F.MODES[S.mode]).toUpperCase(), size: 18, weight: 700, mono: true, ls: 2, fill: C.green }, { t: notes[S.mode], size: 22, fill: C.ink, gap: 8 }], { vcenter: 665 });
+}
+});
+GHF.def({
+id: 6, file: 'flow-06-fusion-routing', short: 'Fusion routing',
+eyebrow: '05 · HOW IT WORKS', title: 'Copilot Fusion: the per-turn routing pipeline',
+source: 'Source: GitHub Docs — About Copilot Fusion; GitHub Blog (7 Dec 2026); Seismic — GitHub Copilot Fusion Customer Presentation',
+init: function () { return { sc: 1, ef: 1, sick: false }; },
+SC: [
+{ n: 'Explain a function', p: ['“Explain the parseConfig() function', 'in this file”'], ctx: ['open file', 'conversation history'], s: [0.25, 0.20, 0.05, 0.15] },
+{ n: 'Rename across the repo', p: ['“Rename userName → userEmail across', 'the whole repo and update the docs”'], ctx: ['repo context', 'many files', 'tools: search & edit'], s: [0.20, 0.55, 0.10, 0.65] },
+{ n: 'Fix a race condition', p: ['“Fix the race condition that makes', 'the payment tests flaky”'], ctx: ['repo context', 'test runner', 'CI logs'], s: [0.85, 0.70, 0.90, 0.60] }
+],
+EFF: ['Standard', 'High', 'Max'],
+plan: function (S) {
+var P = [
+[{ p: 'S', m: 'versatile model' }, { p: 'S', m: 'versatile model' }, { p: 'S', m: 'versatile model' }],
+[{ p: 'S', m: 'efficient model' }, { p: 'C', m: 'efficient draft + judge' }, { p: 'C', m: 'efficient draft + judge' }],
+[{ p: 'S', m: 'stronger model' }, { p: 'K', m: 'drafter + 2 critics', k: 2, d: 'Drafter' }, { p: 'K', m: 'frontier drafter + 3 critics, highest effort', k: 3, d: 'Frontier drafter' }]
+][S.sc][S.ef];
+P.name = { S: 'Single', C: 'Cascade', K: 'Critique' }[P.p];
+P.txt = P.name + ' · ' + P.m;
+return P;
+},
+overview: { head: 'Five stages, every turn', body: 'Pick a scenario and an effort level, then step through how Copilot Fusion turns a prompt into a plan and one response.' },
+steps: [
+{ head: 'Task', body: 'Prompt + context from the editor, CLI or app. Routing reads the conversation, not just the last message.', active: ['c0'], edges: ['t1'] },
+{ head: 'Score', body: 'A lightweight classifier — not an LLM — scores capability signals: reasoning, code generation, debugging, tool use. Routing itself adds no model cost.', active: ['c1'] },
+{ head: 'Match', body: 'Each effort level = a cost weight + a set of allowed plans. Fusion walks an ordered decision table to pick a plan.', active: ['c2'], timeline: { items: [], end: 2400, tick: function (t, A) { A.matchTick(t); } } },
+{ head: function (S) { return 'Orchestrate · ' + GHF.flows.filter(function (x) { return x.id === 6; })[0].plan(S).name; }, body: 'Plan = pattern + model + reasoning effort per role. Every model is checked first: access, endpoint, health. Unhealthy → fall back to one healthy model chosen by a fine-tuned ranker.', active: ['c3'],
+edges: function (S) { var p = GHF.flows.filter(function (x) { return x.id === 6; })[0].plan(S); var E = { S: ['S1', 'S2'], C: ['C1', 'C2'], K: ['K1', 'K2a', 'K2b', 'K2c', 'K3a', 'K3b', 'K3c', 'K4', 'K5'] }[p.p].slice(); if (p.k === 2) E = E.filter(function (e) { return e !== 'K2c' && e !== 'K3c'; }); if (S.sick) { E = [E[0], 'F1:warn', 'F2:ok', 'F3:ok']; } return E; } },
+{ head: 'Execute', body: 'One response. The root model owns the conversation; judges and critics only read and give feedback; drafts can be revised or discarded.', active: ['c4'] }
+],
+build: function (A) {
+var C = A.C, F = this;
+A.seg({ label: 'Scenario', compact: true, options: F.SC.map(function (s) { return s.n; }), get: function () { return A.S.sc; }, set: function (i) { A.S.sc = i; A.S.sick = false; } });
+A.seg({ label: 'Effort', options: F.EFF, get: function () { return A.S.ef; }, set: function (i) { A.S.ef = i; A.S.sick = false; } });
+var ST = ['Task', 'Score', 'Match', 'Orchestrate', 'Execute'], w = 316.8, stp = 300.8;
+var desc = ['Prompt + context; reads the whole conversation', 'A lightweight classifier scores capability signals', 'Effort level = cost weight + allowed plans', 'Plan per role; every model is health-checked', 'One response; the root model owns the conversation'];
+ST.forEach(function (s, i) {
+var x = 40 + i * stp, y = 176, h = 60, n = 26;
+var pts = [[x, y], [x + w - n, y], [x + w, y + h / 2], [x + w - n, y + h], [x, y + h]];
+if (i) pts.push([x + n, y + h / 2]);
+A.node({ id: 'c' + i, points: pts.map(function (p) { return p.join(','); }).join(' '), bbox: [x, y, w, h], badge: [x + w - 62, y + 30], aria: 'Stage ' + (i + 1) + ': ' + s, title: '0' + (i + 1) + '  ' + s, align: 'middle', vcenter: true, bx: x + (i ? 26 : 10), bw: w - 110, titleSize: 22, detail: { t: '0' + (i + 1) + ' · ' + s, b: desc[i] + '.' } });
+});
+A.V = [];
+for (var v = 0; v < 6; v++) A.V.push(A.el('g', { 'class': 'vw' }, A.layer));
+var V0 = A.V[0];
+desc.forEach(function (d, i) {
+var b = A.box({ x: 40 + i * stp + 4, y: 262, w: 292, h: 190, parent: V0, fill: C.card });
+A.text(b, 40 + i * stp + 22, 296, 'STAGE 0' + (i + 1), { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.block(b, 40 + i * stp + 22, 314, 256, [{ t: d, size: 20, fill: C.ink }]);
+});
+A.ovPlan = A.box({ x: 40, y: 480, w: 1520, h: 170, parent: V0, fill: C.tint, stroke: C.green });
+A.ovPlanG = A.el('g', null, A.ovPlan);
+var V1 = A.V[1];
+A.text(V1, 40, 290, 'PROMPT + CONTEXT', { size: 18, weight: 700, mono: true, ls: 2, fill: C.dim });
+var pb = A.box({ x: 40, y: 304, w: 860, h: 140, parent: V1 });
+A.pG = A.el('g', null, pb);
+A.ctxG = A.el('g', null, V1);
+var fb = A.box({ x: 1080, y: 324, w: 480, h: 100, parent: V1, fill: C.tint, stroke: C.green, sw: 3 });
+A.block(fb, 1080, 0, 480, [{ t: 'Copilot Fusion', size: 26, weight: 700, fill: C.green }, { t: 'router + orchestrator', size: 20, fill: C.muted, gap: 2 }], { align: 'middle', vcenter: 374 });
+A.edge({ id: 't1', d: 'M900,374 L1072,374', parent: V1 });
+var nb = A.box({ x: 40, y: 540, w: 1520, h: 190, parent: V1, fill: C.card });
+A.text(nb, 64, 578, 'READS THE CONVERSATION', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.bullets(nb, 64, 598, 1470, ['Routing reads the conversation, not just the last message.', 'Copilot CLI experiment: re-checking the task against the latest message cut churn by 10.5% at 7% higher cost.'], { size: 22 });
+var V2 = A.V[2], SIG = ['Reasoning', 'Code generation', 'Debugging', 'Tool use'];
+A.text(V2, 40, 290, 'CAPABILITY SIGNALS', { size: 18, weight: 700, mono: true, ls: 2, fill: C.dim });
+A.bars = SIG.map(function (s, j) {
+var y = 312 + j * 96;
+A.text(V2, 40, y + 30, s, { size: 22, weight: 700 });
+A.el('rect', { x: 300, y: y + 6, width: 640, height: 34, rx: 3, fill: C.raised }, V2);
+A.el('line', { x1: 300, x2: 300, y1: y, y2: y + 46, stroke: C.dim, 'stroke-width': 2 }, V2);
+var r = A.el('rect', { x: 300, y: y + 6, width: 0, height: 34, rx: 3, fill: C.blue, 'class': 'bar' }, V2);
+var t = A.text(V2, 960, y + 32, '', { size: 22, weight: 700, mono: true, fill: C.blue });
+return { r: r, t: t };
+});
+var sb = A.box({ x: 1100, y: 304, w: 460, h: 340, parent: V2, fill: C.card });
+A.chip(sb, 1124, 326, 240, 40, 'Illustrative scores', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.block(sb, 1124, 392, 412, [{ t: 'A lightweight classifier, not an LLM', size: 22, weight: 700 }, { t: 'It scores what the turn needs, so routing itself adds no model cost.', size: 20, fill: C.muted, gap: 10 }]);
+var V3 = A.V[3];
+A.text(V3, 40, 290, 'ORDERED DECISION TABLE · ONE COLUMN PER EFFORT LEVEL', { size: 18, weight: 700, mono: true, ls: 1, fill: C.dim });
+A.colHi = A.el('rect', { x: 0, y: 306, width: 236, height: 300, rx: 6, fill: C.tint, stroke: C.green, 'stroke-width': 2 }, V3);
+A.scan = A.el('rect', { x: 0, y: 0, width: 236, height: 80, rx: 6, fill: 'none', stroke: C.blue, 'stroke-width': 3 }, V3);
+F.EFF.forEach(function (e, j) { A.text(V3, 384 + j * 240, 340, e, { size: 22, weight: 700, anchor: 'middle' }); });
+['Single', 'Cascade', 'Critique'].forEach(function (p, i) {
+A.text(V3, 40, 400 + i * 86, (i + 1) + '. ' + p, { size: 22, weight: 700, fill: [C.green, C.orange, C.purple][i] });
+A.el('line', { x1: 40, x2: 1000, y1: 356 + i * 86, y2: 356 + i * 86, stroke: C.border }, V3);
+});
+A.cellG = A.el('g', null, V3);
+A.chip(V3, 40, 640, 470, 44, 'Illustrative routing — actual choices vary', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+var k1 = A.box({ x: 1060, y: 306, w: 500, h: 180, parent: V3, fill: C.card });
+A.cnt1 = A.text(k1, 1084, 384, '10,000s', { size: 56, weight: 700, fill: C.blue });
+A.block(k1, 1084, 404, 452, [{ t: 'possible plans (model × effort per role)', size: 20, fill: C.muted }]);
+var k2 = A.box({ x: 1060, y: 504, w: 500, h: 180, parent: V3, fill: C.card });
+A.cnt2 = A.text(k2, 1084, 582, '> 150', { size: 56, weight: 700, fill: C.green });
+A.block(k2, 1084, 602, 452, [{ t: 'plans allowed in Fusion Max', size: 20, fill: C.muted }]);
+A.matchTick = function (t) {
+var P = F.plan(A.S), target = { S: 0, C: 1, K: 2 }[P.p], f = Math.min(1, t / 1600);
+var row = Math.min(target, Math.floor(t / 600));
+A.scan.setAttribute('x', 266 + A.S.ef * 240); A.scan.setAttribute('y', 362 + row * 86); A.scan.setAttribute('height', 74);
+A.scan.setAttribute('stroke', row === target && t >= target * 600 + 300 ? C.green : C.blue);
+A.cnt1.textContent = (Math.round(10000 * f)).toLocaleString('en-US') + (f >= 1 ? 's' : '');
+A.cnt2.textContent = '> ' + Math.round(150 * f);
+};
+var V4 = A.V[4];
+A.checks = ['User access', 'Endpoint', 'Error rate', 'Capacity'].map(function (c, i) {
+return A.chip(V4, 40 + i * 230, 266, 214, 42, c + ' ✓', { size: 18, weight: 700, fill: C.tint, stroke: C.green, color: C.green });
+});
+A.sickBtn = A.button({ label: 'Simulate an unhealthy model', into: A.ovl, style: 'position:absolute;left:1236px;top:266px;width:324px', onClick: function () { A.S.sick = !A.S.sick; A.render(); }, visible: function () { return A.step === 4; } });
+A.planChip = A.chip(V4, 980, 318, 580, 40, '', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.pat = { S: A.el('g', { 'class': 'vw' }, V4), C: A.el('g', { 'class': 'vw' }, V4), K: A.el('g', { 'class': 'vw' }, V4) };
+function bx(p, x, y, w, h, lines, o) {
+o = o || {};
+var b = A.box({ x: x, y: y, w: w, h: h, parent: p, fill: o.fill || C.card, stroke: o.stroke || C.border, sw: o.sw });
+b.tg = A.el('g', null, b);
+b.set = function (ls) { A.clear(b.tg); A.block(b.tg, x + 8, 0, w - 16, ls.map(function (l, i) { return typeof l === 'string' ? { t: l, size: i ? 18 : 20, weight: i ? 400 : 700, fill: i ? C.muted : (o.color || C.ink), gap: 2 } : l; }), { align: 'middle', vcenter: y + h / 2 }); };
+b.set(lines);
+return b;
+}
+A.bx = bx;
+var P = A.pat;
+bx(P.S, 40, 440, 200, 64, ['Prompt']);
+A.sModel = bx(P.S, 520, 420, 360, 104, ['1 model', 'efficient model'], { fill: C.tint, stroke: C.green, color: C.green });
+bx(P.S, 1300, 440, 260, 64, ['Response ✓']);
+A.edge({ id: 'S1', d: 'M240,472 L512,472', parent: P.S });
+A.edge({ id: 'S2', d: 'M880,472 L1292,472', parent: P.S });
+bx(P.C, 40, 440, 170, 64, ['Prompt']);
+A.cDraft = bx(P.C, 270, 424, 260, 96, ['Efficient model', 'writes a draft']);
+bx(P.C, 600, 424, 220, 96, ['Judge', 'read-only · scores 1–5'], { stroke: C.orange, color: C.orange });
+bx(P.C, 900, 368, 260, 56, ['≥ 3: accept'], { color: C.green });
+bx(P.C, 900, 520, 260, 76, ['< 3: escalate', 'stronger model fixes'], { color: C.orange });
+bx(P.C, 1300, 440, 260, 64, ['Response ✓']);
+A.edge({ id: 'C1', d: 'M210,472 L262,472', parent: P.C });
+A.edge({ id: 'C2', d: 'M530,472 L592,472', parent: P.C });
+A.edge({ id: 'C3a', d: 'M820,460 L860,460 L860,396 L892,396', parent: P.C });
+A.edge({ id: 'C3b', d: 'M820,484 L860,484 L860,558 L892,558', parent: P.C });
+A.edge({ id: 'C4a', d: 'M1160,396 L1230,396 L1230,460 L1292,460', parent: P.C });
+A.edge({ id: 'C4b', d: 'M1160,558 L1230,558 L1230,484 L1292,484', parent: P.C });
+bx(P.K, 40, 440, 150, 64, ['Prompt']);
+A.kDraft = bx(P.K, 240, 424, 210, 96, ['Drafter', 'writes a draft']);
+A.crit = [0, 1, 2].map(function (i) { return bx(P.K, 540, 356 + i * 100, 220, 64, ['Critic ' + (i + 1)], { stroke: C.purple, color: C.purple, fill: C.ptint }); });
+bx(P.K, 850, 424, 190, 96, ['Merge', 'feedback']);
+bx(P.K, 1110, 424, 190, 96, ['Drafter', 'revises']);
+bx(P.K, 1360, 440, 200, 64, ['Response ✓']);
+A.edge({ id: 'K1', d: 'M190,472 L232,472', parent: P.K });
+A.edge({ id: 'K2a', d: 'M450,460 L495,460 L495,388 L532,388', parent: P.K });
+A.edge({ id: 'K2b', d: 'M450,472 L495,472 L495,488 L532,488', parent: P.K });
+A.edge({ id: 'K2c', d: 'M450,484 L495,484 L495,588 L532,588', parent: P.K });
+A.edge({ id: 'K3a', d: 'M760,388 L805,388 L805,460 L842,460', parent: P.K });
+A.edge({ id: 'K3b', d: 'M760,488 L805,488 L805,472 L842,472', parent: P.K });
+A.edge({ id: 'K3c', d: 'M760,588 L805,588 L805,484 L842,484', parent: P.K });
+A.edge({ id: 'K4', d: 'M1040,472 L1102,472', parent: P.K });
+A.edge({ id: 'K5', d: 'M1300,472 L1352,472', parent: P.K });
+A.fb = A.el('g', null, V4);
+A.fbNote = A.text(A.fb, 40, 700, 'If a model is unhealthy → fall back to one healthy model, chosen by a fine-tuned ranker.', { size: 20, fill: C.muted });
+A.fbG = A.el('g', { 'class': 'vw' }, V4);
+bx(A.fbG, 300, 652, 360, 72, ['Fine-tuned ranker', 'picks one healthy model'], { stroke: C.blue, color: C.blue });
+bx(A.fbG, 760, 652, 360, 72, ['1 healthy model', 'completes the turn'], { fill: C.tint, stroke: C.green, color: C.green });
+A.edge({ id: 'F1', d: 'M200,612 L200,688 L292,688', parent: A.fbG });
+A.edge({ id: 'F2', d: 'M660,688 L752,688', parent: A.fbG });
+A.edge({ id: 'F3', d: 'M1120,688 L1430,688 L1430,512', parent: A.fbG });
+var V5 = A.V[5];
+var eb = A.box({ x: 40, y: 266, w: 720, h: 466, parent: V5, fill: C.tint, stroke: C.green, sw: 3 });
+A.text(eb, 72, 312, 'TO YOUR EDITOR', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.text(eb, 72, 380, 'One response', { size: 48, weight: 700 });
+A.exG = A.el('g', null, eb);
+[['ROOT MODEL', 'Owns the conversation.'], ['JUDGES & CRITICS', 'Only read and give feedback.'], ['DRAFTS', 'Can be revised or discarded.']].forEach(function (r, i) {
+var b = A.box({ x: 800, y: 266 + i * 158, w: 760, h: 146, parent: V5, fill: C.card, stroke: i === 1 ? C.purple : C.border });
+A.text(b, 830, 312 + i * 158, r[0], { size: 18, weight: 700, mono: true, ls: 2, fill: i === 1 ? C.purple : C.green });
+A.text(b, 830, 356 + i * 158, r[1], { size: 26, weight: 700 });
+});
+},
+update: function (A, s) {
+var C = A.C, F = this, S = A.S, P = F.plan(S), sc = F.SC[S.sc];
+A.V.forEach(function (v, i) { A.show(v, i === s); });
+var g = A.clear(A.ovPlanG);
+A.text(g, 64, 524, 'ILLUSTRATIVE PLAN · ' + sc.n.toUpperCase() + ' · ' + F.EFF[S.ef].toUpperCase(), { size: 18, weight: 700, mono: true, ls: 1, fill: C.green });
+A.text(g, 64, 578, P.txt, { size: 34, weight: 700 });
+A.text(g, 64, 624, 'Illustrative routing — actual choices vary', { size: 20, weight: 600, fill: C.orange });
+g = A.clear(A.pG);
+A.text(g, 64, 360, sc.p[0], { size: 26, weight: 700 }); A.text(g, 64, 400, sc.p[1], { size: 26, weight: 700 });
+g = A.clear(A.ctxG); var cx = 40;
+sc.ctx.forEach(function (c) { var w = A.tw(c, 18, 600) + 36; A.chip(g, cx, 462, w, 40, c, { size: 18, color: C.blue, fill: C.btint, stroke: C.blue }); cx += w + 14; });
+A.bars.forEach(function (b, j) { b.r.setAttribute('width', s === 2 ? Math.round(640 * sc.s[j]) : 0); b.t.textContent = sc.s[j].toFixed(2); });
+A.colHi.setAttribute('x', 266 + S.ef * 240);
+g = A.clear(A.cellG);
+for (var e = 0; e < 3; e++) {
+var p = F.plan({ sc: S.sc, ef: e }), row = { S: 0, C: 1, K: 2 }[p.p];
+A.block(g, 276 + e * 240, 0, 216, [{ t: '● ' + p.m, size: 18, weight: 700, fill: e === S.ef ? C.ink : C.muted }], { vcenter: 399 + row * 86 });
+}
+if (s !== 3) A.matchTick(1e9);
+['S', 'C', 'K'].forEach(function (k) { A.show(A.pat[k], P.p === k); });
+A.planChip.t.textContent = 'Illustrative routing — actual choices vary';
+A.sModel.set(['1 model', P.m]);
+A.kDraft.set([P.d || 'Drafter', 'writes a draft']);
+A.crit[2].style.display = P.k === 2 ? 'none' : '';
+var sick = S.sick && s === 4;
+var tgt = P.p === 'S' ? A.sModel : P.p === 'C' ? A.cDraft : A.kDraft;
+[A.sModel, A.cDraft, A.kDraft].forEach(function (b) { b.rect.setAttribute('stroke-dasharray', ''); });
+if (sick) { tgt.rect.setAttribute('stroke', C.orange); tgt.rect.setAttribute('stroke-dasharray', '6 4'); tgt.set(['✕ unhealthy', 'skipped']); }
+else { A.sModel.rect.setAttribute('stroke', C.green); A.cDraft.rect.setAttribute('stroke', C.border); A.kDraft.rect.setAttribute('stroke', C.border); A.cDraft.set(['Efficient model', 'writes a draft']); }
+var fx = { S: 700, C: 400, K: 345 }[P.p];
+var F1 = A.svg.querySelector('[id$="e-F1"]');
+var fy = { S: 524, C: 520, K: 520 }[P.p];
+if (F1) F1.setAttribute('d', fx >= 316 && fx <= 644 ? 'M' + fx + ',' + fy + ' L' + fx + ',644' : 'M' + fx + ',' + fy + ' L' + fx + ',612 L480,612 L480,644');
+['K2c', 'K3c'].forEach(function (id) { var e = A.svg.querySelector('[id$="e-' + id + '"]'); if (e) e.style.display = P.k === 2 ? 'none' : ''; });
+A.checks[2].t.textContent = sick ? 'Error rate ✕' : 'Error rate ✓';
+A.checks[2].firstChild.setAttribute('stroke', sick ? C.orange : C.green);
+A.checks[2].firstChild.setAttribute('fill', sick ? C.otint : C.tint);
+A.checks[2].t.setAttribute('fill', sick ? C.orange : C.green);
+A.show(A.fbG, sick); A.fbNote.style.display = sick ? 'none' : '';
+A.sickBtn.textContent = S.sick ? 'Back to healthy' : 'Simulate an unhealthy model';
+g = A.clear(A.exG);
+A.text(g, 72, 440, P.txt, { size: 24, weight: 700, fill: C.green });
+A.chip(g, 72, 466, 470, 42, 'Illustrative routing — actual choices vary', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.block(g, 72, 540, 656, [{ t: 'Fusion returns a single answer to your editor, whatever pattern ran behind it.', size: 22, fill: C.ink }]);
+}
+});
+GHF.def({
+id: 7, file: 'flow-07-execution-patterns', short: 'Execution patterns',
+eyebrow: '05 · HOW IT WORKS', title: 'Execution patterns in motion',
+source: 'Source: GitHub Blog (7 Dec 2026) — Copilot Fusion: #1 among coding agents; GitHub Docs — About Copilot Fusion',
+overview: { head: 'Three patterns, one response', body: 'Single, Cascade and Critique. Watch the model-call counter: extra calls happen only when the pattern needs them.' },
+steps: [
+{ head: 'Single', body: 'Prompt → one model → response: 1 model call. Best for routine edits, Q&A and conversation — most turns end here.', active: ['p0'],
+timeline: { items: [{ e: 's1', at: 0, dur: 700 }, { e: 's2', at: 1000, dur: 800 }], end: 1900, tick: function (t, A) { A.run('S', t); } } },
+{ head: 'Cascade — accepted', body: 'An efficient model drafts; a read-only judge scores it 1–5. A 4 (≥ 3) accepts the draft: 2 model calls. Best for easy-to-check mechanical changes.', active: ['p1'],
+timeline: { items: [{ e: 'c1', at: 0, dur: 500 }, { e: 'c2', at: 700, dur: 600 }, { e: 'c3a', at: 2300, dur: 500, kind: 'ok' }, { e: 'c4a', at: 2800, dur: 500, kind: 'ok' }], end: 3300, tick: function (t, A) { A.run('C', t, 4); } } },
+{ head: 'Cascade — escalated', body: 'The judge scores 2 (< 3), so the work escalates: a stronger model fixes it. 3 model calls — frontier prices only when the task needs it.', active: ['p2'],
+timeline: { items: [{ e: 'c1', at: 0, dur: 500 }, { e: 'c2', at: 700, dur: 600 }, { e: 'c3b', at: 2000, dur: 500, kind: 'warn' }, { e: 'c4b', at: 2500, dur: 500, kind: 'warn' }, { e: 'c5', at: 3300, dur: 500 }], end: 3800, tick: function (t, A) { A.run('C', t, 2); } } },
+{ head: 'Critique', body: 'A drafter writes; up to 3 critics from different model families review in parallel; feedback is merged; the drafter revises. Up to 5 model calls. Best for hard, high-risk problems.', active: ['p3'],
+timeline: { items: [{ e: 'k1', at: 0, dur: 500 }, { e: 'k2a', at: 700, dur: 600 }, { e: 'k2b', at: 700, dur: 600 }, { e: 'k2c', at: 700, dur: 600 }, { e: 'k3a', at: 1500, dur: 500 }, { e: 'k3b', at: 1500, dur: 500 }, { e: 'k3c', at: 1500, dur: 500 }, { e: 'k4', at: 2100, dur: 400 }, { e: 'k5', at: 2700, dur: 400 }], end: 3100, tick: function (t, A) { A.run('K', t); } } }
+],
+build: function (A) {
+var C = A.C;
+var cards = [['1 · SINGLE', '1 model call'], ['2 · CASCADE · ACCEPTED', '2 model calls'], ['3 · CASCADE · ESCALATED', '3 model calls'], ['4 · CRITIQUE', 'Up to 5 model calls']];
+var det = ['Prompt → one model → response. 1 model call. Best for routine edits, Q&A and conversation; most turns end here.', 'An efficient model drafts; a read-only judge scores it 1–5; ≥ 3 accepts. 2 model calls. Best for easy-to-check mechanical changes.', 'The judge scores < 3, so a stronger model fixes the draft. 3 model calls; frontier prices only when the task needs it.', 'A drafter, up to 3 critics from different model families in parallel, merged feedback, a revision. Up to 5 model calls. Best for hard, high-risk problems.'];
+cards.forEach(function (c, i) {
+A.node({ id: 'p' + i, x: 40 + i * 384, y: 176, w: 368, h: 86, tag: c[0], lines: [{ t: c[1], size: 20, weight: 600, fill: C.ink }], vcenter: true, tagLs: 1, tagFill: [C.green, C.orange, C.orange, C.purple][i], aria: c[0], detail: { t: c[0].replace(/^\d · /, ''), b: det[i] } });
+});
+A.V = [0, 1, 2, 3].map(function () { return A.el('g', { 'class': 'vw' }, A.layer); });
+A.B = {};
+function bx(p, key, x, y, w, h, lines, o) {
+o = o || {};
+var b = A.box({ x: x, y: y, w: w, h: h, parent: p, fill: o.fill || C.card, stroke: o.stroke || C.border });
+b.o = o; b.tg = A.el('g', null, b);
+b.set = function (ls) { A.clear(b.tg); A.block(b.tg, x + 8, 0, w - 16, ls.map(function (l, i) { return { t: l, size: i ? 18 : 20, weight: i ? 400 : 700, fill: i ? C.muted : (o.color || C.ink), gap: 2 }; }), { align: 'middle', vcenter: y + h / 2 }); };
+b.lit = function (on) { b.rect.setAttribute('fill', on ? C.tint : (o.fill || C.card)); b.rect.setAttribute('stroke', on ? C.green : (o.stroke || C.border)); b.rect.setAttribute('stroke-width', on ? 3 : 1.5); };
+b.set(lines);
+if (key) A.B[key] = b;
+return b;
+}
+var V0 = A.V[0];
+bx(V0, null, 40, 470, 200, 70, ['Prompt']);
+[['Single', '1 model call', C.green], ['Cascade', '2–3 model calls', C.orange], ['Critique', 'up to 5 model calls', C.purple]].forEach(function (p, i) {
+bx(V0, null, 460, 300 + i * 160, 380, 90, [p[0], p[1]], { color: p[2] });
+A.edge({ id: 'o' + i, d: 'M240,505 L340,505 L340,' + (345 + i * 160) + ' L452,' + (345 + i * 160), parent: V0 });
+A.edge({ id: 'q' + i, d: 'M840,' + (345 + i * 160) + ' L950,' + (345 + i * 160) + ' L950,505 L1032,505', parent: V0 });
+});
+bx(V0, null, 1040, 470, 240, 70, ['Response ✓']);
+var V1 = A.V[1];
+bx(V1, 'sP', 40, 470, 220, 70, ['Prompt']);
+bx(V1, 'sM', 480, 450, 340, 110, ['One model', 'routine edits, Q&A, conversation']);
+bx(V1, 'sR', 1040, 470, 240, 70, ['Response ✓']);
+A.edge({ id: 's1', d: 'M260,505 L472,505', parent: V1 });
+A.edge({ id: 's2', d: 'M820,505 L1032,505', parent: V1 });
+var V2 = A.V[2];
+bx(V2, 'cP', 40, 474, 150, 62, ['Prompt']);
+bx(V2, 'cD', 240, 456, 240, 98, ['Efficient model', 'drafts']);
+bx(V2, 'cJ', 560, 446, 240, 118, ['Judge', 'read-only · scores 1–5', 'score —'], { stroke: C.orange, color: C.orange });
+bx(V2, 'cA', 880, 330, 190, 60, ['≥ 3: accept'], { color: C.green });
+bx(V2, 'cR', 1100, 330, 180, 60, ['Response ✓']);
+bx(V2, 'cE', 880, 610, 190, 60, ['< 3: escalate'], { color: C.orange });
+bx(V2, 'cS', 1100, 596, 180, 88, ['Stronger model', 'fixes it']);
+A.edge({ id: 'c1', d: 'M190,505 L232,505', parent: V2 });
+A.edge({ id: 'c2', d: 'M480,505 L552,505', parent: V2 });
+A.edge({ id: 'c3a', d: 'M800,490 L840,490 L840,360 L872,360', parent: V2 });
+A.edge({ id: 'c3b', d: 'M800,520 L840,520 L840,640 L872,640', parent: V2 });
+A.edge({ id: 'c4a', d: 'M1070,360 L1092,360', parent: V2 });
+A.edge({ id: 'c4b', d: 'M1070,640 L1092,640', parent: V2 });
+A.edge({ id: 'c5', d: 'M1190,596 L1190,398', parent: V2 });
+var V3 = A.V[3];
+bx(V3, 'kP', 40, 474, 140, 62, ['Prompt']);
+bx(V3, 'kD', 220, 460, 190, 90, ['Drafter', 'writes a draft']);
+A.text(V3, 600, 314, 'DIFFERENT MODEL FAMILIES · IN PARALLEL', { size: 18, weight: 700, mono: true, fill: C.purple, anchor: 'middle' });
+[0, 1, 2].forEach(function (i) { bx(V3, 'kC' + i, 490, 330 + i * 144, 220, 62, ['Critic ' + (i + 1)], { stroke: C.purple, color: C.purple, fill: C.ptint }); });
+bx(V3, 'kM', 790, 460, 180, 90, ['Merge', 'feedback']);
+bx(V3, 'kV', 1040, 460, 240, 90, ['Drafter', 'revises']);
+bx(V3, 'kR', 1040, 618, 240, 62, ['Response ✓']);
+A.edge({ id: 'k1', d: 'M180,505 L212,505', parent: V3 });
+A.edge({ id: 'k2a', d: 'M410,490 L450,490 L450,361 L482,361', parent: V3 });
+A.edge({ id: 'k2b', d: 'M410,505 L482,505', parent: V3 });
+A.edge({ id: 'k2c', d: 'M410,520 L450,520 L450,649 L482,649', parent: V3 });
+A.edge({ id: 'k3a', d: 'M710,361 L750,361 L750,490 L782,490', parent: V3 });
+A.edge({ id: 'k3b', d: 'M710,505 L782,505', parent: V3 });
+A.edge({ id: 'k3c', d: 'M710,649 L750,649 L750,520 L782,520', parent: V3 });
+A.edge({ id: 'k4', d: 'M970,505 L1032,505', parent: V3 });
+A.edge({ id: 'k5', d: 'M1160,550 L1160,610', parent: V3 });
+var cb = A.box({ x: 1310, y: 284, w: 250, h: 210, fill: C.card });
+A.text(cb, 1334, 322, 'MODEL CALLS', { size: 18, weight: 700, mono: true, ls: 2, fill: C.orange });
+A.cnt = A.text(cb, 1334, 410, '—', { size: 80, weight: 700, fill: C.orange });
+A.cntSub = A.text(cb, 1334, 466, '', { size: 18, fill: C.muted });
+var nb = A.box({ x: 1310, y: 510, w: 250, h: 224, fill: C.card });
+A.block(nb, 1330, 528, 210, [{ t: 'Cascade and Critique take longer: extra review model calls. Fusion only adds model calls when the task needs them.', size: 18, fill: C.ink }]);
+A.run = function (pat, t, score) {
+var B = A.B, lit = function (k, on) { B[k].lit(on); }, n = 0;
+if (pat === 'S') {
+lit('sP', true); lit('sM', t >= 700); lit('sR', t >= 1800); n = t >= 700 ? 1 : 0;
+} else if (pat === 'C') {
+lit('cP', true); lit('cD', t >= 500); lit('cJ', t >= 1300);
+n = (t >= 500 ? 1 : 0) + (t >= 1300 ? 1 : 0);
+var k = t < 1300 ? 0 : Math.min(score, 1 + Math.floor((t - 1300) / 220));
+B.cJ.set(['Judge', 'read-only · scores 1–5', k ? 'score ' + k + (t >= 1300 + 220 * score ? (score >= 3 ? ' ✓' : ' ✗') : '') : 'score —']);
+if (score >= 3) { lit('cA', t >= 2800); lit('cR', t >= 3300); lit('cE', false); lit('cS', false); }
+else { lit('cE', t >= 2500); lit('cS', t >= 3000); lit('cR', t >= 3800); lit('cA', false); if (t >= 3000) n = 3; }
+} else if (pat === 'K') {
+lit('kP', true); lit('kD', t >= 500); [0, 1, 2].forEach(function (i) { lit('kC' + i, t >= 1300); }); lit('kM', t >= 2000); lit('kV', t >= 2500); lit('kR', t >= 3100);
+n = (t >= 500 ? 1 : 0) + (t >= 1300 ? 3 : 0) + (t >= 2500 ? 1 : 0);
+}
+A.cnt.textContent = String(n);
+};
+},
+update: function (A, s) {
+var view = [0, 1, 2, 2, 3][s];
+A.V.forEach(function (v, i) { A.show(v, i === view); });
+A.cnt.textContent = s ? '0' : '—';
+A.cntSub.textContent = ['1 · 2–3 · up to 5', 'this pattern: 1', 'this pattern: 2', 'this pattern: 3', 'this pattern: up to 5'][s];
+Object.keys(A.B).forEach(function (k) { A.B[k].lit(false); });
+if (s === 2 || s === 3) A.B.cJ.set(['Judge', 'read-only · scores 1–5', 'score —']);
+}
+});
+GHF.def({
+id: 8, file: 'flow-08-cache-aware-routing', short: 'Cache-aware routing',
+eyebrow: '05 · HOW IT WORKS', title: 'Switching models has a price',
+source: 'Source: GitHub Blog (7 Dec 2026) — Switching models has a price; GitHub Docs — Models and pricing; Artificial Analysis (via GitHub Blog)',
+init: function () { return { sim: null, simStep: -1 }; },
+credits: function (miss) { var cached = 70000, fresh = 10000, out = 3000, inp = 4.00, cin = 0.20, o = 20.00; return Math.round(((cached * (miss ? inp : cin) + fresh * inp + out * o) / 1e6) / 0.01 * 1e6) / 1e6; },
+overview: { head: 'Cache-aware routing: keep the root model unless the task changes', body: 'A long conversation is cheap to continue on the same model and expensive to move. Try “Keep root model” and “Switch model” above.' },
+steps: (function () {
+function E(k, base) { return function (S) { var e = base.slice(); if (S.simStep === k && S.sim) e.push(S.sim === 'keep' ? 'hr:ok' : 'ho:warn'); return e; }; }
+return [
+{ head: 'History grows', body: 'Every turn adds to the conversation prefix the model has already processed.', active: ['hist'], edges: E(1, []), timeline: { items: [], end: 2600, tick: function (t, A) { A.grow(t); } } },
+{ head: 'Cached reads are cheap', body: 'Providers cache what a model has already processed; cached reads cost ≈ 1/10 of fresh tokens. Example: 11.4 AI credits for this turn with a cache hit.', active: ['root', 'meter'], edges: E(2, ['hr:ok']) },
+{ head: 'Switch the model', body: 'Moving a long session to another model re-bills the whole history as fresh input: the same turn costs 38.0 AI credits (3.3×).', active: ['other', 'meter'], edges: E(3, ['ho:warn']) },
+{ head: 'Early telemetry', body: 'Multi-model, early: ≈ 1 in 10 same-model turns started with a full cache hit, vs ≈ 9 in 10 when the model ran on its own (approximations, as in the source).', active: ['tele'], edges: E(4, []) },
+{ head: 'One root model', body: 'The root model owns the conversation. Judges and critics only read and give feedback; they never take over the context.', active: ['one', 'root'], edges: E(5, []) },
+{ head: 'Keep by default', body: 'Follow-ups use the closest plan with the same root model: root-model changes fell from 52% to 37% of turns (online experiment).', active: ['keep', 'root'], edges: E(6, ['hr:ok']) },
+{ head: 'Switch only when it pays', body: 'Re-route only when the task changes (e.g. quick fix → cross-module refactor); the cost of a switch grows with history length and cache warmth.', active: ['pays'], edges: E(7, []) }
+];
+})(),
+overviewEdges: function (S) { return S.simStep === 0 && S.sim ? [S.sim === 'keep' ? 'hr:ok' : 'ho:warn'] : []; },
+build: function (A) {
+var C = A.C, F = this;
+A.button({ label: 'Keep root model', aria: 'Simulate the next turn on the same root model', onClick: function () { A.S.sim = 'keep'; A.S.simStep = A.step; A.render(); } });
+A.button({ label: 'Switch model', aria: 'Simulate the next turn on a different model', onClick: function () { A.S.sim = 'switch'; A.S.simStep = A.step; A.render(); } });
+var hist = A.node({ id: 'hist', x: 40, y: 176, w: 420, h: 352, tag: 'CONVERSATION HISTORY', detail: { t: 'Conversation history', b: 'Every turn adds to the prefix the model has already processed. That prefix is what the provider caches.' } });
+A.histG = A.el('g', null, hist.g);
+var root = A.node({ id: 'root', x: 560, y: 176, w: 500, h: 168, tag: 'ROOT MODEL · WARM CACHE', lines: [{ t: 'e.g. Claude Opus 5.5', size: 22, weight: 700, fill: C.ink, gap: 4 }], detail: { t: 'Root model', b: 'The model that owns the conversation. Its provider has cached the history it already processed, so the next turn reads that prefix at the cached rate.' } });
+A.cacheG = A.el('g', null, root.g);
+A.node({ id: 'other', x: 560, y: 364, w: 500, h: 164, tag: 'ANOTHER MODEL · COLD CACHE', tagFill: C.orange, lines: [{ t: 'Re-bills the whole history as fresh input', size: 20, fill: C.ink, gap: 6 }], detail: { t: 'Another model', b: 'A different model has no cache for this conversation, so the whole history is billed again as fresh input.' } });
+var meter = A.node({ id: 'meter', x: 1100, y: 176, w: 460, h: 352, tag: 'AI CREDITS PER TURN', lines: [{ t: 'Claude Opus 5.5 · 70K cached + 10K fresh input + 3K output', size: 18, fill: C.muted, gap: 4 }], detail: { t: 'Cost meter', b: 'Illustrative example from GitHub Docs rates: Claude Opus 5.5, a turn with 70K cached + 10K fresh input + 3K output — 11.4 AI credits with a cache hit, 38.0 after a model switch (3.3×).' } });
+A.meterG = A.el('g', null, meter.g);
+var facts = [['tele', 'EARLY TELEMETRY', '≈ 1 in 10 vs ≈ 9 in 10', 'Same-model turns starting with a full cache hit: multi-model vs the model on its own'],
+['one', 'ONE ROOT MODEL', 'Owns the context', 'Judges & critics only read and give feedback; they never take over the context'],
+['keep', 'KEEP BY DEFAULT', '52% → 37%', 'Root-model changes as a share of turns, after keeping the root by default (online experiment)'],
+['pays', 'SWITCH ONLY WHEN IT PAYS', '95% cache hit rate', 'Fusion Max in the Artificial Analysis index — tied best among the top-5 agents']];
+facts.forEach(function (f, i) {
+A.node({ id: f[0], x: 40 + i * 384, y: 548, w: 368, h: 186, tag: f[1], tagLs: 1, lines: [{ t: f[2], size: 26, weight: 700, fill: i === 3 || i === 2 ? C.green : C.ink, gap: 6 }, { t: f[3], size: 18, fill: C.muted, gap: 6 }], aria: f[1], detail: { t: f[1].charAt(0) + f[1].slice(1).toLowerCase(), b: f[2] + ' — ' + f[3] + '.' } });
+});
+A.edge({ id: 'hr', d: 'M460,300 L552,262' });
+A.edge({ id: 'ho', d: 'M460,410 L552,446' });
+A.nRows = 6;
+A.grow = function (t) { var n = Math.min(6, 1 + Math.floor(t / 420)); if (n !== A.nRows) { A.nRows = n; A.drawHist(); } };
+},
+update: function (A, s) {
+var C = A.C, F = this, S = A.S;
+if (S.simStep !== s) { S.sim = null; }
+A.sim = S.sim;
+A.nRows = s === 1 ? 1 : 6;
+var mode = S.sim === 'switch' ? 'miss' : S.sim === 'keep' ? 'hit' : (s === 3 ? 'miss' : s === 7 ? 'hit' : 'hit');
+A.drawHist = function () {
+var g = A.clear(A.histG), n = A.nRows + (S.sim ? 1 : 0);
+for (var i = 1; i <= n; i++) {
+var y = 516 - i * 42 + 6, isNew = S.sim && i === 7;
+var miss = (S.sim === 'switch' || (!S.sim && s === 3)) && !isNew;
+var fresh = i === A.nRows && !S.sim && !miss;
+var col = isNew ? (S.sim === 'keep' ? C.green : C.orange) : miss ? C.orange : fresh ? C.green : C.blue;
+var lab = isNew ? 'Turn 7 · ' + (S.sim === 'keep' ? 'next turn, cached history' : 'next turn, all re-billed') : 'Turn ' + i + ' · ' + (miss ? 're-billed as fresh' : fresh ? 'new' : 'cached');
+var cg = A.chip(g, 60, y, 380, 36, lab, { size: 18, weight: 600, fill: isNew || miss ? C.otint : fresh ? C.tint : C.btint, stroke: col, color: col, align: 'start' });
+if (isNew && S.sim === 'keep') { cg.firstChild.setAttribute('fill', C.tint); }
+}
+};
+A.drawHist();
+var g = A.clear(A.cacheG), warm = !(s === 3 || S.sim === 'switch');
+A.text(g, 576, 300, 'CACHE', { size: 18, weight: 700, mono: true, ls: 2, fill: C.dim });
+for (var i = 0; i < 6; i++) A.el('rect', { x: 660 + i * 62, y: 282, width: 56, height: 24, rx: 3, fill: warm ? C.blue : C.raised, opacity: warm ? (i < 5 ? 0.85 : 0.35) : 1 }, g);
+A.text(g, 576, 332, warm ? 'History already processed — read at ≈ 1/10 the price' : 'Cache not used by the new model', { size: 18, fill: warm ? C.muted : C.orange });
+var hit = F.credits(0), miss = F.credits(1), v = mode === 'miss' ? miss : hit, col = mode === 'miss' ? C.orange : C.green;
+g = A.clear(A.meterG);
+A.text(g, 1124, 334, v.toFixed(1), { size: 64, weight: 700, fill: col });
+A.text(g, 1300, 334, mode === 'miss' ? 'cache miss · ' + (miss / hit).toFixed(1) + '×' : 'cache hit', { size: 20, weight: 600, fill: col });
+A.el('rect', { x: 1124, y: 352, width: 412, height: 24, rx: 3, fill: C.raised }, g);
+A.el('rect', { x: 1124, y: 352, width: Math.round(412 * v / 40), height: 24, rx: 3, fill: col, 'class': 'bar' }, g);
+A.el('line', { x1: 1124, x2: 1124, y1: 346, y2: 382, stroke: C.dim, 'stroke-width': 2 }, g);
+[[hit, C.green], [miss, C.orange]].forEach(function (k) { var x = 1124 + 412 * k[0] / 40; A.el('line', { x1: x, x2: x, y1: 346, y2: 382, stroke: k[1], 'stroke-width': 2 }, g); A.text(g, x, 402, k[0].toFixed(1), { size: 18, weight: 700, mono: true, fill: k[1], anchor: 'middle' }); });
+A.text(g, 1124, 402, '0', { size: 18, mono: true, fill: C.dim, anchor: 'middle' });
+A.chip(g, 1124, 418, 318, 36, 'Illustrative — not guaranteed', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.text(g, 1124, 486, 'Illustrative example from', { size: 18, fill: C.muted });
+A.text(g, 1124, 510, 'GitHub Docs rates', { size: 18, fill: C.muted });
+window.__f8 = { hit: hit, miss: miss };
+}
+});
+GHF.def({
+id: 9, file: 'flow-09-rollout', short: 'Rollout',
+eyebrow: '04 · HOW TO USE', title: 'Rolling out Copilot Fusion: admins and developers',
+source: 'Source: GitHub Docs — Managing availability of models; Usage-based billing; Choosing a model in Copilot CLI; About Copilot Fusion; GitHub Changelog (28 Oct 2026)',
+overview: { head: 'Admins set the guardrails; developers pick Fusion', body: 'Policy flows from the enterprise settings down to every developer\u2019s model picker: Fusion only uses models the admin allows.' },
+steps: [
+{ head: 'Set the model baseline', body: 'Configure models: Enabled, Disabled or Delegate (to organizations by default, or enterprise teams in preview). Pre-GA, open-weight and non-retention models are off by default.', active: ['n1'], edges: ['pol'] },
+{ head: 'Define the Fusion pool', body: 'Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips models that are disabled, outside the plan, or blocked by data-resident or FedRAMP policy.', active: ['n2'], edges: ['a1', 'pol'] },
+{ head: 'Make it the default', body: 'Set Copilot Fusion (any effort) as the default model through Enterprise managed settings.', active: ['n3'], edges: ['a2', 'pol'] },
+{ head: 'Set budgets', body: 'Budgets are in US$, usage in AI credits ($10 = 1,000 credits); a user-level budget is a hard stop. Watch out: paid usage beyond the pool is on by default for Business & Enterprise.', active: ['n4'], edges: ['a3'] },
+{ head: 'Monitor & iterate', body: 'Use the usage report, Copilot usage metrics and audit logs to see what is used — then adjust the baseline, pool and budgets.', active: ['n5'], edges: ['a4'] },
+{ head: 'Pick Fusion in the IDE, app or github.com', body: 'Open the model picker → Copilot Fusion → choose Standard, High or Max. Hover the effort label under a response to see the models used.', active: ['n6'], edges: ['pol'] },
+{ head: 'Or in Copilot CLI', body: 'Use /model in a session, or run copilot --model fusion --fusion-tier standard -p "Add unit tests". /config model sets the default.', active: ['n7'] },
+{ head: 'Local models (preview)', body: 'Fusion Standard can use MAI Code 1.1 Flash (Windows) or Qwen3.8 Flash Next (Ollama), so tasks can finish without AI credits.', active: ['n8'] }
+],
+build: function (A) {
+var C = A.C, M = function (t) { return { t: t, size: 18, mono: true, fill: C.blue, gap: 6 }; }, B = function (t, f) { return { t: t, size: 18, fill: f || C.muted, gap: 6 }; };
+var la = A.box({ x: 40, y: 176, w: 1520, h: 294, fill: C.panel, parent: A.back });
+A.text(la, 60, 202, 'ENTERPRISE ADMIN', { size: 18, weight: 700, mono: true, ls: 3, fill: C.green });
+var ld = A.box({ x: 40, y: 486, w: 1520, h: 248, fill: C.panel, parent: A.back });
+A.text(ld, 60, 512, 'DEVELOPER', { size: 18, weight: 700, mono: true, ls: 3, fill: C.blue });
+var adm = [
+['Set the model baseline', [B('AI controls → Copilot → Configure models'), B('Enabled · Disabled · Delegate', C.ink), B('Pre-GA, open-weight and non-retention models: off by default')],
+'AI controls → Copilot → Configure models: Enabled, Disabled or Delegate (to organizations — the default — or to enterprise teams, preview). Pre-GA models, open-weight models (DeepSeek, Kimi K3) and models outside the data retention agreement are disabled by default.'],
+['Define the Fusion pool', [B('Configure Copilot Fusion models'), B('Keep the frontier models Fusion Max needs', C.ink), B('Disabled or blocked models are skipped')],
+'Configure Copilot Fusion models. Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips any model that is disabled, outside the plan, or blocked by a data-resident or FedRAMP policy.'],
+['Make it the default', [B('Copilot Fusion (any effort) as the default model', C.ink), B('Through Enterprise managed settings')],
+'Make Copilot Fusion (any effort) the default model through Enterprise managed settings.'],
+['Set budgets', [B('$10 = 1,000 AI credits', C.ink), B('User budget = hard stop'), B('Turn on “Stop usage when budget limit is reached”'), B('Paid usage beyond the pool: on by default', C.orange)],
+'Budgets are in US$, usage in AI credits: $10 = 1,000 credits. A user-level budget is a hard stop; there are cost-center budgets and an enterprise spending limit. Turn on “Stop usage when budget limit is reached”. Watch out: paid usage beyond the pool is on by default for Business & Enterprise.'],
+['Monitor & iterate', [B('Usage report'), B('Copilot usage metrics'), B('Audit logs')],
+'Usage report, Copilot usage metrics and audit logs show what is used — then iterate on the baseline, the pool and the budgets.']
+];
+adm.forEach(function (a, i) {
+var x = 56 + i * 305;
+A.node({ id: 'n' + (i + 1), x: x, y: 214, w: 268, h: 248, title: a[0], lines: a[1], aria: (i + 1) + ': ' + a[0], detail: { t: (i + 1) + ' · ' + a[0], b: a[2] } });
+if (i) A.edge({ id: 'a' + i, d: 'M' + (x - 37) + ',338 L' + (x - 8) + ',338' });
+});
+var dev = [
+['Pick Fusion in the IDE, app or github.com', [B('Model picker → Copilot Fusion → Standard, High or Max', C.ink), B('Hover the effort label under a response to see the models used')],
+'Open the model picker → Copilot Fusion → choose Standard, High or Max. Hover the effort label under a response to see the models used.'],
+['Or in Copilot CLI', [M('/model'), M('copilot --model fusion --fusion-tier standard -p "Add unit tests"'), M('/config model'), B('sets the default', C.muted)],
+'In a session use /model. Or run: copilot --model fusion --fusion-tier standard -p "Add unit tests". /config model sets the default.'],
+['Local models (preview)', [B('Fusion Standard can use MAI Code 1.1 Flash (Windows) or Qwen3.8 Flash Next (Ollama) — tasks can finish without AI credits', C.ink), B('App: Settings → Experimental → Local model auto routing'), M('CLI: --experimental or /experimental on')],
+'Fusion Standard can use MAI Code 1.1 Flash (Windows) or Qwen3.8 Flash Next (Ollama), so tasks can finish without AI credits. Copilot app → Settings → Experimental → Local model auto routing; CLI: --experimental or /experimental on.']
+];
+dev.forEach(function (d, i) {
+var x = 56 + i * 508;
+A.node({ id: 'n' + (i + 6), x: x, y: 522, w: 472, h: 206, title: d[0], titleSize: 20, lines: d[1], aria: (i + 6) + ': ' + d[0], detail: { t: (i + 6) + ' · ' + d[0], b: d[2] } });
+});
+A.edge({ id: 'pol', d: 'M490,462 L490,514' });
+A.text(A.back, 506, 506, 'Policy: Fusion only uses models the admin allows', { size: 18, weight: 600, fill: C.blue });
+}
+});
+GHF.def({
+id: 10, file: 'flow-10-savings-explorer', short: 'Savings explorer',
+eyebrow: '06 · SAVINGS', title: 'How much does Copilot Fusion save?',
+source: 'Source: GitHub Docs; GitHub Blog (7 Dec 2026); GitHub Changelog (17 Nov 2026); Seismic — Fusion Customer Presentation (DeepSWE 1.1 as of 23 Nov 2026)',
+init: function () { return { devs: 100, tasks: 20 }; },
+team: function (S) {
+var o = Math.round(S.devs * S.tasks * 2.34 * 100) / 100, f = Math.round(S.devs * S.tasks * 0.91 * 100) / 100, pool = S.devs * 1900 * 0.01;
+return { opus: o, fus: f, pool: pool, diff: o - f, pct: Math.round((1 - f / o) * 100), oPool: o - pool, fPool: f - pool };
+},
+overview: { head: '30–88% lower cost, depending on the baseline', body: 'One promotion and three benchmarks, then a what-if for your team. Benchmark cost = API list price, excluding promotions & subscriptions.' },
+steps: [
+{ head: 'Promotion: 30% off model costs', body: '30% off model costs with Copilot Fusion on paid plans, until 31 Dec 2026 (GitHub Docs; GitHub Blog).', active: ['r0'] },
+{ head: 'Artificial Analysis Coding Agent Index v2.1: −67% cost per task', body: 'GitHub Copilot Fusion Max: $4.13 per task vs $12.61 for Claude Code · Opus 5.5 (max), with fewer tokens, less time and the #1 index score of 17 agents.', active: ['r1'] },
+{ head: 'Terminal-Bench 4.1: −57% and −88% total run cost', body: 'Fusion Max $2.0k vs Opus 5.5 $4.7k and Fable 5.2 $16.5k; Fusion Max scored 71.2%, 5.4 points above Opus 5.5 and Fable 5.2 (GitHub Changelog, 17 Nov 2026).', active: ['r2'] },
+{ head: 'DeepSWE 1.1, same harness: −61% cost, +5.2 points', body: 'Fusion High $0.91 per task at 75.6% vs Opus 5.5 (high) $2.34 at 70.4%. Fusion Max reaches 80.5% at about the cost of Opus 5.5 (xhigh).', active: ['r3'] },
+{ head: 'Your team (illustration)', body: function (S) { var T = GHF.flows.filter(function (x) { return x.id === 10; })[0].team(S), f = function (v) { return '$' + Math.round(Math.abs(v)).toLocaleString('en-US'); }; return 'With DeepSWE 1.1 cost per task: ' + f(T.opus) + ' vs ' + f(T.fus) + ' a month — ' + (T.pct >= 0 ? '−' : '+') + Math.abs(T.pct) + '%, ' + f(T.diff) + ' lower run cost. Illustrative — not guaranteed.'; }, active: ['r4'] },
+{ head: 'Caveats & next step', body: 'Benchmarks are not your backlog. Prove it in your repos with a 2–4 week PoC and measure AI credits per merged PR.', active: ['r5'] }
+],
+build: function (A) {
+var C = A.C, F = this;
+A.text(A.back, 40, 214, '30–88%, depending on the baseline', { size: 30, weight: 700, fill: C.green });
+A.block(A.back, 690, 180, 870, [{ t: 'Benchmark cost = API list price, excluding promotions & subscriptions. Savings depend on the baseline (model & effort), the task type and the cache.', size: 18, fill: C.muted }]);
+var R = [['Promotion', '30% off until 31 Dec 2026'], ['Artificial Analysis', 'Coding Agent Index v2.1'], ['Terminal-Bench 4.1', 'Total run cost'], ['DeepSWE 1.1', 'Same harness'], ['Your team', 'Illustration'], ['Caveats & next step', 'Prove it in your repos']];
+R.forEach(function (r, i) {
+A.node({ id: 'r' + i, x: 40, y: 252 + i * 82, w: 340, h: 72, vcenter: true, lines: [{ t: r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 0 }], aria: r[0], detail: { t: r[0], b: F.steps[i].body instanceof Function ? 'Monthly model cost for your team from DeepSWE 1.1 cost per task — Opus 5.5 (high) $2.34 vs Fusion High $0.91 — compared with the Copilot Business pool. Illustrative — not guaranteed.' : F.steps[i].body } });
+});
+A.box({ x: 400, y: 252, w: 1160, h: 482, fill: C.card, parent: A.back });
+A.V = [0, 1, 2, 3, 4, 5, 6].map(function () { return A.el('g', { 'class': 'vw' }, A.layer); });
+A.bars = [];
+function bars(p, x0, y0, rowH, maxW, maxV, rows, fmt) {
+A.el('line', { x1: x0, x2: x0, y1: y0 - 6, y2: y0 + rows.length * rowH - 10, stroke: C.dim, 'stroke-width': 2 }, p);
+rows.forEach(function (r, i) {
+var y = y0 + i * rowH;
+A.text(p, x0 + 8, y + 16, r[0], { size: 18, weight: r[2] ? 700 : 400, fill: r[2] ? C.green : C.ink });
+var w = Math.max(3, Math.round(maxW * r[1] / maxV));
+var rect = A.el('rect', { x: x0, y: y + 26, width: 0, height: 22, fill: r[2] ? C.green : '#6E7681', 'class': 'bar' }, p);
+A.text(p, x0 + w + 10, y + 44, fmt(r), { size: 18, weight: 700, mono: true, fill: r[2] ? C.green : C.ink });
+A.bars.push({ r: rect, w: w, v: p });
+});
+}
+function head(p, t) { A.text(p, 424, 290, t, { size: 20, weight: 700, fill: C.ink }); }
+function src(p, t) { A.text(p, 424, 716, t, { size: 18, fill: C.dim }); }
+function callout(p, big, lines, y) {
+A.text(p, 1190, y || 360, big, { size: 64, weight: 700, fill: C.green });
+return A.block(p, 1190, (y || 360) + 18, 350, lines.map(function (l, i) { return typeof l === 'string' ? { t: l, size: 18, fill: C.muted, gap: 10 } : l; })).bottom;
+}
+var V0 = A.V[0];
+head(V0, 'Results by baseline');
+[['30%', 'Promotion — off model costs with Copilot Fusion on paid plans, until 31 Dec 2026'], ['−67%', 'Artificial Analysis — cost per task vs Claude Code · Opus 5.5 (max)'], ['−57% / −88%', 'Terminal-Bench 4.1 — total run cost vs Opus 5.5 / Fable 5.2'], ['−61%', 'DeepSWE 1.1 — Fusion High vs Opus 5.5 (high), +5.2 points']].forEach(function (r, i) {
+var y = 316 + i * 96;
+A.text(V0, 424, y + 46, r[0], { size: 40, weight: 700, fill: C.green });
+A.block(V0, 760, y + 14, 776, [{ t: r[1], size: 20, fill: C.ink }]);
+if (i) A.el('line', { x1: 424, x2: 1536, y1: y, y2: y, stroke: C.border }, V0);
+});
+var V1 = A.V[1];
+A.text(V1, 440, 470, '30%', { size: 160, weight: 700, fill: C.green });
+A.block(V1, 440, 510, 1080, [{ t: 'off model costs with Copilot Fusion on paid plans, until 31 Dec 2026', size: 30, weight: 700, fill: C.ink }]);
+src(V1, 'GitHub Docs; GitHub Blog');
+var V2 = A.V[2];
+head(V2, 'Artificial Analysis Coding Agent Index v2.1 (4 Dec 2026) — cost per task');
+bars(V2, 424, 312, 70, 520, 15.47, [['GitHub Copilot Fusion Max', 4.13, 1], ['Antigravity CLI · Gemini 4 Neon (xhigh)', 6.86], ['Devin Fusion · Opus 5.5 (max) + GPT-6 Luna (high)', 8.75], ['Claude Code · Opus 5.5 (max)', 12.61], ['Claude Code · Fable 5.2 (xhigh)', 15.47]], function (r) { return '$' + r[1].toFixed(2); });
+callout(V2, '−67%', ['vs Claude Code · Opus 5.5 (max)', { t: 'Tokens 7.7M vs 15.9M per task (≈ −52%)', size: 18, fill: C.ink, gap: 18 }, { t: 'Time 30 vs 66 min', size: 18, fill: C.ink, gap: 8 }, { t: 'Index score 60 vs 58 — #1 of 17 agents', size: 18, fill: C.ink, gap: 8 }]);
+src(V2, 'GitHub Blog, 7 Dec 2026');
+var V3 = A.V[3];
+head(V3, 'Terminal-Bench 4.1 — total run cost');
+bars(V3, 424, 330, 96, 560, 16.5, [['Fusion Max', 2.0, 1], ['Opus 5.5', 4.7], ['Fable 5.2', 16.5]], function (r) { return '$' + r[1].toFixed(1) + 'k'; });
+A.text(V3, 1190, 380, '−57%', { size: 56, weight: 700, fill: C.green });
+A.text(V3, 1190, 410, 'vs Opus 5.5', { size: 18, fill: C.muted });
+A.text(V3, 1190, 490, '−88%', { size: 56, weight: 700, fill: C.green });
+A.text(V3, 1190, 520, 'vs Fable 5.2', { size: 18, fill: C.muted });
+A.block(V3, 1190, 552, 350, [{ t: 'Fusion Max scored 71.2%, 5.4 points above Opus 5.5 and Fable 5.2', size: 18, fill: C.ink }]);
+src(V3, 'GitHub Changelog, 17 Nov 2026');
+var V4 = A.V[4];
+head(V4, 'DeepSWE 1.1 — same harness (as of 23 Nov 2026) · cost per task · resolution rate');
+bars(V4, 424, 318, 80, 520, 4.96, [['Fusion High', 0.91, 1], ['Opus 5.5 (high)', 2.34], ['Fusion Max', 4.91, 1], ['Opus 5.5 (xhigh)', 4.96]], function (r) { return '$' + r[1].toFixed(2) + ' · ' + { 0.91: '75.6%', 2.34: '70.4%', 4.91: '80.5%', 4.96: '71.5%' }[r[1]]; });
+A.text(V4, 1190, 362, '−61%', { size: 56, weight: 700, fill: C.green });
+A.block(V4, 1190, 378, 350, [{ t: 'Fusion High vs Opus 5.5 (high): −61% cost, +5.2 pts', size: 18, fill: C.ink }, { t: 'vs Opus 5.5 (xhigh): −82% cost, +4.1 pts', size: 18, fill: C.ink, gap: 12 }, { t: 'Fusion Max vs Opus 5.5 (xhigh): −1% cost, +9.0 pts', size: 18, fill: C.ink, gap: 12 }, { t: 'Fusion Standard vs Sonnet 5.5 (medium): +3.9 pts at the same cost (67.3% vs 63.4%)', size: 18, fill: C.ink, gap: 12 }]);
+src(V4, 'benchmarks.github.com via Seismic — Fusion Customer Presentation');
+var V5 = A.V[5];
+A.slider({ x: 424, y: 268, w: 330, label: 'Developers', min: 10, max: 1000, step: 10, get: function () { return A.S.devs; }, set: function (v) { A.S.devs = v; }, fmt: function (v) { return v.toLocaleString('en-US'); }, visible: function () { return A.step === 5; } });
+A.slider({ x: 770, y: 268, w: 400, label: 'Agentic tasks / developer / month', min: 5, max: 60, step: 1, get: function () { return A.S.tasks; }, set: function (v) { A.S.tasks = v; }, visible: function () { return A.step === 5; } });
+A.chip(V5, 1190, 268, 350, 44, 'Illustrative — not guaranteed', { size: 20, weight: 700, fill: C.orange, stroke: C.orange, color: C.bg });
+A.block(V5, 1190, 322, 350, [{ t: '30% promotional discount (ends 31 Dec 2026) not included', size: 18, fill: C.muted }]);
+A.teamG = A.el('g', null, V5);
+var V6 = A.V[6];
+head(V6, 'Caveats');
+A.bullets(V6, 424, 310, 1110, ['Benchmark tasks ≠ your backlog.', 'Benchmark cost = API list price (promotions & subscriptions not counted).', 'An efficient single model can be cheaper: GPT-6.1 Sol (medium) $0.54 vs Fusion High $0.87 per task (earlier snapshot).', 'High and Max can use more credits than Standard.', 'Results, models and Fusion behaviour may change.'], { size: 20, gap: 12 });
+var nb = A.box({ x: 424, y: 566, w: 1112, h: 150, parent: V6, fill: C.tint, stroke: C.green, sw: 2 });
+A.text(nb, 448, 600, 'NEXT STEP', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.block(nb, 448, 614, 1064, [{ t: 'Prove it in your repos: a 2–4 week PoC — week 1 baseline on a fixed model → weeks 2–3 Fusion High as the default → measure AI credits per merged PR, success rate, rework and lead time → decide.', size: 20, fill: C.ink }]);
+},
+update: function (A, s) {
+var C = A.C, F = this, S = A.S;
+A.V.forEach(function (v, i) { A.show(v, i === s); });
+A.bars.forEach(function (b) { b.r.setAttribute('width', A.V[s] === b.v ? b.w : 0); });
+var T = F.team(S), g = A.clear(A.teamG), m = function (v) { return '$' + Math.round(Math.abs(v)).toLocaleString('en-US'); };
+var mx = Math.max(T.opus, T.fus, T.pool), W = 560, x0 = 424;
+var rows = [['Opus 5.5 (high) · $2.34 per task', T.opus, 0], ['Fusion High · $0.91 per task', T.fus, 1], ['Copilot Business pool · ' + S.devs.toLocaleString('en-US') + ' × 1,900 credits × US$0.01', T.pool, 2]];
+A.el('line', { x1: x0, x2: x0, y1: 374, y2: 566, stroke: C.dim, 'stroke-width': 2 }, g);
+rows.forEach(function (r, i) {
+var y = 378 + i * 64, w = Math.max(3, Math.round(W * r[1] / mx)), col = r[2] === 1 ? C.green : r[2] === 2 ? C.blue : C.ink;
+A.text(g, x0 + 8, y + 16, r[0], { size: 18, weight: r[2] === 1 ? 700 : 400, fill: col });
+A.el('rect', { x: x0, y: y + 26, width: s === 5 ? w : 0, height: 24, fill: r[2] === 1 ? C.green : r[2] === 2 ? C.btint : '#6E7681', stroke: r[2] === 2 ? C.blue : 'none', 'stroke-width': 2, 'class': 'bar' }, g);
+A.text(g, x0 + w + 10, y + 45, m(r[1]) + ' / month', { size: 18, weight: 700, mono: true, fill: col });
+});
+A.text(g, x0, 616, (T.pct >= 0 ? '−' : '+') + Math.abs(T.pct) + '% · ' + m(T.diff) + ' lower model cost per month', { size: 28, weight: 700, fill: C.green });
+function pl(name, d) { return d > 0 ? name + ': +' + m(d) + ' beyond the pool → billed as additional usage' : name + ': ' + m(d) + ' left inside the pool'; }
+A.text(g, x0, 658, pl('Opus 5.5 (high)', T.oPool), { size: 20, fill: T.oPool > 0 ? C.orange : C.ink });
+A.text(g, x0, 692, pl('Fusion High', T.fPool), { size: 20, fill: T.fPool > 0 ? C.orange : C.green });
+window.__f10 = { opus: Math.round(T.opus), fus: Math.round(T.fus), diff: Math.round(T.diff), oPool: Math.round(T.oPool), fPool: Math.round(T.fPool), pct: T.pct };
+}
+});
+GHF.def({
+id: 11, file: 'flow-11-agents-and-skills', short: 'Agents & skills',
+eyebrow: '04 · EXTEND COPILOT', title: 'Build your own agent and skill',
+source: 'Source: GitHub Docs — About custom agents; Creating custom agents; Custom agents configuration; Agent skills; Adding agent skills; Copilot customization cheat sheet (accessed 13 Dec 2026)',
+tabLabel: 'Show',
+AG: ['---', 'name: test-specialist', 'description: Writes and fixes unit tests. Use when asked about tests.', 'tools: ["read", "edit", "search", "execute"]', '---', '', 'You are a testing specialist. Only change test files unless asked. Follow the repo\u2019s test style and run the tests before you finish.'],
+SK: ['---', 'name: release-notes', 'description: Drafts release notes from merged PRs. Use when asked for release notes or a changelog.', '---', '1. Run collect-changes.sh to list merged PRs.', '2. Group changes with template.md.', '3. List breaking changes first.'],
+BB: [
+['Custom instructions', 'Automatic', '.github/copilot-instructions.md, .github/instructions/*.instructions.md, AGENTS.md, or personal/org settings', 'Automatic', 'Standards that apply broadly', 'Coding standards, accessibility rules, review checklists'],
+['Prompt files', 'Manual', '.github/prompts/*.prompt.md', 'Manual: in chat or the prompt picker', 'Focused single tasks with new inputs each time', 'Generate unit tests, run a review checklist'],
+['Custom agents', 'Manual or inferred', '.github/agents/NAME.agent.md; /agents in the org .github or .github-private repo; user profile', 'Manual: agent dropdown in the IDE, on GitHub or in Copilot CLI (or inferred)', 'Processes with distinct stages needing specialised capabilities', 'React reviewer agent, read-only auditing agent'],
+['Subagents', 'Automatic or named', 'Runtime only, no file', 'Automatic, or named in the prompt', 'Complex subtasks isolated from the main agent', 'Codebase research, running test suites'],
+['Agent skills', 'Automatic when relevant', '.github/skills/NAME/SKILL.md (or .claude/ or .agents/); ~/.copilot/skills', 'Automatic when relevant', 'Multi-step workflows with bundled assets', 'Actions failure debugging, deployment procedures, release notes'],
+['Hooks', 'At lifecycle events', '.github/hooks/*.json', 'Automatic at lifecycle events', 'Steps that must run at a set point, guaranteed', 'Run a formatter after every edit, approve or deny tool runs, block credential leaks'],
+['MCP servers', 'Automatic or by name', 'mcp.json, repository MCP settings on GitHub, or mcp-servers in an agent profile', 'Automatic, or a tool by name', 'External tools and real-time data', 'GitHub MCP server for issues and PRs, Playwright MCP for browser tests']
+],
+tabs: [
+{ name: 'Custom agent', nodes: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'],
+overview: { head: 'A custom agent is a Markdown profile with a name, a description, tools and a prompt', body: 'Step through creating test-specialist.agent.md and using it.' },
+steps: [
+{ head: 'Choose the scope', body: 'Repository, organization or enterprise, or user. On a name clash: user > repo > org > enterprise.', active: ['a1'] },
+{ head: 'Create the profile', body: 'On GitHub.com (Agents tab), in VS Code (Configure Custom Agents) or in Copilot CLI (/agent) — Copilot can draft it from your description.', active: ['a2'] },
+{ head: 'Describe & equip it', body: 'The description is required and tells Copilot when to use the agent; tools limits what it can do.', active: ['a3'], dwell: function () { return 4600; } },
+{ head: 'Write its prompt', body: 'The Markdown body is the agent\u2019s prompt — up to 30,000 characters.', active: ['a4'], dwell: function () { return 4400; } },
+{ head: 'Commit & merge', body: 'Merge the profile into main. Refresh the Agents tab and it appears in the dropdown; in Copilot CLI, restart to load it.', active: ['a5'], edges: ['cm'] },
+{ head: 'Use it', body: 'The main agent delegates to the test-specialist subagent, which works in its own context window and returns the result. Illustrative example.', active: ['a6'], edges: ['d1', 'd2', 'd3:ok'] }
+] },
+{ name: 'Agent skill', nodes: ['b1', 'b2', 'b3', 'b4', 'b5'],
+overview: { head: 'An agent skill is a folder: SKILL.md plus any scripts and files it needs', body: 'Step through building a release-notes skill and watch Copilot load it.' },
+steps: [
+{ head: 'Pick a skills folder', body: 'Project: .github/skills, .claude/skills or .agents/skills. Personal: ~/.copilot/skills or ~/.agents/skills.', active: ['b1'] },
+{ head: 'One folder per skill', body: 'Lowercase, with hyphens for spaces. The file must be named SKILL.md.', active: ['b2'] },
+{ head: 'Write SKILL.md', body: 'name and description are required — the description says what the skill does and when Copilot should use it. The body holds instructions, examples and guidelines.', active: ['b3'], dwell: function () { return 6600; } },
+{ head: 'Add scripts & files', body: 'Every file in the folder becomes available when the skill is invoked. Only pre-approve shell/bash for scripts you fully trust.', active: ['b4'] },
+{ head: 'Copilot loads it when relevant', body: 'The prompt is compared with skill descriptions; release-notes matches, its files load, the script runs after a permission prompt, the draft comes out. Illustrative example.', active: ['b5'],
+timeline: { items: [{ e: 'k0', at: 0, dur: 600 }, { e: 'k1', at: 0, dur: 600 }, { e: 'k2', at: 0, dur: 600 }, { e: 'k3', at: 0, dur: 600 }, { e: 'k4', at: 900, dur: 600, kind: 'ok' }, { e: 'k5', at: 1700, dur: 500, kind: 'warn' }, { e: 'k6', at: 2700, dur: 500, kind: 'ok' }], end: 3300, tick: function (t, A) { A.loadTick(t); } } }
+] },
+{ name: 'Which one when?', nodes: ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7'],
+overview: { head: 'Seven building blocks — which one when?', body: 'Click a card to see where it lives, how it is triggered, what it is best for and an example.' },
+steps: [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+return { head: function () { var b = GHF.flows.filter(function (x) { return x.id === 11; })[0].BB[i]; return b[0] + ' — ' + b[4].toLowerCase(); }, body: function () { var b = GHF.flows.filter(function (x) { return x.id === 11; })[0].BB[i]; return 'Lives in: ' + b[2] + '. Triggered: ' + b[3] + '.'; }, active: ['w' + (i + 1)] };
+}) }
+],
+onSection: function (A, i) { if (A.VT) A.VT.forEach(function (v, k) { A.show(v, k === i); }); },
+build: function (A) {
+var C = A.C, F = this;
+A.VT = [0, 1, 2].map(function () { return A.el('g', { 'class': 'vw' }, A.layer); });
+var cw = A.tw('0000000000', 18, 400, true) / 10;
+function editor(p, x, y, w, h, path, lines) {
+var b = A.box({ x: x, y: y, w: w, h: h, parent: p, fill: '#0B0F14', stroke: C.border });
+A.el('rect', { x: x, y: y, width: w, height: 40, rx: 6, fill: C.raised }, b);
+A.text(b, x + 16, y + 27, path, { size: 18, mono: true, fill: C.blue });
+var maxc = Math.floor((w - 70) / cw), vis = [], total = 0;
+lines.forEach(function (L, li) {
+var key = /^(name|description|tools):/.test(L) ? L.indexOf(':') + 1 : 0, kind = L === '---' ? 'd' : 'n';
+var words = L.split(' '), cur = '', start = 0, parts = [];
+words.forEach(function (wd) { var t = cur ? cur + ' ' + wd : wd; if (cur && t.length > maxc) { parts.push(cur + ' '); cur = wd; } else cur = t; });
+parts.push(cur);
+var off = 0;
+parts.forEach(function (pt, pi) { vis.push({ li: li, txt: pt, a: total + off, key: key - off, kind: kind, first: pi === 0 }); off += pt.length; });
+total += L.length + 1;
+});
+var g = A.el('g', null, b);
+return {
+total: total, lineStart: function (li) { var t = 0; for (var i = 0; i < li; i++) t += lines[i].length + 1; return t; },
+show: function (n, caret, emptyNote) {
+A.clear(g); var ln = 0, cx = null, cy = null;
+vis.forEach(function (v, i) {
+var yy = y + 70 + i * 26;
+if (v.first) { ln++; }
+var k = Math.max(0, Math.min(v.txt.length, n - v.a));
+if (v.first && (k > 0 || n > v.a)) A.text(g, x + 44, yy, String(ln), { size: 18, mono: true, fill: '#484F58', anchor: 'end' });
+if (k <= 0) return;
+var t = A.el('text', { x: x + 56, y: yy, 'font-size': 18, 'class': 'mono' }, g);
+var kk = Math.max(0, Math.min(k, v.key));
+if (kk) A.el('tspan', { fill: C.blue }, t, v.txt.slice(0, kk));
+A.el('tspan', { fill: v.kind === 'd' ? C.dim : C.ink }, t, v.txt.slice(kk, k));
+if (k < v.txt.length || (i === vis.length - 1) || vis[i + 1].a >= n) { cx = x + 56 + k * cw; cy = yy; }
+});
+if (caret && cx != null) A.el('rect', { x: cx + 1, y: cy - 17, width: 10, height: 21, fill: C.green, opacity: 0.85 }, g);
+if (n <= 0 && emptyNote) A.text(g, x + 56, y + 70, emptyNote, { size: 18, fill: C.dim });
+}
+};
+}
+A.typing = null;
+A.onFrame(function (ts) {
+var T = A.typing; if (!T) return;
+var n = Math.min(T.to, T.from + Math.floor((ts - T.t0) / 25));
+if (n !== T.n) { T.n = n; T.ed.show(n, n < T.to); }
+if (n >= T.to) A.typing = null;
+});
+var V = A.VT[0];
+var r1 = [['Choose the scope', 'Repo, org/enterprise or user'], ['Create the profile', 'GitHub.com, VS Code or CLI'], ['Describe & equip it', 'Frontmatter'], ['Write its prompt', 'Up to 30,000 characters'], ['Commit & merge', 'Into main'], ['Use it', 'Delegation to a subagent']];
+r1.forEach(function (r, i) {
+A.node({ id: 'a' + (i + 1), x: 40, y: 176 + i * 94, w: 300, h: 84, parent: V, vcenter: true, lines: [{ t: (i + 1) + ' · ' + r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 0 }], aria: 'Custom agent step ' + (i + 1) + ': ' + r[0], detail: { t: r[0], b: F.tabs[0].steps[i].body } });
+});
+A.edA = editor(V, 360, 176, 700, 330, '.github/agents/test-specialist.agent.md', F.AG);
+A.notesA = A.box({ x: 360, y: 522, w: 700, h: 212, parent: V, fill: C.card });
+A.notesAG = A.el('g', null, A.notesA);
+var cmG = A.el('g', { 'class': 'vw' }, V); A.cmG = cmG;
+A.chip(cmG, 384, 548, 300, 42, 'commit · test-specialist', { size: 18, weight: 700, mono: true, fill: C.btint, stroke: C.blue, color: C.blue });
+A.chip(cmG, 860, 548, 176, 42, 'main', { size: 18, weight: 700, mono: true, fill: C.tint, stroke: C.green, color: C.green });
+A.edge({ id: 'cm', d: 'M684,569 L852,569', parent: cmG });
+A.bullets(cmG, 384, 612, 652, ['Refresh the Agents tab and it appears in the dropdown.', 'In Copilot CLI, restart to load it.'], { size: 18, gap: 8 });
+var dG = A.el('g', { 'class': 'vw' }, V); A.dG = dG;
+A.chip(dG, 384, 546, 290, 44, '“Add tests for utils.ts”', { size: 18, weight: 600, fill: C.raised });
+A.chip(dG, 760, 546, 276, 44, 'Main agent', { size: 20, weight: 700, fill: C.raised, stroke: C.blue, color: C.blue });
+var sub = A.box({ x: 760, y: 620, w: 276, h: 100, parent: dG, fill: C.ptint, stroke: C.purple, dash: '6 4' });
+A.block(sub, 760, 0, 276, [{ t: 'test-specialist', size: 20, weight: 700, mono: true, fill: C.purple }, { t: 'subagent · own context window', size: 18, fill: C.muted, gap: 4 }], { align: 'middle', vcenter: 670 });
+A.edge({ id: 'd1', d: 'M674,568 L752,568', parent: dG });
+A.edge({ id: 'd2', d: 'M840,590 L840,612', parent: dG });
+A.edge({ id: 'd3', d: 'M956,620 L956,598', parent: dG });
+A.block(dG, 384, 614, 340, [{ t: 'Delegates the task; the subagent returns the result to the main agent.', size: 18, fill: C.muted }]);
+A.chip(dG, 384, 680, 230, 38, 'Illustrative example', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+var wp = A.box({ x: 1080, y: 176, w: 480, h: 558, parent: V, fill: C.card });
+A.text(wp, 1104, 210, 'WHERE IT SHOWS UP', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.ways = [['Agent dropdown', 'GitHub.com and the IDE'], ['Assign it to an issue', 'The issue\u2019s agent picker'], ['Copilot CLI', '/agent or copilot --agent=test-specialist --prompt "…"'], ['Inferred', 'Copilot picks it from the description']].map(function (w, i) {
+var b = A.box({ x: 1100, y: 228 + i * 112, w: 440, h: 100, parent: wp, fill: C.raised });
+A.block(b, 1118, 0, 404, [{ t: w[0], size: 20, weight: 700, fill: C.ink }, { t: w[1], size: 18, fill: C.muted, gap: 4, mono: i === 2 }], { vcenter: 278 + i * 112 });
+return b;
+});
+A.waysNote = A.text(wp, 1104, 712, 'Available after commit & merge', { size: 18, fill: C.dim });
+V = A.VT[1];
+var r2 = [['Pick a skills folder', 'Project or personal'], ['One folder per skill', 'File named SKILL.md'], ['Write SKILL.md', 'name + description'], ['Add scripts & files', 'Bundled with the skill'], ['Loads when relevant', 'Matched by description']];
+r2.forEach(function (r, i) {
+A.node({ id: 'b' + (i + 1), x: 40, y: 176 + i * 114, w: 300, h: 102, parent: V, vcenter: true, lines: [{ t: (i + 1) + ' · ' + r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 2 }], aria: 'Agent skill step ' + (i + 1) + ': ' + r[0], detail: { t: r[0], b: F.tabs[1].steps[i].body } });
+});
+A.buildV = A.el('g', { 'class': 'vw on' }, V);
+var tr = A.box({ x: 360, y: 176, w: 390, h: 330, parent: A.buildV, fill: '#0B0F14' });
+A.el('rect', { x: 360, y: 176, width: 390, height: 40, rx: 6, fill: C.raised }, tr);
+A.text(tr, 376, 203, 'FOLDER', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.tree = [['.github/skills/', 0, 1], ['release-notes/', 1, 2], ['SKILL.md', 2, 3], ['template.md', 2, 4], ['collect-changes.sh', 2, 4]].map(function (t, i) {
+return { t: A.text(tr, 380 + t[1] * 28, 256 + i * 40, (t[1] ? '└ ' : '') + t[0], { size: 18, mono: true, fill: t[0].slice(-1) === '/' ? C.blue : C.ink }), step: t[2] };
+});
+A.edS = editor(A.buildV, 770, 176, 790, 330, '.github/skills/release-notes/SKILL.md', F.SK);
+A.notesB = A.box({ x: 360, y: 522, w: 1200, h: 212, parent: A.buildV, fill: C.card });
+A.notesBG = A.el('g', null, A.notesB);
+A.loadV = A.el('g', { 'class': 'vw' }, V);
+var LV = A.loadV;
+A.chip(LV, 360, 176, 420, 48, '“Draft the release notes for v2.3”', { size: 18, weight: 600, fill: C.raised });
+A.chip(LV, 1290, 180, 270, 40, 'Illustrative example', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.cards = ['github-actions-failure-debugging', 'image-convert', 'release-notes', 'webapp-testing'].map(function (n, i) {
+var x = 360 + (i % 2) * 610, y = 256 + Math.floor(i / 2) * 74;
+var c = A.chip(LV, x, y, 590, 54, n, { size: 20, weight: 700, mono: true, fill: C.card, align: 'start' });
+var d = ['M570,224 L570,250', 'M570,224 L570,238 L1265,238 L1265,250', 'M570,224 L570,238 L960,238 L960,357 L956,357', 'M570,224 L570,238 L960,238 L960,357 L964,357'][i];
+A.edge({ id: 'k' + i, d: d, parent: LV });
+return c;
+});
+A.text(LV, 800, 207, 'COMPARED WITH EACH SKILL DESCRIPTION', { size: 18, weight: 700, mono: true, fill: C.dim });
+A.agentB = A.box({ x: 360, y: 440, w: 560, h: 84, parent: LV, fill: C.card });
+A.block(A.agentB, 380, 0, 520, [{ t: 'Agent', size: 20, weight: 700, fill: C.ink }, { t: 'SKILL.md, template.md and collect-changes.sh load', size: 18, fill: C.muted, gap: 2 }], { vcenter: 482 });
+A.permB = A.box({ x: 980, y: 440, w: 580, h: 84, parent: LV, fill: C.otint, stroke: C.orange });
+A.permG = A.el('g', null, A.permB);
+A.draftB = A.chip(LV, 980, 544, 580, 44, 'Draft release notes ✓', { size: 20, weight: 700, fill: C.card });
+A.edge({ id: 'k4', d: 'M655,384 L655,432', parent: LV });
+A.edge({ id: 'k5', d: 'M920,482 L972,482', parent: LV });
+A.edge({ id: 'k6', d: 'M1270,524 L1270,536', parent: LV });
+A.bullets(LV, 360, 606, 1200, ['Resources load only when needed, not in every conversation.', 'Skills work in Copilot CLI, the Copilot app, cloud agent and code review on GitHub.com, and IDE agent mode.', 'Find and install shared skills with gh skill or github/awesome-copilot. The Agent Skills specification is an open standard.'], { size: 18, gap: 6 });
+A.loadTick = function (t) {
+A.cards.forEach(function (c, i) {
+var on = i === 2 && t >= 700, off = i !== 2 && t >= 700;
+c.firstChild.setAttribute('fill', on ? C.tint : C.card); c.firstChild.setAttribute('stroke', on ? C.green : C.border); c.firstChild.setAttribute('stroke-width', on ? 3 : 1.5);
+c.t.setAttribute('fill', on ? C.green : off ? C.dim : C.ink);
+});
+A.agentB.rect.setAttribute('stroke', t >= 1500 ? C.green : C.border);
+A.agentB.rect.setAttribute('fill', t >= 1500 ? C.tint : C.card);
+A.clear(A.permG);
+A.block(A.permG, 1000, 0, 540, [{ t: 'Allow shell?', size: 20, weight: 700, fill: C.orange }, { t: t >= 2600 ? 'collect-changes.sh — allowed ✓' : 'collect-changes.sh wants to run', size: 18, mono: true, fill: t >= 2600 ? C.green : C.ink, gap: 2 }], { vcenter: 482 });
+A.draftB.firstChild.setAttribute('stroke', t >= 3200 ? C.green : C.border);
+A.draftB.firstChild.setAttribute('fill', t >= 3200 ? C.tint : C.card);
+A.draftB.t.setAttribute('fill', t >= 3200 ? C.green : C.dim);
+};
+V = A.VT[2];
+F.BB.forEach(function (b, i) {
+var x = 40 + (i % 2) * 366, y = 176 + Math.floor(i / 2) * 92;
+A.node({ id: 'w' + (i + 1), x: x, y: y, w: 352, h: 82, parent: V, vcenter: true, lines: [{ t: b[0], size: 20, weight: 700, fill: C.ink }, { t: b[1], size: 18, fill: C.muted, gap: 2 }], aria: b[0], detail: { t: b[0], b: 'Lives in: ' + b[2] + '. Triggered: ' + b[3] + '. Best for: ' + b[4] + '. Example: ' + b[5] + '.' } });
+});
+A.wd = A.box({ x: 790, y: 176, w: 770, h: 358, parent: V, fill: C.card });
+A.wdG = A.el('g', null, A.wd);
+var sp = A.box({ x: 40, y: 552, w: 1520, h: 182, parent: V, fill: C.card });
+A.text(sp, 60, 584, 'WHERE THE TWO FOCUS FEATURES WORK', { size: 18, weight: 700, mono: true, ls: 1, fill: C.green });
+A.text(sp, 1540, 584, '✓ supported · P preview · ✗ not supported', { size: 18, fill: C.muted, anchor: 'end' });
+var cl = ['VS Code', 'Visual Studio', 'JetBrains', 'Eclipse', 'Xcode', 'GitHub.com', 'Copilot CLI'];
+var sup = [['Custom agents', '✓', '✓', 'P', 'P', 'P', '✓', '✓'], ['Agent skills', '✓', '✓', 'P', '✗', '✗', '✓', '✓']];
+cl.forEach(function (c, j) { A.text(sp, 340 + j * 174 + 87, 626, c, { size: 18, weight: 600, fill: C.muted, anchor: 'middle' }); });
+sup.forEach(function (r, i) {
+var y = 668 + i * 44;
+A.el('line', { x1: 60, x2: 1540, y1: y - 28, y2: y - 28, stroke: C.border }, sp);
+A.text(sp, 60, y, r[0], { size: 20, weight: 700 });
+for (var j = 1; j < 8; j++) A.text(sp, 340 + (j - 1) * 174 + 87, y, r[j], { size: 20, weight: 700, mono: true, anchor: 'middle', fill: r[j] === '✓' ? C.green : r[j] === 'P' ? C.blue : C.orange });
+});
+},
+update: function (A, s) {
+var C = A.C, F = this, sec = A.sec;
+A.typing = null;
+if (sec === 0) {
+var e = A.edA, fm = e.lineStart(5), all = e.total;
+var from = s === 0 || s >= 5 ? all : s === 3 ? 0 : s === 4 ? fm : 0, to = s === 3 ? fm : s === 4 ? all : from;
+e.show(from, false, s === 1 ? 'Empty profile — first choose where it lives' : s === 2 ? 'New, empty profile' : null);
+if (to > from) { if (A.rm) e.show(to, false); else A.typing = { ed: e, from: from, to: to, n: from, t0: performance.now() }; }
+A.show(A.cmG, s === 5); A.show(A.dG, s === 6);
+var g = A.clear(A.notesAG), N = [
+['THE PROFILE', ['Markdown with YAML frontmatter, in a file named NAME.agent.md.', 'This example: .github/agents/test-specialist.agent.md — a testing specialist.']],
+['WHERE IT LIVES', ['Repository: .github/agents/NAME.agent.md (this project)', 'Org or enterprise: /agents in the .github or .github-private repository', 'User: ~/.copilot/agents or your profile', 'On a name clash: user > repo > org > enterprise']],
+['THREE WAYS TO CREATE IT', ['GitHub.com: Agents tab → Create an agent (opens my-agent.agent.md)', 'VS Code: agents dropdown → Configure Custom Agents → Create new custom agent', 'Copilot CLI: /agent → Create new agent (Copilot can draft it from your description)']],
+['FRONTMATTER', ['description is required; name is optional (defaults to the file name)', 'Omit tools for all tools, [] for none', 'Optional: mcp-servers, model (IDEs), target, disable-model-invocation']],
+['THE PROMPT', ['The Markdown body below the frontmatter is the agent\u2019s prompt.', 'It can be up to 30,000 characters.']]
+][s];
+if (N) { A.text(g, 384, 556, N[0], { size: 18, weight: 700, mono: true, ls: 2, fill: C.green }); A.bullets(g, 384, 570, 652, N[1], { size: 18, gap: 6 }); }
+A.ways.forEach(function (b, i) {
+var on = s === 6 || s === 0 || (s === 5 && (i === 0 || i === 2));
+b.rect.setAttribute('stroke', on && s ? C.green : C.border); b.rect.setAttribute('fill', on && s ? C.tint : C.raised);
+b.style.opacity = on ? 1 : 0.45;
+});
+A.waysNote.textContent = s >= 5 || s === 0 ? 'Agent dropdown, issue, CLI — or inferred' : 'Available after commit & merge';
+}
+if (sec === 1) {
+A.show(A.buildV, s !== 5); A.show(A.loadV, s === 5);
+A.tree.forEach(function (t) { var vis = s === 0 || s === 5 || s >= t.step; t.t.style.display = vis ? '' : 'none'; t.t.setAttribute('fill', s === t.step ? C.green : (t.t.textContent.slice(-1) === '/' ? C.blue : C.ink)); });
+var e2 = A.edS;
+if (s === 3) { e2.show(0, false); if (A.rm) e2.show(e2.total, false); else A.typing = { ed: e2, from: 0, to: e2.total, n: 0, t0: performance.now() }; }
+else e2.show(s === 0 || s >= 4 ? e2.total : 0, false, s === 1 ? 'Create the folder first' : s === 2 ? 'Empty SKILL.md' : null);
+var g2 = A.clear(A.notesBG), N2 = [
+['A SKILL IS A FOLDER', ['SKILL.md holds the instructions; scripts and other files sit next to it.', 'This example: a release-notes skill.']],
+['WHERE SKILLS LIVE', ['Project: .github/skills, .claude/skills or .agents/skills', 'Personal: ~/.copilot/skills or ~/.agents/skills', 'Cloud sandbox sessions: personal skills go in .copilot/skills of your dotfiles repo (not Actions-based sessions)']],
+['NAMING', ['One folder per skill: lowercase, hyphens for spaces.', 'The file must be named SKILL.md.']],
+['SKILL.MD', ['name: required, usually the folder name', 'description: required — what it does and when Copilot should use it', 'license: optional; the body holds instructions, examples and guidelines']],
+['SCRIPTS & FILES', ['Every file in the folder becomes available when the skill is invoked.', 'allowed-tools can pre-approve tools — only pre-approve shell/bash for scripts you fully trust; otherwise Copilot asks first.']]
+][s];
+if (N2) { A.text(g2, 384, 556, N2[0], { size: 18, weight: 700, mono: true, ls: 2, fill: s === 4 ? C.orange : C.green }); A.bullets(g2, 384, 570, 1152, N2[1], { size: 18, gap: 6, mark: s === 4 ? C.orange : C.green }); }
+if (s === 5 && A.rm) A.loadTick(1e9); else if (s !== 5) A.loadTick(0);
+}
+if (sec === 2) {
+var g3 = A.clear(A.wdG);
+if (s === 0) {
+A.text(g3, 814, 214, 'PICK A BUILDING BLOCK', { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+A.block(g3, 814, 236, 720, [{ t: 'Automatic: custom instructions, agent skills, hooks, subagents and MCP tools.', size: 20, fill: C.ink }, { t: 'Manual: prompt files and custom agents (agents can also be inferred).', size: 20, fill: C.ink, gap: 14 }, { t: 'Click a card on the left — or press Next — for where it lives, how it is triggered, what it is best for and an example.', size: 20, fill: C.muted, gap: 14 }]);
+} else {
+var b = F.BB[s - 1];
+A.text(g3, 814, 214, b[0].toUpperCase(), { size: 18, weight: 700, mono: true, ls: 2, fill: C.green });
+var y = 232;
+[['LIVES IN', b[2]], ['TRIGGERED', b[3]], ['BEST FOR', b[4]], ['EXAMPLE', b[5]]].forEach(function (r) {
+A.text(g3, 814, y + 18, r[0], { size: 18, weight: 700, mono: true, fill: C.dim });
+y = A.block(g3, 980, y, 556, [{ t: r[1], size: 20, fill: C.ink }]).bottom + 18;
+});
+}
+}
+}
+});
+GHF.def({
+id: 12, file: 'flow-12-how-fusion-picks-a-model', short: 'How Fusion picks',
+eyebrow: '05 · HOW IT WORKS', title: 'How Copilot Fusion picks a model',
+source: 'Source: GitHub Docs — About Copilot Fusion; Supported AI models; Managing availability of models; GitHub Blog (7 Dec 2026); Seismic — Fusion Customer Presentation',
+init: function () { return { sc: 2, ef: 1, sick: false, dis: {} }; },
+PROV: [['OpenAI', ['GPT-5.3-Codex', 'GPT-5.4 nano', 'GPT-5.6 Luna', 'GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6 Luna', 'GPT-6 Sol', 'GPT-6.1 Sol', 'GPT-6.1 Terra', 'GPT-6.2 Astra', 'GPT-6.2 Sol', 'GPT-6.3 Astra']],
+['Anthropic', ['Claude Haiku 4.5', 'Claude Haiku 5.5', 'Claude Sonnet 4.6', 'Claude Sonnet 5', 'Claude Sonnet 5.5', 'Claude Opus 4.8', 'Claude Opus 5.5', 'Claude Fable 5', 'Claude Fable 5.1', 'Claude Fable 5.2']],
+['Google', ['Gemini 3.8 Flash', 'Gemini 4 Argon', 'Gemini 4 Carbon', 'Gemini 4 Hydrogen', 'Gemini 4 Neon']],
+['Microsoft', ['MAI-Code-1.1-Flash', 'MAI Code 2', 'MAI Code 2 Flash']],
+['xAI', ['Grok 4.5', 'Grok 4.6', 'Grok 4.7']],
+['Moonshot AI', ['Kimi K3']]],
+POOL: ['GPT-5.6 Luna', 'GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6 Luna', 'GPT-6 Sol', 'GPT-6.1 Sol', 'GPT-6.1 Terra', 'GPT-6.2 Astra', 'GPT-6.2 Sol', 'Claude Haiku 4.5', 'Claude Opus 5.5', 'Claude Sonnet 5', 'Claude Sonnet 5.5', 'Gemini 3.8 Flash', 'MAI-Code-1.1-Flash', 'MAI Code 2', 'MAI Code 2 Flash'],
+SC: [{ n: 'Explain a function', s: [0.25, 0.20, 0.05, 0.15] }, { n: 'Rename across the repo', s: [0.30, 0.80, 0.20, 0.55] }, { n: 'Fix a race condition', s: [0.85, 0.70, 0.90, 0.60] }, { n: 'Follow-up: refactor the whole module', s: [0.75, 0.85, 0.60, 0.70] }],
+EFF: ['Standard', 'High', 'Max'],
+GATES: ['Read the turn', 'Score the needs', 'Apply the effort level', 'Walk the decision table', 'Keep or switch', 'Check every model', 'Run or fall back'],
+plan: function (S) {
+var sc = S.sc === 3 ? 2 : S.sc, ef = S.ef, P;
+if (sc === 0) P = { p: 'Single', root: 'versatile model', roles: ['versatile model'], calls: '1', rule: 1 };
+else if (sc === 1) P = ef === 0 ? { p: 'Single', root: 'efficient model', roles: ['efficient model'], calls: '1', rule: 2 } : { p: 'Cascade', root: 'efficient model (draft)', roles: ['efficient draft', 'read-only judge'], calls: '2–3', rule: 2 };
+else P = ef === 0 ? { p: 'Single', root: 'stronger reasoning model', roles: ['stronger reasoning model'], calls: '1', rule: 3 } : ef === 1 ? { p: 'Critique', root: 'drafter', roles: ['drafter', 'critic', 'critic'], calls: 'up to 5', rule: 3 } : { p: 'Critique', root: 'frontier drafter', roles: ['frontier drafter', 'critic', 'critic', 'critic'], calls: 'up to 5', rule: 3 };
+P.effort = this.EFF[ef] + (sc === 2 && ef === 2 ? ' — highest effort' : '');
+P.rolesTxt = P.p === 'Critique' ? P.roles[0] + ' + ' + (P.roles.length - 1) + ' critics from another family' : P.roles.join(' + ');
+return P;
+},
+overview: { head: 'Seven gates from prompt to plan', body: 'Pick a scenario and an effort level. Fusion narrows the candidate models to a plan — pattern, model classes and effort — conceptually, turn by turn.' },
+steps: [
+{ head: 'Read the turn', body: 'Routing reads the conversation, not just the last message, and routes at natural cache boundaries and large changes in conversation complexity.', active: ['g1'] },
+{ head: 'Score the needs', body: 'A lightweight classifier, not an LLM, scores reasoning, code generation, debugging and tool use. Aim: the most efficient pattern that meets the effort level\u2019s quality bar.', active: ['g2'] },
+{ head: 'Apply the effort level', body: 'Each effort level is a cost weight plus a set of allowed plans — from a handful of efficient plans at Standard to more than 150 at Max.', active: ['g3'] },
+{ head: 'Walk the decision table', body: 'Ordered rules: the first that matches fires, and every decision is labelled with that rule. Tables are versioned files validated at startup.', active: ['g4'], timeline: { items: [], end: 1800, tick: function (t, A) { A.ruleTick(t); } } },
+{ head: 'Keep or switch', body: function (S) { return S.sc === 3 ? 'The task genuinely changed (quick fix → refactor the whole module), so Fusion switches — accepting that a switch re-bills the whole history.' : 'Follow-ups prefer the closest plan that keeps the current root model; keeping the root cut root-model changes from 52% to 37% of turns.'; }, active: ['g5'] },
+{ head: 'Check every model', body: 'Admin allow-list and plan (also data-resident and FedRAMP policies), the user\u2019s access, endpoint availability and live health. Click a pool chip to disable it.', active: ['g6'], timeline: { items: [], end: 1800, tick: function (t, A) { A.checkTick(t); } } },
+{ head: 'Run or fall back', body: function (S) { return S.sick ? 'An unhealthy role → fall back to ONE healthy model, chosen by a fine-tuned ranker that weighs what the task needs against each model\u2019s strengths and cost. Every fallback is logged.' : 'Healthy: the plan runs and one response comes back. Hover the effort label under the response to see the models used.'; }, active: ['g7'],
+timeline: function (S) { return S.sick ? { items: [{ e: 'f1', at: 0, dur: 600, kind: 'warn' }, { e: 'f2', at: 800, dur: 600, kind: 'ok' }, { e: 'f3', at: 1600, dur: 600, kind: 'ok' }], end: 2200 } : { items: [{ e: 'r1', at: 0, dur: 900, kind: 'ok' }], end: 1000 }; } }
+],
+build: function (A) {
+var C = A.C, F = this;
+A.seg({ label: 'Effort', options: F.EFF, get: function () { return A.S.ef; }, set: function (i) { A.S.ef = i; A.S.sick = false; } });
+var row = A.h('div', { style: 'position:absolute;left:40px;top:248px;display:flex;align-items:center' }, A.ovl);
+A.seg({ label: 'Scenario', options: F.SC.map(function (s) { return s.n; }), into: row, get: function () { return A.S.sc; }, set: function (i) { A.S.sc = i; A.S.sick = false; } });
+var W = 210, G = (1520 - 7 * W) / 6;
+F.GATES.forEach(function (g, i) {
+A.node({ id: 'g' + (i + 1), x: 40 + i * (W + G), y: 172, w: W, h: 66, vcenter: true, pad: 14, lines: [{ t: (i + 1) + ' · ' + g, size: 18, weight: 700, fill: C.ink }], aria: 'Gate ' + (i + 1) + ': ' + g, detail: { t: 'Gate ' + (i + 1) + ' · ' + g, b: typeof F.steps[i].body === 'string' ? F.steps[i].body : F.steps[i].body({ sc: 0, sick: false }) } });
+});
+var fb = A.box({ x: 40, y: 300, w: 800, h: 436, fill: C.card });
+A.funH = A.text(fb, 60, 328, '', { size: 20, weight: 700, fill: C.green });
+A.chips = [];
+var items = [];
+F.PROV.forEach(function (p) { items.push({ label: p[0] }); p[1].forEach(function (m) { items.push({ m: m }); }); });
+items.forEach(function (it, i) {
+var x = 56 + (i % 4) * 196, y = 340 + Math.floor(i / 4) * 34;
+if (it.label) { A.text(fb, x + 4, y + 22, it.label.toUpperCase(), { size: 18, weight: 700, mono: true, fill: C.blue }); return; }
+var g = A.el('g', { 'data-bx': '1', 'class': 'mchip' }, fb);
+var r = A.el('rect', { x: x, y: y, width: 188, height: 30, rx: 4, 'data-box': '1', 'stroke-width': 1.5 }, g);
+var t = A.text(g, x + 8, y + 21, it.m, { size: 18 });
+var nat = A.tw(it.m, 18, 400);
+if (nat > 150) { t.setAttribute('textLength', 150); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+var xm = A.text(g, x + 174, y + 21, '', { size: 18, weight: 700, fill: C.orange, anchor: 'middle' });
+var pool = F.POOL.indexOf(it.m) >= 0;
+var c = { g: g, r: r, t: t, xm: xm, m: it.m, pool: pool };
+if (pool) {
+g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Toggle ' + it.m + ' disabled by admin');
+var tog = function (e) { if (A.step !== 6) return; e.stopPropagation(); A.S.dis[it.m] = !A.S.dis[it.m]; A.render(); };
+g.addEventListener('click', tog);
+g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && A.step === 6) { e.preventDefault(); tog(e); } });
+}
+A.chips.push(c);
+});
+A.funF = A.block(fb, 60, 690, 760, [{ t: 'Conceptual flow based on GitHub Docs and the GitHub Blog — internal details may differ.', size: 18, fill: C.dim }]);
+A.gp = A.box({ x: 856, y: 300, w: 704, h: 276, fill: C.card });
+A.gpG = A.el('g', null, A.gp);
+A.gpE = A.el('g', null, A.gp);
+A.edge({ id: 'r1', d: 'M1080,470 L1250,470', parent: A.gpE });
+A.edge({ id: 'f1', d: 'M1036,470 L1080,470', parent: A.gpE });
+A.edge({ id: 'f2', d: 'M1270,470 L1314,470', parent: A.gpE });
+A.edge({ id: 'f3', d: 'M1500,470 L1500,500 L1500,522', parent: A.gpE });
+A.sickBtn = A.button({ label: 'Simulate an unhealthy model', into: A.ovl, style: 'position:absolute;left:1232px;top:522px;width:312px', onClick: function () { A.S.sick = !A.S.sick; A.render(); }, visible: function () { return A.step === 6; } });
+var pc = A.box({ x: 856, y: 588, w: 704, h: 148, fill: C.tint, stroke: C.green, sw: 2 });
+A.text(pc, 876, 616, 'PLAN', { size: 18, weight: 700, mono: true, ls: 3, fill: C.green });
+A.chip(pc, 1088, 596, 456, 30, 'Illustrative routing — actual choices vary', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.pcG = A.el('g', null, pc);
+A.ruleTick = function (t) { var k = Math.floor(t / 100); if (k !== A.ruleK) { A.ruleK = k; A.ruleT = t; A.drawRules(); } };
+A.checkTick = function (t) { var k = Math.floor(t / 150); if (k !== A.chkK) { A.chkK = k; A.chkT = t; A.drawPlan(); } };
+},
+update: function (A, s) {
+var C = A.C, F = this, S = A.S, P = F.plan(S), sc = F.SC[S.sc];
+A.ruleT = A.rm ? 1e9 : (s === 4 ? 0 : 1e9);
+A.chkT = A.rm ? 1e9 : (s === 6 ? 0 : 1e9);
+A.funH.textContent = s <= 2 ? '34 models → 17 in the Auto & Fusion pool' : ['', '', '', 'Narrowing by effort level: allowed plans', 'Narrowing by rule: the first matching row', 'Narrowing by the root model: keep or switch', 'Narrowing by policy, access and health', 'One plan runs — or one healthy fallback'][s];
+A.chips.forEach(function (c) {
+var dis = c.pool && S.dis[c.m], lit = c.pool && !dis;
+c.r.setAttribute('fill', dis ? C.raised : lit ? (s <= 2 ? C.tint : C.btint) : C.card);
+c.r.setAttribute('stroke', dis ? C.orange : lit ? (s <= 2 ? C.green : C.blue) : C.border);
+c.r.setAttribute('stroke-dasharray', dis ? '4 3' : '');
+c.t.setAttribute('fill', dis ? C.dim : lit ? C.ink : '#6E7681');
+c.t.setAttribute('text-decoration', dis ? 'line-through' : '');
+c.xm.textContent = dis ? '✕' : '';
+c.g.style.cursor = c.pool && s === 6 ? 'pointer' : 'default';
+if (c.pool) c.g.setAttribute('tabindex', s === 6 ? '0' : '-1');
+});
+var g = A.clear(A.gpG), x = 880, Wd = 656;
+A.gpE.style.display = s === 7 ? '' : 'none';
+A.ruleK = A.chkK = -1;
+function tag(t, col) { A.text(g, x, 332, t, { size: 18, weight: 700, mono: true, ls: 1, fill: col || C.green }); }
+function bl(arr, y, o) { return A.bullets(g, x, y, Wd, arr, Object.assign({ size: 18, gap: 6 }, o || {})); }
+if (s === 0) {
+tag('SCENARIO · ' + sc.n.toUpperCase());
+bl(['Gates 1–2 read and score the turn.', 'Gates 3–5 pick the plan: effort level, decision table, keep or switch.', 'Gates 6–7 check every model, then run the plan or fall back.', 'The plan card fills in as the gates complete.'], 350);
+} else if (s === 1) {
+tag('GATE 1 · READ THE TURN');
+bl(['Routing reads the conversation, not just the last message.', 'Re-checking the task with recent messages cut user churn by 10.5% at 7% higher cost (Copilot CLI experiment).', 'Routing happens at natural cache boundaries and large changes in conversation complexity.'], 350);
+} else if (s === 2) {
+tag('GATE 2 · SCORE THE NEEDS');
+A.chip(g, 1340, 312, 200, 30, 'Illustrative scores', { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+['Reasoning', 'Code generation', 'Debugging', 'Tool use'].forEach(function (n, j) {
+var y = 356 + j * 34;
+A.text(g, x, y + 19, n, { size: 18, weight: 600 });
+A.el('rect', { x: 1060, y: y + 2, width: 400, height: 22, rx: 3, fill: C.raised }, g);
+A.el('rect', { x: 1060, y: y + 2, width: 0, height: 22, rx: 3, fill: C.blue, 'class': 'bar', 'data-w': Math.round(400 * sc.s[j]) }, g);
+A.text(g, 1470, y + 19, sc.s[j].toFixed(2), { size: 18, weight: 700, mono: true, fill: C.blue });
+});
+bl(['A lightweight classifier, not an LLM — minimal added latency.', 'Aim: the most efficient pattern that meets the effort level\u2019s quality bar.'], 494);
+A.later(function () { Array.prototype.forEach.call(g.querySelectorAll('[data-w]'), function (r) { r.setAttribute('width', r.getAttribute('data-w')); }); }, 30);
+} else if (s === 3) {
+tag('GATE 3 · EFFORT LEVEL = COST WEIGHT + ALLOWED PLANS');
+var y = 346;
+[['Standard', 'a handful of efficient plans — one model per task'], ['High', 'a middle ground'], ['Max', 'more than 150 plans, including the strongest models at their highest reasoning effort']].forEach(function (r, j) {
+var on = j === S.ef, b = A.block(g, x + 120, y + 6, Wd - 130, [{ t: r[1], size: 18, fill: on ? C.ink : C.muted }]);
+A.el('rect', { x: x - 8, y: y, width: Wd + 16, height: b.bottom - y + 8, rx: 4, fill: on ? C.tint : 'none', stroke: on ? C.green : C.border }, g).parentNode.insertBefore(g.lastChild, g.firstChild);
+A.text(g, x, y + 23, r[0], { size: 18, weight: 700, fill: on ? C.green : C.ink });
+y = b.bottom + 14;
+});
+y = A.block(g, x, y, Wd, [{ t: 'Tens of thousands of possible plans in total.', size: 18, fill: C.muted }]).bottom + 6;
+if (S.ef === 0) A.block(g, x, y, Wd, [{ t: 'At Standard, locally installed MAI Code 1.1 Flash or Qwen3.8 Flash Next are more likely to be used (preview).', size: 18, fill: C.blue }]);
+} else if (s === 4) {
+tag('GATE 4 · DECISION TABLE');
+A.drawRules = function () {
+var gg = A.clear(A.rulesG);
+var rules = [['R1', 'Light question or explanation → Single · versatile model', 0], ['R2', 'Mechanical, easy to verify → Cascade · efficient draft + read-only judge', 1], ['R3', 'Hard, high-risk change → Critique · drafter + critics from another family', 1], ['R4', 'Otherwise → Single · stronger reasoning model', 0]];
+var scan = Math.min(P.rule - 1, Math.floor(A.ruleT / 400)), fired = A.ruleT >= (P.rule - 1) * 400 + 300, yy = 344;
+rules.forEach(function (r, j) {
+var na = r[2] && S.ef === 0, on = j === P.rule - 1 && fired, sc2 = j === scan && !fired;
+var txt = r[1] + (na ? ' (High and Max only)' : '');
+if (on && na) txt = r[1].split(' → ')[0] + ' → at Standard: ' + P.p + ' · ' + P.root;
+var b = A.block(gg, x + 52, yy + 4, Wd - 60, [{ t: txt, size: 18, fill: on ? C.ink : na ? '#6E7681' : C.muted }]);
+A.el('rect', { x: x - 8, y: yy - 2, width: Wd + 16, height: b.bottom - yy + 8, rx: 4, fill: on ? C.tint : 'none', stroke: on ? C.green : sc2 ? C.blue : C.border, 'stroke-width': on || sc2 ? 2 : 1 }, gg).parentNode.insertBefore(gg.lastChild, gg.firstChild);
+A.text(gg, x, yy + 21, r[0], { size: 18, weight: 700, mono: true, fill: on ? C.green : C.dim });
+yy = b.bottom + 12;
+});
+A.block(gg, x, yy, Wd, [{ t: 'Illustrative rules — the real tables are GitHub\u2019s versioned policy files', size: 18, fill: C.orange }]);
+};
+A.rulesG = A.el('g', null, g); A.drawRules();
+} else if (s === 5) {
+var sw = S.sc === 3;
+tag('GATE 5 · KEEP OR SWITCH', sw ? C.orange : C.green);
+A.chip(g, x, 350, 300, 44, sw ? 'Task changed → switch' : 'Keep the root model', { size: 20, weight: 700, fill: sw ? C.otint : C.tint, stroke: sw ? C.orange : C.green, color: sw ? C.orange : C.green });
+A.text(g, x + 320, 379, sw ? 'quick fix → refactor the whole module' : 'follow-up on the same task', { size: 18, fill: C.muted });
+bl(['One root model owns the conversation; for follow-ups Fusion prefers the closest plan that keeps it.', 'Keeping the root cut root-model changes from 52% to 37% of turns.', 'Cached reads cost about a tenth of fresh tokens; a switch re-bills the whole history.'], 412);
+} else if (s === 6) {
+tag('GATE 6 · CHECK EVERY MODEL');
+bl(['Admin allow-list and plan (also data-resident and FedRAMP policies)', 'The user\u2019s access · endpoint availability', 'Live health: error rate, capacity'], 350);
+A.block(g, x, 450, 340, [{ t: 'Click any pool chip to disable it (admin). Disable a model Fusion Max needs and Max drops out of the picker.', size: 18, fill: C.blue }]);
+} else if (s === 7) {
+tag(S.sick ? 'GATE 7 · FALL BACK' : 'GATE 7 · RUN', S.sick ? C.orange : C.green);
+if (S.sick) {
+A.chip(g, 880, 450, 156, 40, '✕ ' + (P.p === 'Critique' ? 'drafter' : P.p === 'Cascade' ? 'draft model' : 'model'), { size: 18, weight: 700, fill: C.otint, stroke: C.orange, color: C.orange });
+A.chip(g, 1088, 450, 182, 40, 'Fine-tuned ranker', { size: 18, weight: 700, fill: C.btint, stroke: C.blue, color: C.blue });
+A.chip(g, 1322, 450, 214, 40, '1 healthy model', { size: 18, weight: 700, fill: C.tint, stroke: C.green, color: C.green });
+A.chip(g, 1322, 530, 214, 36, 'One response ✓', { size: 18, weight: 700, fill: C.card, stroke: C.green, color: C.green });
+A.block(g, x, 346, Wd, [{ t: 'It weighs what the task needs against each model\u2019s strengths and cost. Every skipped model and fallback is logged.', size: 18, fill: C.ink }]);
+A.block(g, x, 504, 400, [{ t: 'Hover the effort label under the response to see the models used.', size: 18, fill: C.muted }]);
+} else {
+A.chip(g, 880, 450, 200, 40, 'Plan: ' + P.p, { size: 18, weight: 700, fill: C.tint, stroke: C.green, color: C.green });
+A.chip(g, 1258, 450, 278, 40, 'One response ✓', { size: 18, weight: 700, fill: C.card, stroke: C.green, color: C.green });
+A.block(g, x, 346, Wd, [{ t: 'Model calls: Single 1 · Cascade 2–3 · Critique up to 5.', size: 18, fill: C.ink }, { t: 'Hover the effort label under the response to see the models used.', size: 18, fill: C.muted, gap: 8 }]);
+}
+var e = function (id, d) { var p = A.svg.querySelector('[id$="e-' + id + '"]'); if (p) { p.setAttribute('d', d); p.style.display = ''; } };
+['r1', 'f1', 'f2', 'f3'].forEach(function (id) { var p = A.svg.querySelector('[id$="e-' + id + '"]'); if (p) p.style.display = (id === 'r1') === !S.sick ? '' : 'none'; });
+if (S.sick) { e('f1', 'M1036,470 L1080,470'); e('f2', 'M1270,470 L1314,470'); e('f3', 'M1429,490 L1429,522'); } else e('r1', 'M1080,470 L1250,470');
+}
+A.drawPlan = function () {
+var gg = A.clear(A.pcG), done = function (k) { return s === 0 || s >= k; };
+var rows = [['PATTERN', done(4) ? P.p : '—'], ['MODEL CALLS', done(7) || s === 0 ? P.calls : '—'], ['ROOT MODEL', done(5) ? P.root + (S.sc === 3 && s >= 5 ? ' (switched)' : '') : '—'], ['ROLES', done(4) ? P.rolesTxt : '—'], ['EFFORT', done(3) ? P.effort : '—']];
+A.text(gg, 876, 650, 'PATTERN', { size: 18, weight: 700, mono: true, fill: C.dim });
+A.text(gg, 1010, 650, rows[0][1], { size: 18, weight: 700 });
+A.text(gg, 1236, 650, 'EFFORT', { size: 18, weight: 700, mono: true, fill: C.dim });
+A.text(gg, 1320, 650, rows[4][1], { size: 18, weight: 700 });
+A.text(gg, 876, 678, 'ROOT', { size: 18, weight: 700, mono: true, fill: C.dim });
+A.text(gg, 1010, 678, rows[2][1], { size: 18, weight: 700 });
+A.text(gg, 1400, 678, 'CALLS', { size: 18, weight: 700, mono: true, fill: C.dim });
+A.text(gg, 1466, 678, rows[1][1], { size: 18, weight: 700 });
+A.text(gg, 876, 708, 'ROLES', { size: 18, weight: 700, mono: true, fill: C.dim });
+if (!done(4)) { A.text(gg, 1010, 708, '—', { size: 18, weight: 700 }); return; }
+var rx = 1010;
+P.roles.forEach(function (r, i) {
+var chk = s >= 6 && (A.chkT >= 300 + i * 300 || s > 6 || A.rm), bad = S.sick && i === 0 && s >= 6 && chk;
+var lbl = r + (chk ? (bad ? ' ✕' : ' ✓') : '');
+var w = A.tw(lbl, 18, 600) + 16;
+A.chip(gg, rx, 690, w, 30, lbl, { size: 18, weight: 600, fill: bad ? C.otint : C.card, stroke: bad ? C.orange : chk ? C.green : C.border, color: bad ? C.orange : C.ink });
+rx += w + 6;
+});
+};
+A.drawPlan();
+}
+});
+
+(function(){
+var ORDER=[1,2,3,4,5,9,11,6,7,8,12,10];
+var host=document.getElementById('host'),cur=null,curId=0;
+function show(id,fromHash){
+  if(ORDER.indexOf(id)<0)id=ORDER[0];
+  if(cur)cur.destroy();
+  curId=id;
+  var def=GHF.flows.filter(function(f){return f.id===id})[0];
+  cur=GHF.mount(def,host);window.__ghf=cur;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){b.setAttribute('aria-selected',+b.getAttribute('data-flow')===id?'true':'false')});
+  document.title='Flow '+id+' · '+def.title+' — GitHub Copilot L400';
+  if(!fromHash){try{history.replaceState(null,'','#flow-'+id)}catch(e){try{location.hash='flow-'+id}catch(e2){}}}
+}
+function fromHash(){var m=/^#flow-(\d+)$/.exec(location.hash||'');return m?+m[1]:ORDER[0]}
+Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){b.addEventListener('click',function(){show(+b.getAttribute('data-flow'));b.blur()})});
+document.addEventListener('keydown',function(e){
+  if(e.key===']'||e.key==='['){var i=ORDER.indexOf(curId);i=(i+(e.key===']'?1:-1)+ORDER.length)%ORDER.length;show(ORDER[i]);e.preventDefault();return}
+  if(e.target&&e.target.classList&&e.target.classList.contains('tab')&&(e.key==='Enter'||e.key===' '))return;
+  if(cur)cur.key(e);
+});
+window.addEventListener('hashchange',function(){var id=fromHash();if(id!==curId)show(id,true)});
+window.addEventListener('resize',function(){if(cur)cur.fit()});
+window.addEventListener('load',function(){if(cur)cur.fit()});
+show(fromHash(),true);
+})();
+</script>
+
+<style>
+#ghsel{display:none;flex:1 1 auto;min-width:0;max-width:100%;font:600 15px "Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+ color:#E6EDF3;background:#0D1117;border:1px solid #30363D;border-radius:6px;padding:6px 8px}
+@media (max-width:900px),(max-height:500px){
+ #top{flex-wrap:nowrap;padding:5px 8px}
+ #top h1,#top .grp{display:none}
+ #ghsel{display:block}
+}
+#ghm{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:10px;align-items:center;
+ background:#161B22;border:1px solid #3FB950;border-radius:6px;padding:10px 12px;color:#E6EDF3;
+ font:15px/1.35 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#ghm[hidden]{display:none}
+#ghm span{flex:1}
+#ghm button{flex:none;font:600 15px/1 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff;background:#238636;
+ border:1px solid #238636;border-radius:6px;padding:9px 14px;cursor:pointer}
+</style>
+<div id="ghm" role="note" hidden><span id="ghm-t"></span><button type="button" id="ghm-ok">Got it</button></div>
+<script>
+(function(){
+  /* compact flow picker for small screens */
+  var top=document.getElementById('top'), sel=document.createElement('select');
+  sel.id='ghsel'; sel.setAttribute('aria-label','Choose a flow');
+  Array.prototype.forEach.call(document.querySelectorAll('#top .grp'),function(g){
+    var og=document.createElement('optgroup'), gl=g.querySelector('.gl'); og.label=gl?gl.textContent:'';
+    Array.prototype.forEach.call(g.querySelectorAll('.tab'),function(b){
+      var o=document.createElement('option'), n=b.getAttribute('data-flow'), bb=b.querySelector('b');
+      o.value=n; o.textContent=n+' · '+b.textContent.replace(bb?bb.textContent:'','').trim(); og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  top.appendChild(sel);
+  function sync(){var t=document.querySelector('.tab[aria-selected=true]'); if(t) sel.value=t.getAttribute('data-flow');}
+  sel.addEventListener('change',function(){var t=document.getElementById('tab-'+sel.value); if(t) t.click(); sel.blur();});
+  new MutationObserver(sync).observe(top,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+  sync();
+  /* small-screen hint */
+  var box=document.getElementById('ghm'), txt=document.getElementById('ghm-t'), off=false;
+  function upd(){
+    if(off){box.hidden=true;return;}
+    var s=document.querySelector('.stg'), k=1;
+    if(s){var r=s.getBoundingClientRect(); if(r.width>0) k=r.width/1600;}
+    txt.textContent = innerHeight>innerWidth ? 'Best on a laptop or tablet. On a phone, turn it sideways and pinch to zoom.'
+                                             : 'Best on a laptop or tablet. On a phone, pinch to zoom in.';
+    box.hidden=!(k<0.5);
+  }
+  document.getElementById('ghm-ok').addEventListener('click',function(){off=true;box.hidden=true;});
+  addEventListener('resize',function(){setTimeout(upd,60);});
+  addEventListener('orientationchange',function(){setTimeout(upd,200);});
+  addEventListener('load',function(){dispatchEvent(new Event('resize'));setTimeout(upd,150);});
+  setTimeout(function(){dispatchEvent(new Event('resize'));upd();},300);
+})();
+</script>
+</body>
+</html>
