@@ -581,12 +581,12 @@ detail: 'The output is checked again: toxicity, code quality and security (e.g. 
 A.node({ id: 'deliv', x: 396, y: 512, w: 330, h: 206, title: 'Delivery', lines: ['Only responses that pass every check are delivered', 'Accept, edit or reject → feedback loop'],
 detail: 'Only responses that pass every check reach you. Accepting, editing or rejecting a suggestion feeds a feedback loop.' });
 var llm = A.node({ id: 'llm', x: 1250, y: 176, w: 310, h: 556, tag: 'LLM', title: 'Generates code & responses',
-detail: 'The model generates the code or response. With Copilot Fusion selected, a routing layer picks the model, reasoning effort and pattern for each turn. Models come from OpenAI, Anthropic, Google, Microsoft (MAI), xAI and Moonshot AI.' });
+detail: 'The model generates the code or response. With Copilot Fusion selected, a routing layer picks the model, reasoning effort and pattern for each turn. Models come from OpenAI, Anthropic, Google, Microsoft (MAI) and xAI.' });
 var fb = A.chip(llm.g, 1268, 290, 274, 70, '', { fill: C.tint, stroke: C.green, sw: 2 });
 fb.removeChild(fb.t);
 A.block(fb, 1278, 0, 254, [{ t: 'Copilot Fusion', size: 20, weight: 700, fill: C.green }, { t: 'routes to the right model', size: 18, fill: C.muted, gap: 2 }], { align: 'middle', vcenter: 325 });
-['OpenAI', 'Anthropic', 'Google', 'Microsoft (MAI)', 'xAI', 'Moonshot AI'].forEach(function (p, i) {
-A.chip(llm.g, 1268, 384 + i * 56, 274, 44, p, { size: 18, weight: 600 });
+['OpenAI', 'Anthropic', 'Google', 'Microsoft (MAI)', 'xAI'].forEach(function (p, i) {
+A.chip(llm.g, 1268, 396 + i * 64, 274, 44, p, { size: 18, weight: 600 });
 });
 A.edge({ id: 'e1', d: 'M324,330 L388,330', label: 'HTTPS', lx: 354, ly: 316 });
 A.edge({ id: 'e2', d: 'M726,360 L838,360' });
@@ -639,7 +639,7 @@ rows.forEach(function (r, i) {
 A.node({ id: 'h' + (i + 1), x: 1118, y: 306 + i * 68, w: 424, h: 62, vcenter: true, lines: [{ t: r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 0 }], aria: r[0], detail: { t: r[0], b: det[i] } });
 });
 var foot = A.box({ x: 1118, y: 650, w: 424, h: 74, fill: C.raised, stroke: C.border });
-A.block(foot, 1132, 0, 396, [{ t: 'Any model — GPT · Claude · Gemini · MAI · Grok · Kimi · bring your own key', size: 18, fill: C.muted }], { align: 'middle', vcenter: 687 });
+A.block(foot, 1132, 0, 396, [{ t: 'Any model — GPT · Claude · Gemini · MAI · Grok · bring your own key', size: 18, fill: C.muted }], { align: 'middle', vcenter: 687 });
 A.edge({ id: 'gp', d: 'M312,381 L400,381 L400,264 L720,264 L720,280' });
 A.edge({ id: 'pa', d: 'M865,320 Q945,320 945,450' });
 A.edge({ id: 'ao', d: 'M945,522 Q945,660 873,660' });
@@ -725,8 +725,8 @@ A.bullets(g, 954, 500, 586, E[1], { size: 18, gap: 8, mark: C.blue });
 GHF.def({
 id: 4, file: 'flow-04-tokens-to-credits', short: 'Tokens to credits',
 eyebrow: '02 · AI MODELS', title: 'From tokens to AI credits',
-source: 'Source: GitHub Docs — Models and pricing for GitHub Copilot; Usage-based billing (accessed 13 Dec 2026)',
-M: [['MAI Code 2 Flash*', 0.05, 0.005, 0.25], ['GPT-6 Luna', 0.10, 0.01, 0.50], ['Claude Haiku 5.5', 0.10, 0.01, 0.50], ['Gemini 3.8 Flash*', 0.75, 0.075, 3.75], ['GPT-6.1 Terra', 1.00, 0.05, 5.00], ['Claude Sonnet 5.5', 2.00, 0.10, 10.00], ['MAI Code 2*', 0.50, 0.025, 2.50], ['GPT-6.1 Sol', 2.00, 0.10, 10.00], ['Claude Opus 5.5', 4.00, 0.20, 20.00], ['Claude Fable 5.2', 8.00, 0.20, 40.00], ['GPT-6 Astra', 10.00, 1.00, 50.00]],
+source: 'Source: GitHub Docs — Models and pricing for GitHub Copilot; Usage-based billing (accessed 14 Dec 2026)',
+M: [['MAI Code 2 Flash*', 0.05, 0.005, 0.25], ['GPT-6 Luna', 0.10, 0.01, 0.50], ['Claude Haiku 5.5', 0.10, 0.01, 0.50], ['GPT-6.1 Terra', 1.00, 0.05, 5.00], ['Gemini 4 Hydrogen', 1.50, 0.075, 7.50], ['Claude Sonnet 5.5', 2.00, 0.10, 10.00], ['MAI Code 2*', 0.50, 0.025, 2.50], ['GPT-6.1 Sol', 2.00, 0.10, 10.00], ['Claude Opus 5.5', 4.00, 0.20, 20.00], ['Claude Fable 5.2', 8.00, 0.20, 40.00], ['GPT-6 Astra', 10.00, 1.00, 50.00]],
 init: function () { return { m: 8, miss: 0, cached: 70, fresh: 10, out: 3 }; },
 calc: function (S, miss) {
 var m = this.M[S.m], cr = miss ? m[1] : m[2];
@@ -755,7 +755,7 @@ var n = A.node({ id: r[0], x: 40, y: 250 + i * 58, w: 990, h: 50, aria: r[1], de
 n.cg = A.el('g', null, n.g);
 A.rows[r[0]] = n;
 });
-var rates = A.node({ id: 'rates', x: 1060, y: 168, w: 500, h: 566, tag: 'RATES · US$ PER 1M TOKENS', detail: { t: 'Rates per 1M tokens', b: 'Default-tier rates in US$ for input, cached input and output. * Promotional price: Gemini 3.8 Flash until 31 Dec 2026; MAI Code 2 and MAI Code 2 Flash until 17 May 2027.' } });
+var rates = A.node({ id: 'rates', x: 1060, y: 168, w: 500, h: 566, tag: 'RATES · US$ PER 1M TOKENS', detail: { t: 'Rates per 1M tokens', b: 'Default-tier rates in US$ for input, cached input and output. * Promotional price: MAI Code 2 and MAI Code 2 Flash until 17 May 2027.' } });
 A.text(rates.g, 1544, 226, 'input / cached / output', { size: 18, mono: true, fill: C.dim, anchor: 'end' });
 A.rowEls = F.M.map(function (m, i) {
 var y = 234 + i * 32;
@@ -768,7 +768,7 @@ g.addEventListener('click', pick);
 g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
 return { r: r, t1: t1, t2: t2 };
 });
-A.block(rates.g, 1076, 596, 468, [{ t: '* Promotional price: Gemini 3.8 Flash until 31 Dec 2026; MAI Code 2 and MAI Code 2 Flash until 17 May 2027.', size: 18, fill: C.dim }]);
+A.block(rates.g, 1076, 596, 468, [{ t: '* Promotional price: MAI Code 2 and MAI Code 2 Flash until 17 May 2027.', size: 18, fill: C.dim }]);
 A.block(rates.g, 1076, 670, 468, [{ t: 'Code completions and next edit suggestions do not consume AI credits.', size: 18, fill: C.green, weight: 600 }]);
 function fx(v) { var s = v.toFixed(3); s = s.replace(/0$/, ''); return s; }
 A.fx = fx;
@@ -1319,7 +1319,7 @@ steps: [
 { head: 'Set the model baseline', body: 'Configure models: Enabled, Disabled or Delegate (to organizations by default, or enterprise teams in preview). Pre-GA, open-weight and non-retention models are off by default.', active: ['n1'], edges: ['pol'] },
 { head: 'Keep frontier models on', body: 'Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips models that are disabled, outside the plan, or blocked by data-resident or FedRAMP policy.', active: ['n2'], edges: ['a1', 'pol'] },
 { head: 'Make it the default', body: 'Set Copilot Fusion (any effort) as the default model through Enterprise managed settings.', active: ['n3'], edges: ['a2', 'pol'] },
-{ head: 'Set budgets', body: 'Budgets are in US$, usage in AI credits ($10 = 1,000 credits); a user-level budget is a hard stop. Watch out: paid usage beyond the pool is on by default for Business & Enterprise.', active: ['n4'], edges: ['a3'] },
+{ head: 'Set budgets', body: 'Budgets are in US$, usage in AI credits ($10 = 1,000 credits); a user-level budget is a hard stop. Watch out: paid usage beyond the shared credits is on by default for Business & Enterprise.', active: ['n4'], edges: ['a3'] },
 { head: 'Monitor & iterate', body: 'Use the usage report, Copilot usage metrics and audit logs to see what is used — then adjust the baseline, the default and the budgets.', active: ['n5'], edges: ['a4'] },
 { head: 'Pick Fusion in the IDE, app or github.com', body: 'Open the model picker → Copilot Fusion → choose Standard, High or Max. Hover the effort label under a response to see the models used.', active: ['n6'], edges: ['pol'] },
 { head: 'Or in Copilot CLI', body: 'Use /model in a session, or run copilot --model fusion --fusion-tier standard -p "Add unit tests". /config model sets the default.', active: ['n7'] },
@@ -1333,13 +1333,13 @@ var ld = A.box({ x: 40, y: 486, w: 1520, h: 248, fill: C.panel, parent: A.back }
 A.text(ld, 60, 512, 'DEVELOPER', { size: 18, weight: 700, mono: true, ls: 3, fill: C.blue });
 var adm = [
 ['Set the model baseline', [B('AI controls → Copilot → Configure models'), B('Enabled · Disabled · Delegate', C.ink), B('Pre-GA, open-weight and non-retention models: off by default')],
-'AI controls → Copilot → Configure models: Enabled, Disabled or Delegate (to organizations — the default — or to enterprise teams, preview). Pre-GA models, open-weight models (DeepSeek, Kimi K3) and models outside the data retention agreement are disabled by default.'],
+'AI controls → Copilot → Configure models: Enabled, Disabled or Delegate (to organizations — the default — or to enterprise teams, preview). Pre-GA models, open-weight models (e.g. DeepSeek) and models outside the data retention agreement are disabled by default.'],
 ['Keep frontier models on', [B('Needed by Fusion Max'), B('Disable one and Max drops out', C.ink), B('Disabled or blocked models are skipped')],
 'Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips any model that is disabled, outside the plan, or blocked by a data-resident or FedRAMP policy.'],
 ['Make it the default', [B('Copilot Fusion (any effort) as the default model', C.ink), B('Through Enterprise managed settings')],
 'Make Copilot Fusion (any effort) the default model through Enterprise managed settings.'],
-['Set budgets', [B('$10 = 1,000 AI credits', C.ink), B('User budget = hard stop'), B('Turn on “Stop usage when budget limit is reached”'), B('Paid usage beyond the pool: on by default', C.orange)],
-'Budgets are in US$, usage in AI credits: $10 = 1,000 credits. A user-level budget is a hard stop; there are cost-center budgets and an enterprise spending limit. Turn on “Stop usage when budget limit is reached”. Watch out: paid usage beyond the pool is on by default for Business & Enterprise.'],
+['Set budgets', [B('$10 = 1,000 AI credits', C.ink), B('User budget = hard stop'), B('Turn on “Stop usage when budget limit is reached”'), B('Paid usage beyond shared credits: on by default', C.orange)],
+'Budgets are in US$, usage in AI credits: $10 = 1,000 credits. A user-level budget is a hard stop; there are cost-center budgets and an enterprise spending limit. Turn on “Stop usage when budget limit is reached”. Watch out: paid usage beyond the shared credits is on by default for Business & Enterprise.'],
 ['Monitor & iterate', [B('Usage report'), B('Copilot usage metrics'), B('Audit logs')],
 'Usage report, Copilot usage metrics and audit logs show what is used — then iterate on the baseline, the default and the budgets.']
 ];
@@ -1388,7 +1388,7 @@ A.text(A.back, 40, 214, '30–88%, depending on the baseline', { size: 30, weigh
 A.block(A.back, 690, 180, 870, [{ t: 'Benchmark cost = API list price, excluding promotions & subscriptions. Savings depend on the baseline (model & effort), the task type and the cache.', size: 18, fill: C.muted }]);
 var R = [['Promotion', '30% off until 31 Dec 2026'], ['Artificial Analysis', 'Coding Agent Index v2.1'], ['Terminal-Bench 4.1', 'Total run cost'], ['DeepSWE 1.1', 'Same harness'], ['Your team', 'Illustration'], ['Caveats & next step', 'Prove it in your repos']];
 R.forEach(function (r, i) {
-A.node({ id: 'r' + i, x: 40, y: 252 + i * 82, w: 340, h: 72, vcenter: true, lines: [{ t: r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 0 }], aria: r[0], detail: { t: r[0], b: F.steps[i].body instanceof Function ? 'Monthly model cost for your team from DeepSWE 1.1 cost per task — Opus 5.5 (high) $2.34 vs Fusion High $0.91 — compared with the Copilot Business pool. Illustrative — not guaranteed.' : F.steps[i].body } });
+A.node({ id: 'r' + i, x: 40, y: 252 + i * 82, w: 340, h: 72, vcenter: true, lines: [{ t: r[0], size: 20, weight: 700, fill: C.ink }, { t: r[1], size: 18, fill: C.muted, gap: 0 }], aria: r[0], detail: { t: r[0], b: F.steps[i].body instanceof Function ? 'Monthly model cost for your team from DeepSWE 1.1 cost per task — Opus 5.5 (high) $2.34 vs Fusion High $0.91 — compared with the Copilot Business shared credits. Illustrative — not guaranteed.' : F.steps[i].body } });
 });
 A.box({ x: 400, y: 252, w: 1160, h: 482, fill: C.card, parent: A.back });
 A.V = [0, 1, 2, 3, 4, 5, 6].map(function () { return A.el('g', { 'class': 'vw' }, A.layer); });
@@ -1461,7 +1461,7 @@ A.V.forEach(function (v, i) { A.show(v, i === s); });
 A.bars.forEach(function (b) { b.r.setAttribute('width', A.V[s] === b.v ? b.w : 0); });
 var T = F.team(S), g = A.clear(A.teamG), m = function (v) { return '$' + Math.round(Math.abs(v)).toLocaleString('en-US'); };
 var mx = Math.max(T.opus, T.fus, T.pool), W = 560, x0 = 424;
-var rows = [['Opus 5.5 (high) · $2.34 per task', T.opus, 0], ['Fusion High · $0.91 per task', T.fus, 1], ['Copilot Business pool · ' + S.devs.toLocaleString('en-US') + ' × 1,900 credits × US$0.01', T.pool, 2]];
+var rows = [['Opus 5.5 (high) · $2.34 per task', T.opus, 0], ['Fusion High · $0.91 per task', T.fus, 1], ['Copilot Business shared credits · ' + S.devs.toLocaleString('en-US') + ' × 1,900 credits × US$0.01', T.pool, 2]];
 A.el('line', { x1: x0, x2: x0, y1: 374, y2: 566, stroke: C.dim, 'stroke-width': 2 }, g);
 rows.forEach(function (r, i) {
 var y = 378 + i * 64, w = Math.max(3, Math.round(W * r[1] / mx)), col = r[2] === 1 ? C.green : r[2] === 2 ? C.blue : C.ink;
@@ -1470,7 +1470,7 @@ A.el('rect', { x: x0, y: y + 26, width: s === 5 ? w : 0, height: 24, fill: r[2] 
 A.text(g, x0 + w + 10, y + 45, m(r[1]) + ' / month', { size: 18, weight: 700, mono: true, fill: col });
 });
 A.text(g, x0, 616, (T.pct >= 0 ? '−' : '+') + Math.abs(T.pct) + '% · ' + m(T.diff) + ' lower model cost per month', { size: 28, weight: 700, fill: C.green });
-function pl(name, d) { return d > 0 ? name + ': +' + m(d) + ' beyond the pool → billed as additional usage' : name + ': ' + m(d) + ' left inside the pool'; }
+function pl(name, d) { return d > 0 ? name + ': +' + m(d) + ' beyond the shared credits → billed as additional usage' : name + ': ' + m(d) + ' left inside the shared credits'; }
 A.text(g, x0, 658, pl('Opus 5.5 (high)', T.oPool), { size: 20, fill: T.oPool > 0 ? C.orange : C.ink });
 A.text(g, x0, 692, pl('Fusion High', T.fPool), { size: 20, fill: T.fPool > 0 ? C.orange : C.green });
 window.__f10 = { opus: Math.round(T.opus), fus: Math.round(T.fus), diff: Math.round(T.diff), oPool: Math.round(T.oPool), fPool: Math.round(T.fPool), pct: T.pct };
@@ -1731,11 +1731,10 @@ eyebrow: '05 · HOW IT WORKS', title: 'How Copilot Fusion picks a model',
 source: 'Source: GitHub Docs — About Copilot Fusion; Supported AI models; Managing availability of models; GitHub Blog (7 Dec 2026); Seismic — Fusion Customer Presentation',
 init: function () { return { sc: 2, ef: 1, sick: false, dis: {} }; },
 PROV: [['OpenAI', ['GPT-5.3-Codex', 'GPT-5.4 nano', 'GPT-5.6 Luna', 'GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6 Luna', 'GPT-6 Sol', 'GPT-6.1 Sol', 'GPT-6.1 Terra', 'GPT-6.2 Astra', 'GPT-6.2 Sol', 'GPT-6.3 Astra']],
-['Anthropic', ['Claude Haiku 4.5', 'Claude Haiku 5.5', 'Claude Sonnet 4.6', 'Claude Sonnet 5', 'Claude Sonnet 5.5', 'Claude Opus 4.8', 'Claude Opus 5.5', 'Claude Fable 5', 'Claude Fable 5.1', 'Claude Fable 5.2']],
-['Google', ['Gemini 3.8 Flash', 'Gemini 4 Argon', 'Gemini 4 Carbon', 'Gemini 4 Hydrogen', 'Gemini 4 Neon']],
+['Anthropic', ['Claude Haiku 4.5', 'Claude Haiku 5.5', 'Claude Sonnet 4.6', 'Claude Sonnet 5', 'Claude Sonnet 5.5', 'Claude Opus 4.8', 'Claude Opus 5.5', 'Claude Fable 5.1', 'Claude Fable 5.2']],
+['Google', ['Gemini 4 Carbon', 'Gemini 4 Hydrogen', 'Gemini 4 Neon']],
 ['Microsoft', ['MAI-Code-1.1-Flash', 'MAI Code 2', 'MAI Code 2 Flash']],
-['xAI', ['Grok 4.5', 'Grok 4.6', 'Grok 4.7']],
-['Moonshot AI', ['Kimi K3']]],
+['xAI', ['Grok 4.5', 'Grok 4.7']]],
 SC: [{ n: 'Explain a function', s: [0.25, 0.20, 0.05, 0.15] }, { n: 'Rename across the repo', s: [0.30, 0.80, 0.20, 0.55] }, { n: 'Fix a race condition', s: [0.85, 0.70, 0.90, 0.60] }, { n: 'Follow-up: refactor the whole module', s: [0.75, 0.85, 0.60, 0.70] }],
 EFF: ['Standard', 'High', 'Max'],
 GATES: ['Read the turn', 'Score the needs', 'Apply the effort level', 'Walk the decision table', 'Keep or switch', 'Check every model', 'Run or fall back'],
@@ -1812,7 +1811,7 @@ update: function (A, s) {
 var C = A.C, F = this, S = A.S, P = F.plan(S), sc = F.SC[S.sc];
 A.ruleT = A.rm ? 1e9 : (s === 4 ? 0 : 1e9);
 A.chkT = A.rm ? 1e9 : (s === 6 ? 0 : 1e9);
-A.funH.textContent = s <= 2 ? '34 models in GitHub Copilot' : ['', '', '', 'Narrowing by effort level: allowed plans', 'Narrowing by rule: the first matching row', 'Narrowing by the root model: keep or switch', 'Narrowing by policy, access and health', 'One plan runs — or one healthy fallback'][s];
+A.funH.textContent = s <= 2 ? '29 models in GitHub Copilot' : ['', '', '', 'Narrowing by effort level: allowed plans', 'Narrowing by rule: the first matching row', 'Narrowing by the root model: keep or switch', 'Narrowing by policy, access and health', 'One plan runs — or one healthy fallback'][s];
 A.chips.forEach(function (c) {
 var dis = c.pool && S.dis[c.m], lit = c.pool && !dis;
 c.r.setAttribute('fill', dis ? C.raised : lit ? (s <= 2 ? C.tint : C.btint) : C.card);
