@@ -2,7 +2,7 @@
 <html lang="en-GB" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1F2A44">
 <meta name="robots" content="noindex">
@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
 <meta name="description" content="Interactive Big Bus Tours London map: Red Route, Blue Route and Green Link. Tap the stop where you got off to see stop details and the way back to Hilton London Euston.">
 <title>London Hop-On Hop-Off · Big Bus Interactive Map</title>
-<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/app.21981c92.css">
 </head>
 <body>
 <a class="skip" href="#panel">Skip to the information panel</a>
@@ -87,8 +87,11 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </section>
 
-  <aside class="panel sheet-peek" id="panel" aria-label="Information panel">
-    <button type="button" class="sheet-handle" id="sheet-handle" data-act="sheet" aria-label="Expand or collapse the panel"><span></span></button>
+  <aside class="panel" id="panel" aria-label="Information panel">
+    <div class="sheet-bar" id="sheet-bar">
+      <button type="button" class="sheet-handle" id="sheet-handle" data-act="sheet" aria-label="Expand or collapse the panel" aria-expanded="false"><span></span></button>
+      <button type="button" class="sheet-map" data-act="sheet-peek"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Map</button>
+    </div>
     <div class="tabs" role="tablist" aria-label="Menu">
       <button type="button" class="tab" role="tab" id="tab-stops" aria-controls="pane-stops" aria-selected="true" data-act="tab" data-tab="stops"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Stops</button>
       <button type="button" class="tab" role="tab" id="tab-trip" aria-controls="pane-trip" aria-selected="false" tabindex="-1" data-act="tab" data-tab="trip"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Journey</button>
@@ -125,9 +128,14 @@
     </section>
 
     <section class="pane" id="pane-trip" role="tabpanel" aria-labelledby="tab-trip" hidden>
-      <div class="planner card">
+      <div class="planner card" id="planner">
         <p class="kicker">Big Bus planner</p>
         <h2>Journey planner</h2>
+        <div class="plan-sum">
+          <p><b id="ps-route"></b><span id="ps-time"></span></p>
+          <button type="button" class="btn" data-act="plan-edit"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Edit</button>
+        </div>
+        <div class="plan-form">
         <div class="quick" role="group" aria-label="Quick routes">
           <button type="button" class="qchip" data-act="preset" data-from="place:hotel" data-to="place:bigben">Hilton → Big Ben</button>
           <button type="button" class="qchip" data-act="preset" data-from="place:bigben" data-to="place:hotel">Big Ben → Hilton</button>
@@ -143,6 +151,7 @@
           <button type="button" class="btn" data-act="now">Now</button>
         </div>
         <button type="button" class="btn primary wide" data-act="plan"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Find a Big Bus route</button>
+        </div>
       </div>
       <div id="trip-result" aria-live="polite"></div>
     </section>
@@ -166,6 +175,17 @@
     </section>
 
     <section class="pane" id="pane-info" role="tabpanel" aria-labelledby="tab-info" hidden>
+      <div class="card m-only">
+        <p class="kicker">Legend</p>
+        <ul class="legend-list">
+          <li><i class="ln red"></i>Red Route</li>
+          <li><i class="ln blue"></i>Blue Route</li>
+          <li><i class="ln green"></i>Green Link</li>
+          <li><i class="lg-stop"></i>Transfer stop between routes</li>
+          <li><i class="lg-walk"></i>Walk (planned route)</li>
+          <li><i class="lg-chev"></i>Bus direction (left-hand traffic)</li>
+        </ul>
+      </div>
       <div id="route-cards"></div>
       <div class="card">
         <p class="kicker">Transfer points</p>
@@ -232,9 +252,10 @@
   <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5V9a3 3 0 0 0 0 6v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V15a3 3 0 0 0 0-6z"/><path d="M15 5v2M15 11v2M15 17v2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-passport" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
 </svg>
-<script src="../assets/data.js"></script>
-<script src="../assets/app.en.js"></script>
+<script src="../assets/data.3caffaeb.js"></script>
+<script src="../assets/app.en.97c79b1b.js"></script>
 </body>
 </html>
