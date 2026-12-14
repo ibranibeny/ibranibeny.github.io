@@ -1317,10 +1317,10 @@ source: 'Source: GitHub Docs — Managing availability of models; Usage-based bi
 overview: { head: 'Admins set the guardrails; developers pick Fusion', body: 'Policy flows from the enterprise settings down to every developer\u2019s model picker: Fusion only uses models the admin allows.' },
 steps: [
 { head: 'Set the model baseline', body: 'Configure models: Enabled, Disabled or Delegate (to organizations by default, or enterprise teams in preview). Pre-GA, open-weight and non-retention models are off by default.', active: ['n1'], edges: ['pol'] },
-{ head: 'Define the Fusion pool', body: 'Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips models that are disabled, outside the plan, or blocked by data-resident or FedRAMP policy.', active: ['n2'], edges: ['a1', 'pol'] },
+{ head: 'Keep frontier models on', body: 'Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips models that are disabled, outside the plan, or blocked by data-resident or FedRAMP policy.', active: ['n2'], edges: ['a1', 'pol'] },
 { head: 'Make it the default', body: 'Set Copilot Fusion (any effort) as the default model through Enterprise managed settings.', active: ['n3'], edges: ['a2', 'pol'] },
 { head: 'Set budgets', body: 'Budgets are in US$, usage in AI credits ($10 = 1,000 credits); a user-level budget is a hard stop. Watch out: paid usage beyond the pool is on by default for Business & Enterprise.', active: ['n4'], edges: ['a3'] },
-{ head: 'Monitor & iterate', body: 'Use the usage report, Copilot usage metrics and audit logs to see what is used — then adjust the baseline, pool and budgets.', active: ['n5'], edges: ['a4'] },
+{ head: 'Monitor & iterate', body: 'Use the usage report, Copilot usage metrics and audit logs to see what is used — then adjust the baseline, the default and the budgets.', active: ['n5'], edges: ['a4'] },
 { head: 'Pick Fusion in the IDE, app or github.com', body: 'Open the model picker → Copilot Fusion → choose Standard, High or Max. Hover the effort label under a response to see the models used.', active: ['n6'], edges: ['pol'] },
 { head: 'Or in Copilot CLI', body: 'Use /model in a session, or run copilot --model fusion --fusion-tier standard -p "Add unit tests". /config model sets the default.', active: ['n7'] },
 { head: 'Local models (preview)', body: 'Fusion Standard can use MAI Code 1.1 Flash (Windows) or Qwen3.8 Flash Next (Ollama), so tasks can finish without AI credits.', active: ['n8'] }
@@ -1334,14 +1334,14 @@ A.text(ld, 60, 512, 'DEVELOPER', { size: 18, weight: 700, mono: true, ls: 3, fil
 var adm = [
 ['Set the model baseline', [B('AI controls → Copilot → Configure models'), B('Enabled · Disabled · Delegate', C.ink), B('Pre-GA, open-weight and non-retention models: off by default')],
 'AI controls → Copilot → Configure models: Enabled, Disabled or Delegate (to organizations — the default — or to enterprise teams, preview). Pre-GA models, open-weight models (DeepSeek, Kimi K3) and models outside the data retention agreement are disabled by default.'],
-['Define the Fusion pool', [B('Configure Copilot Fusion models'), B('Keep the frontier models Fusion Max needs', C.ink), B('Disabled or blocked models are skipped')],
-'Configure Copilot Fusion models. Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips any model that is disabled, outside the plan, or blocked by a data-resident or FedRAMP policy.'],
+['Keep frontier models on', [B('Needed by Fusion Max'), B('Disable one and Max drops out', C.ink), B('Disabled or blocked models are skipped')],
+'Keep the frontier models Fusion Max needs — disable one and Max drops out of the picker. Fusion skips any model that is disabled, outside the plan, or blocked by a data-resident or FedRAMP policy.'],
 ['Make it the default', [B('Copilot Fusion (any effort) as the default model', C.ink), B('Through Enterprise managed settings')],
 'Make Copilot Fusion (any effort) the default model through Enterprise managed settings.'],
 ['Set budgets', [B('$10 = 1,000 AI credits', C.ink), B('User budget = hard stop'), B('Turn on “Stop usage when budget limit is reached”'), B('Paid usage beyond the pool: on by default', C.orange)],
 'Budgets are in US$, usage in AI credits: $10 = 1,000 credits. A user-level budget is a hard stop; there are cost-center budgets and an enterprise spending limit. Turn on “Stop usage when budget limit is reached”. Watch out: paid usage beyond the pool is on by default for Business & Enterprise.'],
 ['Monitor & iterate', [B('Usage report'), B('Copilot usage metrics'), B('Audit logs')],
-'Usage report, Copilot usage metrics and audit logs show what is used — then iterate on the baseline, the pool and the budgets.']
+'Usage report, Copilot usage metrics and audit logs show what is used — then iterate on the baseline, the default and the budgets.']
 ];
 adm.forEach(function (a, i) {
 var x = 56 + i * 305;
@@ -1736,7 +1736,6 @@ PROV: [['OpenAI', ['GPT-5.3-Codex', 'GPT-5.4 nano', 'GPT-5.6 Luna', 'GPT-5.6 Sol
 ['Microsoft', ['MAI-Code-1.1-Flash', 'MAI Code 2', 'MAI Code 2 Flash']],
 ['xAI', ['Grok 4.5', 'Grok 4.6', 'Grok 4.7']],
 ['Moonshot AI', ['Kimi K3']]],
-POOL: ['GPT-5.6 Luna', 'GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6 Luna', 'GPT-6 Sol', 'GPT-6.1 Sol', 'GPT-6.1 Terra', 'GPT-6.2 Astra', 'GPT-6.2 Sol', 'Claude Haiku 4.5', 'Claude Opus 5.5', 'Claude Sonnet 5', 'Claude Sonnet 5.5', 'Gemini 3.8 Flash', 'MAI-Code-1.1-Flash', 'MAI Code 2', 'MAI Code 2 Flash'],
 SC: [{ n: 'Explain a function', s: [0.25, 0.20, 0.05, 0.15] }, { n: 'Rename across the repo', s: [0.30, 0.80, 0.20, 0.55] }, { n: 'Fix a race condition', s: [0.85, 0.70, 0.90, 0.60] }, { n: 'Follow-up: refactor the whole module', s: [0.75, 0.85, 0.60, 0.70] }],
 EFF: ['Standard', 'High', 'Max'],
 GATES: ['Read the turn', 'Score the needs', 'Apply the effort level', 'Walk the decision table', 'Keep or switch', 'Check every model', 'Run or fall back'],
@@ -1756,7 +1755,7 @@ steps: [
 { head: 'Apply the effort level', body: 'Each effort level is a cost weight plus a set of allowed plans — from a handful of efficient plans at Standard to more than 150 at Max.', active: ['g3'] },
 { head: 'Walk the decision table', body: 'Ordered rules: the first that matches fires, and every decision is labelled with that rule. Tables are versioned files validated at startup.', active: ['g4'], timeline: { items: [], end: 1800, tick: function (t, A) { A.ruleTick(t); } } },
 { head: 'Keep or switch', body: function (S) { return S.sc === 3 ? 'The task genuinely changed (quick fix → refactor the whole module), so Fusion switches — accepting that a switch re-bills the whole history.' : 'Follow-ups prefer the closest plan that keeps the current root model; keeping the root cut root-model changes from 52% to 37% of turns.'; }, active: ['g5'] },
-{ head: 'Check every model', body: 'Admin allow-list and plan (also data-resident and FedRAMP policies), the user\u2019s access, endpoint availability and live health. Click a pool chip to disable it.', active: ['g6'], timeline: { items: [], end: 1800, tick: function (t, A) { A.checkTick(t); } } },
+{ head: 'Check every model', body: 'Admin allow-list and plan (also data-resident and FedRAMP policies), the user\u2019s access, endpoint availability and live health. Click a model chip to disable it.', active: ['g6'], timeline: { items: [], end: 1800, tick: function (t, A) { A.checkTick(t); } } },
 { head: 'Run or fall back', body: function (S) { return S.sick ? 'An unhealthy role → fall back to ONE healthy model, chosen by a fine-tuned ranker that weighs what the task needs against each model\u2019s strengths and cost. Every fallback is logged.' : 'Healthy: the plan runs and one response comes back. Hover the effort label under the response to see the models used.'; }, active: ['g7'],
 timeline: function (S) { return S.sick ? { items: [{ e: 'f1', at: 0, dur: 600, kind: 'warn' }, { e: 'f2', at: 800, dur: 600, kind: 'ok' }, { e: 'f3', at: 1600, dur: 600, kind: 'ok' }], end: 2200 } : { items: [{ e: 'r1', at: 0, dur: 900, kind: 'ok' }], end: 1000 }; } }
 ],
@@ -1783,7 +1782,7 @@ var t = A.text(g, x + 8, y + 21, it.m, { size: 18 });
 var nat = A.tw(it.m, 18, 400);
 if (nat > 150) { t.setAttribute('textLength', 150); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
 var xm = A.text(g, x + 174, y + 21, '', { size: 18, weight: 700, fill: C.orange, anchor: 'middle' });
-var pool = F.POOL.indexOf(it.m) >= 0;
+var pool = true;
 var c = { g: g, r: r, t: t, xm: xm, m: it.m, pool: pool };
 if (pool) {
 g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Toggle ' + it.m + ' disabled by admin');
@@ -1813,7 +1812,7 @@ update: function (A, s) {
 var C = A.C, F = this, S = A.S, P = F.plan(S), sc = F.SC[S.sc];
 A.ruleT = A.rm ? 1e9 : (s === 4 ? 0 : 1e9);
 A.chkT = A.rm ? 1e9 : (s === 6 ? 0 : 1e9);
-A.funH.textContent = s <= 2 ? '34 models → 17 in the Auto & Fusion pool' : ['', '', '', 'Narrowing by effort level: allowed plans', 'Narrowing by rule: the first matching row', 'Narrowing by the root model: keep or switch', 'Narrowing by policy, access and health', 'One plan runs — or one healthy fallback'][s];
+A.funH.textContent = s <= 2 ? '34 models in GitHub Copilot' : ['', '', '', 'Narrowing by effort level: allowed plans', 'Narrowing by rule: the first matching row', 'Narrowing by the root model: keep or switch', 'Narrowing by policy, access and health', 'One plan runs — or one healthy fallback'][s];
 A.chips.forEach(function (c) {
 var dis = c.pool && S.dis[c.m], lit = c.pool && !dis;
 c.r.setAttribute('fill', dis ? C.raised : lit ? (s <= 2 ? C.tint : C.btint) : C.card);
@@ -1886,7 +1885,7 @@ bl(['One root model owns the conversation; for follow-ups Fusion prefers the clo
 } else if (s === 6) {
 tag('GATE 6 · CHECK EVERY MODEL');
 bl(['Admin allow-list and plan (also data-resident and FedRAMP policies)', 'The user\u2019s access · endpoint availability', 'Live health: error rate, capacity'], 350);
-A.block(g, x, 450, 340, [{ t: 'Click any pool chip to disable it (admin). Disable a model Fusion Max needs and Max drops out of the picker.', size: 18, fill: C.blue }]);
+A.block(g, x, 450, 340, [{ t: 'Click any model chip to disable it (admin). Disable a model Fusion Max needs and Max drops out of the picker.', size: 18, fill: C.blue }]);
 } else if (s === 7) {
 tag(S.sick ? 'GATE 7 · FALL BACK' : 'GATE 7 · RUN', S.sick ? C.orange : C.green);
 if (S.sick) {
