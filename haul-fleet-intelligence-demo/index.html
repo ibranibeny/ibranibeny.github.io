@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haul Fleet Intelligence · simulated mining demo</title>
+<meta name="description" content="Click-through demo of a haul-truck dispatcher console for a fictional open-pit mine: live map, blast-zone alert, a Microsoft Foundry agent with model router, and how the solution is built and shipped with GitHub Copilot. Everything on screen is simulated.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Haul Fleet Intelligence · simulated mining demo">
+<meta property="og:description" content="Click-through demo of a haul-truck dispatcher console for a fictional open-pit mine: live map, blast-zone alert, a Microsoft Foundry agent with model router, and how the solution is built and shipped with GitHub Copilot. Everything on screen is simulated.">
+<meta property="og:url" content="https://ibranibeny.github.io/haul-fleet-intelligence-demo/">
+<meta property="og:image" content="https://ibranibeny.github.io/haul-fleet-intelligence-demo/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:image:alt" content="Welcome screen of the Haul Fleet Intelligence demo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1220">
+<!-- The demo is one self-contained HTML file. It is stored here gzip-compressed in numbered parts (hfi-*.bin);
+     this page downloads them, checks the SHA-256, decompresses them and opens the original page. -->
+<style>
+html,body{height:100%;margin:0}
+body{background:#0b1220 radial-gradient(1200px 600px at 75% 20%,#14284a 0,#0b1220 60%);color:#e8edf5;
+ font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;display:grid;place-items:center}
+.box{width:min(560px,calc(100vw - 48px))}
+.eb{color:#f2a900;font-weight:700;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+h1{font-size:36px;line-height:1.15;margin:.35em 0 .2em}
+.bar{height:6px;border-radius:3px;background:#1d2a44;overflow:hidden;margin:22px 0 10px}
+.bar i{display:block;height:100%;width:2%;background:linear-gradient(90deg,#0078d4,#50e6ff);transition:width .25s}
+.st{color:#a8b5ca;font-size:14px;min-height:1.5em}
+.st button{margin-left:8px;background:#0078d4;color:#fff;border:0;border-radius:16px;padding:5px 14px;font:inherit;cursor:pointer}
+.fine{color:#8794ab;font-size:12.5px;margin-top:26px}
+</style>
+</head>
+<body>
+<main class="box">
+ <div class="eb">Click-through demo · mining</div>
+ <h1>Haul Fleet Intelligence</h1>
+ <div class="bar"><i id="ld-bar"></i></div>
+ <div class="st" id="ld-st">Loading the demo…</div>
+ <noscript><p class="st">This demo needs JavaScript. Turn it on and reload the page.</p></noscript>
+ <p class="fine">Simulated demo: fictional site (Contoso Mining, Pit Delta), generated terrain, simulated telemetry and scripted answers.</p>
+</main>
+<script>
+(function () {
+  var M = {"parts":[["hfi-21d5f4951f-0.bin",160000],["hfi-21d5f4951f-1.bin",160000],["hfi-21d5f4951f-2.bin",160000],["hfi-21d5f4951f-3.bin",160000],["hfi-21d5f4951f-4.bin",160000],["hfi-21d5f4951f-5.bin",160000],["hfi-21d5f4951f-6.bin",147451]],"bytes":1107451,"sha256":"21d5f4951ff84231fcaa08db0e13a81160132144643863a436b700d8ab3ccbb2"};
+  var bar = document.getElementById('ld-bar'), st = document.getElementById('ld-st');
+  function fail(msg) {
+    st.textContent = msg + ' ';
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Try again';
+    b.onclick = function () { location.reload(); };
+    st.appendChild(b);
+  }
+  if (!('DecompressionStream' in window) || !window.fetch || !window.crypto || !crypto.subtle) {
+    fail('This browser can\u2019t open the demo. Use a current version of Microsoft Edge, Google Chrome, Firefox or Safari.');
+    return;
+  }
+  var got = 0;
+  Promise.all(M.parts.map(function (p) {
+    return fetch(p[0]).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (b) {
+      if (b.byteLength !== p[1]) throw new Error('incomplete download');
+      got += b.byteLength;
+      bar.style.width = Math.max(2, Math.round(got / M.bytes * 100)) + '%';
+      return b;
+    });
+  })).then(function (bufs) {
+    var all = new Uint8Array(M.bytes), o = 0;
+    bufs.forEach(function (b) { all.set(new Uint8Array(b), o); o += b.byteLength; });
+    return crypto.subtle.digest('SHA-256', all).then(function (h) {
+      var hex = Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      if (hex !== M.sha256) throw new Error('checksum mismatch');
+      st.textContent = 'Starting\u2026';
+      return new Response(new Blob([all]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    });
+  }).then(function (html) {
+    document.open();
+    document.write(html);
+    document.close();
+  }).catch(function (e) {
+    fail('The demo didn\u2019t load (' + ((e && e.message) || e) + '). If the page was just updated, wait a minute and try again.');
+  });
+})();
+</script>
+</body>
+</html>
