@@ -212,8 +212,24 @@ svg.flow2{display:block;min-width:900px;width:100%;height:auto}
 .gpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
 .three .card{border-top:3px solid var(--c)}
+
+.comic{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.comic img{display:block;width:100%;height:auto;border-radius:8px}
+.ccap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+@media (max-width:800px){.ccap{grid-template-columns:1fr 1fr}}
+.ccap div{background:#0b0f14;border:1px solid #21262d;border-radius:8px;padding:8px 10px;font-size:13px;color:#c9d1d9;opacity:0;transform:translateY(8px);transition:all .5s}
+.ccap div.in{opacity:1;transform:none}
+.ccap b.t{display:block;color:#f0883e;font-size:12px;letter-spacing:.04em;margin-bottom:2px}
+.comicwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
+@media (max-width:1000px){.comicwrap{grid-template-columns:1fr}}
+.qrcard{background:#fff;color:#0d1117;border-radius:14px;padding:14px;text-align:center}
+.qrcard img{width:100%;max-width:220px;height:auto;image-rendering:pixelated}
+.qrcard h3{margin:6px 0 2px;font-size:15px;color:#0d1117}
+.qrcard p{margin:0;font-size:12px;color:#444}
+.qrcard code{background:#eef1f5;color:#0d1117;font-size:11px;word-break:break-all}
+.qrcard a{color:#0969da;font-size:12px}
 </style></head><body>
-<header class="top"><div class="in"><b>GitHub Copilot · Agentic SDLC</b><nav><a href="#ringkas">Ringkasan</a><a href="#pipeline">Pipeline agent</a><a href="#letak">Letak agentic workflow</a><a href="#error">Error workflow</a><a href="#roster">Daftar agent</a><a href="#harness">Harness</a><a href="#files">Repo blueprint</a><a href="#runbook">Runbook</a><a href="#ledger">Batasan & sumber</a><a href="en/" style="color:#e6edf3;border:1px solid #30363d">🇬🇧 English</a></nav></div></header>
+<header class="top"><div class="in"><b>GitHub Copilot · Agentic SDLC</b><nav><a href="#comic">Komik + QR</a><a href="#ringkas">Ringkasan</a><a href="#pipeline">Pipeline agent</a><a href="#letak">Letak agentic workflow</a><a href="#error">Error workflow</a><a href="#roster">Daftar agent</a><a href="#harness">Harness</a><a href="#files">Repo blueprint</a><a href="#runbook">Runbook</a><a href="#ledger">Batasan & sumber</a><a href="en/" style="color:#e6edf3;border:1px solid #30363d">🇬🇧 English</a></nav></div></header>
 <main>
 <div class="kick" style="margin-top:26px">Panduan L400 · versi 2 · 17 Desember 2026 · contoh fiktif Contoso Leave Portal</div>
 <h1>Agentic SDLC: agent di setiap step, berjalan otomatis lewat sinyal, dari requirement sampai production dan kembali lagi</h1>
@@ -231,6 +247,15 @@ svg.flow2{display:block;min-width:900px;width:100%;height:auto}
 <div class="callout blue"><b>Prinsip L400:</b> instructions dan skills adalah <em>permintaan</em> ke model. Hooks, safe outputs, ruleset, environment protection, dan required checks adalah <em>penegakan</em> oleh platform. Semua aturan yang tidak boleh dilanggar ditempatkan di lapisan penegakan.</div>
 </section>
 
+
+<section id="comic">
+<div class="kick">Komik · 60 detik</div>
+<h2>Ship it, Dewi! Satu fitur, dari label issue sampai rilis</h2>
+<div class="comicwrap">
+ <div class="comic"><img src="assets/ship-it-dewi.webp" alt="Komik empat panel: Dewi memberi label issue, robot agent membangun di jalur perakitan, robot memperbaiki error dengan buku panduan, Dewi menekan tombol hijau dan roket rilis meluncur." width="1523" height="720"><div class="ccap"><div><b class="t">1 · Requirement</b>Dewi menempelkan label <b>requirement</b> di issue. Requirements Agent langsung menulis spec, plan, tasks, dan acceptance test.</div><div><b class="t">2 · Build → Gates</b>Spec di-approve, lalu agent bekerja berantai: Copilot cloud agent membangun, specialist memeriksa, quality gates menguji. Dewi cukup memantau.</div><div><b class="t">3 · Error? Ada playbook</b>Gate merah. Hook menempelkan petunjuk, agent membuka skill playbook, memperbaiki di sumbernya, lalu semua check kembali hijau.</div><div><b class="t">4 · Ship it, Dewi!</b>Dewi review dan merge (human gate), approve production, dan rilis meluncur. Telemetry memulai putaran berikutnya.</div></div></div>
+ <div class="qrcard"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABdElEQVR42u2ZQW6EQAwEu6L8/8udg+0BwoD2mEjNgUWoTyXbU2uwPri+lFRSSSX111LfkkQ9u55dL3x6G14XXkNKwhaS8flteP3iJTRltTh53obXWwqEcEh8lkKW8ZRaeO378agn4zXtHV57XpxgGXdDkvq6XZdJhbzu6ccX/yrXshFGFmuE5Xzc1RcyJV3ViCdXJb66SbmKSzKiasynkyC8rilTal/khIVQ3cNrl6KPQwQSst3kwmt3PlY1yfOQ+fXqX55/jD4mf8HL/Nr5RFPqtQRmaovwuvfjSMXSVdotiH/tU1SRid6AUYsKZ//15F8y64RU9acd/3pJ1SJnNhOtYPGvJ/8Cy+Aa/mVhI6zh9bSfaAfTsZ+Of93Px2lI5rNQ60X2E3tfbZ/oZiwNk0f3w+s3r+VeVm+kTR+Wqa8dr0uHes0tFF5vvIzWx22y/3rx1XZTW1bdD1sNr9t+QsdPfR7CxzYnvB78K52WVFJJ/aPUD2FbtFQ1l9xlAAAAAElFTkSuQmCC" alt="QR code: https://ibranibeny.github.io/agentic-sdlc/" width="220" height="220"><h3>Scan untuk membuka lab guide</h3><p>Bagikan di slide atau workshop: QR ini membuka panduan ini.</p><p style="margin-top:6px"><code>https://ibranibeny.github.io/agentic-sdlc/</code></p><p style="margin-top:6px"><a href="https://ibranibeny.github.io/agentic-sdlc/en/">English version</a></p></div>
+</div>
+</section>
 <section id="pipeline">
 <div class="kick">Requirements end-to-end · agent di setiap step</div>
 <h2>Dari Requirements Agent ke production, lalu kembali lagi</h2>
@@ -925,5 +950,9 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
 function fb(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
 document.querySelectorAll('#rb input').forEach(c=>c.addEventListener('change',()=>c.closest('li').classList.toggle('done',c.checked)));
 })();
+
+(function(){const cs=[...document.querySelectorAll('.ccap div')];if(!cs.length)return;
+function go(){cs.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),250+i*600));}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){go();io.disconnect();}});},{threshold:.2});io.observe(cs[0].parentNode);}else go();})();
 </script>
 </body></html>
