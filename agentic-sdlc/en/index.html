@@ -213,21 +213,28 @@ svg.flow2{display:block;min-width:900px;width:100%;height:auto}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
 .three .card{border-top:3px solid var(--c)}
 
-.comic{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
-.comic img{display:block;width:100%;height:auto;border-radius:8px}
-.ccap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-@media (max-width:800px){.ccap{grid-template-columns:1fr 1fr}}
-.ccap div{background:#0b0f14;border:1px solid #21262d;border-radius:8px;padding:8px 10px;font-size:13px;color:#c9d1d9;opacity:0;transform:translateY(8px);transition:all .5s}
-.ccap div.in{opacity:1;transform:none}
-.ccap b.t{display:block;color:#f0883e;font-size:12px;letter-spacing:.04em;margin-bottom:2px}
 .comicwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
 @media (max-width:1000px){.comicwrap{grid-template-columns:1fr}}
+.cover{position:relative;display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/2;background:#0b1020}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 6s ease}
+.cover:hover img{transform:scale(1.04)}
+.cover span{position:absolute;inset-inline-start:16px;bottom:14px;font-weight:800;font-size:34px;color:#fff;text-shadow:0 3px 14px #000c}
+.eps2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media (max-width:900px){.eps2{grid-template-columns:1fr 1fr}}
+.ep2{display:block;text-decoration:none;color:inherit;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden;opacity:0;transform:translateY(10px);transition:all .5s}
+.ep2.in{opacity:1;transform:none}.ep2:hover{border-color:var(--acc)}
+.ep2 .art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#0b1020}
+.ep2 .art img.bg{width:100%;height:100%;object-fit:cover}
+.ep2 .art img.ch{position:absolute;bottom:0;inset-inline-end:4%;height:96%;width:auto}
+.ep2 b{display:block;font-size:12.5px;color:#f0883e;padding:8px 10px 0}
+.ep2 small{display:block;font-size:12.5px;color:#c9d1d9;padding:2px 10px 10px}
 .qrcard{background:#fff;color:#0d1117;border-radius:14px;padding:14px;text-align:center}
 .qrcard img{width:100%;max-width:220px;height:auto;image-rendering:pixelated}
 .qrcard h3{margin:6px 0 2px;font-size:15px;color:#0d1117}
 .qrcard p{margin:0;font-size:12px;color:#444}
 .qrcard code{background:#eef1f5;color:#0d1117;font-size:11px;word-break:break-all}
-.qrcard a{color:#0969da;font-size:12px}
+.qrcard a.b{display:block;margin-top:8px;padding:7px;border-radius:8px;background:#0969da;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.qrcard a.b.alt{background:#eef1f5;color:#0d1117}
 </style></head><body>
 <header class="top"><div class="in"><b>GitHub Copilot · Agentic SDLC</b><nav><a href="#comic">Comic + QR</a><a href="#ringkas">Summary</a><a href="#pipeline">Agent pipeline</a><a href="#letak">Where workflows live</a><a href="#error">Error workflow</a><a href="#roster">Agent roster</a><a href="#harness">Harness</a><a href="#files">Blueprint</a><a href="#runbook">Runbook</a><a href="#ledger">Limits & sources</a><a href="../" style="color:#e6edf3;border:1px solid #30363d">🇮🇩 Bahasa Indonesia</a></nav></div></header>
 <main>
@@ -249,11 +256,14 @@ svg.flow2{display:block;min-width:900px;width:100%;height:auto}
 
 
 <section id="comic">
-<div class="kick">Comic · 60 seconds</div>
-<h2>Ship it, Dewi! One feature, from an issue label to release</h2>
+<div class="kick">The lab guide as a comic</div>
+<h2>Ship It, Dewi! The hands-on workshop as an interactive anime comic</h2>
+<p class="lead">Before the L400 detail, follow Dewi and the Contoso team. <b>Season 1</b> (8 episodes) explains the concepts: GitHub, Copilot, Actions, agentic workflows, Copilot Fusion, code review, Dependabot and Advanced Security. <b>Season 2</b> (7 episodes) is the hands-on workshop told chapter by chapter, with real screenshots and the key commands: about 3.5 hours, 42 steps.</p>
 <div class="comicwrap">
- <div class="comic"><img src="../assets/ship-it-dewi.webp" alt="Four-panel comic: Dewi labels an issue, robot agents build on an assembly line, a robot fixes an error with a handbook, Dewi presses a green button and a release rocket launches." width="1523" height="720"><div class="ccap"><div><b class="t">1 · Requirement</b>Dewi adds the <b>requirement</b> label to an issue. The Requirements Agent writes the spec, plan, tasks and acceptance tests.</div><div><b class="t">2 · Build → Gates</b>Once the spec is approved, agents work in a chain: Copilot cloud agent builds, specialists inspect, quality gates test. Dewi just watches.</div><div><b class="t">3 · Error? There&#x27;s a playbook</b>A gate turns red. A hook attaches a hint, the agent opens the playbook skill, fixes it at the source, and every check goes green again.</div><div><b class="t">4 · Ship it, Dewi!</b>Dewi reviews and merges (human gate), approves production, and the release lifts off. Telemetry starts the next loop.</div></div></div>
- <div class="qrcard"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFIAQAAAAAab1qeAAAB2ElEQVR42u2aO3bDQAwDgbzc/8qTgktR6cStIReWLVTz+AG5Mvp4/SjKKKOMMsq5fiXJdY+MhWRkUV/nSXgueIqmaurGWMbMk/Bc8JQ1cVlBih+4JN8vlRYSQrb0ZHsorePzDdQSVHCG0iVPno5kqmRi8DwJzw3PJ7G7D9Xn/SQ8v/PkhZNOfKvbeyh9V1YQ4oPV+PjQqqMe3OG5UYKwjSomLZ87JMd/7uJTTzTyHpVqQqqRKTw3PMt4vkx9Z3/96cybSyUza2IJytJ7imgofbuAUzQRmh/1S+VGAcLzs7Ii8GR3GaUyS65/Uz93SoMRPiNR9XU/Bj9+aRufTyPyNCJ8lqBkX7feJ1d80g2I+Up83ihNJzhnn4yEq3469XM9b/ag3gHZcGfgDM9Nf7ds2a6CWdMmvV8OpWX9pI81qg8Vyu5GmY8u9vPoOdrkv09y8v1KWSV0TjqPsXco3fR3uwhK7hFeVVTjPy/28/QwxJk4q0sVU8Jz6+fPaqTIntXnvN+Q+rn1n+/orHTXLEXzvs3l+yGd2sfH44M38bn2S+2a2o7SJJ+T4/C8UJp+26YOjD0vhYXSun6232RCdGb78Pye736qaBH1dCdSPy/ON0MpyiijjHKp/AOU7AqamG/6rQAAAABJRU5ErkJggg==" alt="QR code: https://ibranibeny.github.io/agentic-sdlc/en/" width="220" height="220"><h3>Scan to open the lab guide</h3><p>Share it on a slide or at a workshop: this QR opens this guide.</p><p style="margin-top:6px"><code>https://ibranibeny.github.io/agentic-sdlc/en/</code></p><p style="margin-top:6px"><a href="https://ibranibeny.github.io/agentic-sdlc/">Versi Bahasa Indonesia</a></p></div>
+ <div><a class="cover" href="https://ibranibeny.github.io/gh-agentic-engineering-comic/" target="_blank" rel="noopener"><img src="/gh-agentic-engineering-comic/assets/img/cover.webp" alt="Ship It, Dewi! comic cover: Dewi, Maya, Daniel, Lina, Raka and the robot Bit on a Jakarta rooftop at golden hour" width="1536" height="1024"><span>Ship it, Dewi!</span></a>
+ <h3>Episodes that map most closely to this guide</h3><div class="eps2"><a class="ep2" href="https://ibranibeny.github.io/gh-agentic-engineering-comic/s1e4.html" target="_blank" rel="noopener"><span class="art"><img class="bg" src="/gh-agentic-engineering-comic/assets/bg/cyber-sm.webp" alt="" loading="lazy"><img class="ch" src="/gh-agentic-engineering-comic/assets/chars/bit-happy.webp" alt="" loading="lazy"></span><b>S1 · EP 4 · Agents on autopilot</b><small>Agentic workflows + safe outputs: the signal layer between steps in this guide.</small></a><a class="ep2" href="https://ibranibeny.github.io/gh-agentic-engineering-comic/s2e2.html" target="_blank" rel="noopener"><span class="art"><img class="bg" src="/gh-agentic-engineering-comic/assets/bg/codespace-sm.webp" alt="" loading="lazy"><img class="ch" src="/gh-agentic-engineering-comic/assets/chars/bit-happy.webp" alt="" loading="lazy"></span><b>S2 · EP 2 · The triage agent</b><small>Workshop chapter 2: agentic SDLC in a codespace, an agent triages issues (step 01).</small></a><a class="ep2" href="https://ibranibeny.github.io/gh-agentic-engineering-comic/s2e4.html" target="_blank" rel="noopener"><span class="art"><img class="bg" src="/gh-agentic-engineering-comic/assets/bg/review-sm.webp" alt="" loading="lazy"><img class="ch" src="/gh-agentic-engineering-comic/assets/chars/maya-happy.webp" alt="" loading="lazy"></span><b>S2 · EP 4 · Second pair of eyes</b><small>Workshop chapter 4: Copilot code review and rulesets (step 04 quality gates).</small></a><a class="ep2" href="https://ibranibeny.github.io/gh-agentic-engineering-comic/s2e7.html" target="_blank" rel="noopener"><span class="art"><img class="bg" src="/gh-agentic-engineering-comic/assets/bg/rooftop-sm.webp" alt="" loading="lazy"><img class="ch" src="/gh-agentic-engineering-comic/assets/chars/dewi-happy.webp" alt="" loading="lazy"></span><b>S2 · EP 7 · Launch!</b><small>Workshop chapter 7: GitHub Advanced Security, then Dewi ships it.</small></a></div></div>
+ <div class="qrcard"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFIAQAAAAAab1qeAAAB3klEQVR42u2aQY7kMAwDycX8/8u1B0l2MCfbc2Ua6E4nPBVkiZJtdHj9U5RRRhlllPv6kSTXPZaQ6lvGrDfhecNTFFWMJGRLFFAW7/C8UNouru7wXGW/34TSg9IWrlVvgQilPyuxPpEaSk/5c0WiBZLBE56E0j1Pr+DEmCru3wIfnjc8f/Wc1iD9vgnPc/9Z+DpO6d9JoMjxn6eXx2CWhS+seDv6eReeF0pEGU1jyn3Wv082CKVjpSsquyXy8krYO7mG59EFIKhIXB5pBWYFK0B4nufPX/eWKlCNO5cmPm/We32Q7erXmafbg4bncXzOZElyuSPjaT3TH73U945QC08H34l0XGko3fjPbjM1Ybmexn8+KS3j6jOp4VL3SI7/fKhHMDWINp9eY+X4zxclcgenETW1qzQQv/S03wGrDiE83ZJrNymUbuZLaExmG3jXrShXGp7X/ZGZydKa1zFuNPO66/130GosK4PWSMSbeXherPeOxy7zHqTsqXJ43sSnFtY501AJ1KyMEJ7HPPf5kKlA7mof//nql6qkT9Jk2iOvBR9K18qe0vcGUrn6lV5D6V7JLHC270w9+sP5ELm7ox7UZf/9SdljeUtUw/45EeqcV3zcPwqlKKOMMspz5X9r1O+dMsw4uwAAAABJRU5ErkJggg==" alt="QR code: https://ibranibeny.github.io/gh-agentic-engineering-comic/" width="220" height="220"><h3>Scan to open the comic + lab guide</h3><p>For a slide or a workshop: this QR opens the Ship It, Dewi! comic.</p><p style="margin-top:6px"><code>https://ibranibeny.github.io/gh-agentic-engineering-comic/</code></p>
+ <a class="b" href="https://ibranibeny.github.io/gh-agentic-engineering-comic/" target="_blank" rel="noopener">Read the comic ↗</a><a class="b alt" href="https://ibranibeny.github.io/gh-agentic-engineering-workshop/" target="_blank" rel="noopener">Open the workshop guide ↗</a></div>
 </div>
 </section>
 <section id="pipeline">
@@ -951,8 +961,8 @@ function fb(t){const a=document.createElement('textarea');a.value=t;document.bod
 document.querySelectorAll('#rb input').forEach(c=>c.addEventListener('change',()=>c.closest('li').classList.toggle('done',c.checked)));
 })();
 
-(function(){const cs=[...document.querySelectorAll('.ccap div')];if(!cs.length)return;
-function go(){cs.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),250+i*600));}
-if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){go();io.disconnect();}});},{threshold:.2});io.observe(cs[0].parentNode);}else go();})();
+(function(){const cs=[...document.querySelectorAll('.ep2')];if(!cs.length)return;
+function go(){cs.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),200+i*350));}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){go();io.disconnect();}});},{threshold:.15});io.observe(cs[0].parentNode);}else go();})();
 </script>
 </body></html>
