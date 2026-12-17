@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Agentic SDLC: an agent at every step, automated by signals (L400)</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2330;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#58a6ff;
+--ok:#3fb950;--warn:#d29922;--err:#f85149;--pur:#a371f7;--pink:#db61a2;--cy:#39c5cf;
+--h:#f0883e;--a:#a371f7;--r:#3fb950;--g:#58a6ff;color-scheme:dark}
+@media (prefers-color-scheme: light){:root{color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Segoe UI",-apple-system,system-ui,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc)}
+code{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:.86em;background:#6e768129;padding:.08em .35em;border-radius:5px}
+header.top{position:sticky;top:0;z-index:20;background:#0d1117ee;backdrop-filter:blur(6px);border-block-end:1px solid var(--line)}
+header.top .in{max-width:1320px;margin:auto;display:flex;gap:16px;align-items:center;padding:8px 20px;overflow-x:auto}
+header.top b{white-space:nowrap}
+header.top nav{display:flex;gap:4px}
+header.top nav a{color:var(--mut);text-decoration:none;font-size:13px;padding:4px 9px;border-radius:6px;white-space:nowrap}
+header.top nav a:hover{background:var(--bg3);color:var(--fg)}
+main{max-width:1320px;margin:auto;padding:0 20px 60px}
+section{padding-block:34px 8px;border-block-end:1px solid #21262d}
+h1{font-size:34px;line-height:1.2;margin:28px 0 8px}
+h2{font-size:24px;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+.kick{color:var(--acc);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.lead{color:#c9d1d9;font-size:17px;max-width:980px}
+.mut{color:var(--mut)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut);margin:2px 4px 2px 0}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+.flowline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flowline span{padding:6px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--line);font-weight:600;font-size:14px}
+.flowline i{color:var(--mut);font-style:normal}
+/* workflow */
+.wf{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block-end:8px}
+button{font:inherit;font-size:13px;color:var(--fg);background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:#1f6feb33;border-color:var(--acc)}
+button.errbtn.on{background:#f8514926;border-color:var(--err);color:#ffa198}
+select{font:inherit;font-size:13px;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px}
+.stagechips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.stagechips button{font-size:12px;padding:4px 10px}
+.stagechips button.cur{outline:2px solid var(--acc)}
+.wfwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}
+@media (max-width:1100px){.wfwrap{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border-radius:10px;background:#0b0f14;border:1px solid #21262d}
+svg.flow{display:block;min-width:980px;width:100%;height:auto}
+.lane-bg{fill:#ffffff05}
+.lane-bg.alt{fill:#ffffff0a}
+.lane-lbl{fill:var(--mut);font-size:12px;font-weight:600}
+.col-lbl{fill:var(--mut);font-size:12px;font-weight:600}
+.col-lbl.cur{fill:var(--fg)}
+.node rect{fill:#161b22;stroke:#30363d;stroke-width:1.2;transition:all .35s}
+.node text{fill:#c9d1d9;font-size:12px;pointer-events:none}
+.node .t1{font-weight:700;font-size:12.5px}
+.node .t2{fill:var(--mut);font-size:11px}
+.node.done rect{stroke:#3fb95088;fill:#12261a}
+.node.active rect{stroke:var(--acc);stroke-width:2.4;fill:#0f2547;filter:drop-shadow(0 0 8px #58a6ff99)}
+.node.err rect{stroke:var(--err);stroke-width:2.4;fill:#3a1214;filter:drop-shadow(0 0 10px #f8514999);animation:shake .45s 2}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.trail{fill:none;stroke:#58a6ff;stroke-width:2;stroke-dasharray:6 5;opacity:.75;animation:dash 1s linear infinite}
+.trail.e{stroke:var(--err)}
+.trail.old{opacity:.25;animation:none}
+@keyframes dash{to{stroke-dashoffset:-22}}
+#tok{transition:transform .7s cubic-bezier(.6,.05,.3,1)}
+#tok circle.c{fill:var(--acc)}
+#tok.e circle.c{fill:var(--err)}
+#tok circle.p{fill:none;stroke:var(--acc);opacity:.6;animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+#tok.e circle.p{stroke:var(--err)}
+@keyframes ping{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
+.cap{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:300px}
+.cap.e{border-color:var(--err);box-shadow:0 0 0 1px #f8514955 inset}
+.cap.r{border-color:var(--ok);box-shadow:0 0 0 1px #3fb95055 inset}
+.cap .num{font-size:12px;color:var(--mut)}
+.cap h3{margin:4px 0 6px;font-size:18px}
+.cap .actor{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-inline-end:6px}
+.cap dl{margin:10px 0 0;font-size:13px}
+.cap dt{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+.cap dd{margin:0}
+.prog{height:4px;background:#21262d;border-radius:4px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+/* harness loop */
+.loopwrap{display:grid;grid-template-columns:420px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.loopwrap{grid-template-columns:1fr}}
+svg.loop{width:100%;max-width:420px;height:auto}
+.spin{animation:spin 8s linear infinite;transform-origin:210px 210px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hk{animation:blink 8s infinite}
+@keyframes blink{0%,6%{opacity:1}12%,100%{opacity:.25}}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-block-end:1px solid #21262d;padding:8px 10px;text-align:start;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:#161b22;position:sticky;top:0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.t-ok{background:#3fb95022;color:#56d364}.t-ask{background:#d2992222;color:#e3b341}.t-po{background:#f8514922;color:#ffa198}.t-ds{background:#58a6ff22;color:#79c0ff}
+/* stage cards */
+.stagecard{border-inline-start:4px solid var(--c);}
+.stagecard ul{margin:6px 0;padding-inline-start:20px}
+.stagecard li{margin:3px 0}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:13.5px;margin-top:8px}
+.kv b{color:var(--mut);font-weight:600}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tabs button.cur{background:#1f6feb33;border-color:var(--acc)}
+.pane{display:none}.pane.cur{display:block}
+/* ladder */
+.ladder{display:grid;gap:8px;margin-top:10px}
+.rung{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;opacity:.35;transform:translateX(-6px);transition:all .4s}
+.rung.lit{opacity:1;transform:none;border-color:var(--c)}
+.rung .lv{font-weight:800;font-size:18px;color:var(--c);text-align:center}
+.rung p{margin:2px 0 0;font-size:13.5px;color:#c9d1d9}
+/* files */
+.files{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px}
+@media (max-width:1000px){.files{grid-template-columns:1fr}}
+.tree{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px;font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px}
+.tree button{display:block;width:100%;text-align:start;background:none;border:0;border-radius:6px;padding:5px 8px;color:#c9d1d9;font-family:inherit;font-size:12.5px}
+.tree button:hover{background:var(--bg3)}
+.tree button.cur{background:#1f6feb33;color:#fff}
+.code{background:#0b0f14;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.code .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border-block-end:1px solid var(--line);font-family:Consolas,monospace;font-size:12.5px}
+.code .note{padding:10px 12px;font-size:13.5px;color:#c9d1d9;border-block-end:1px solid #21262d;background:#11161d}
+pre{margin:0;padding:12px 14px;overflow:auto;max-height:560px;font:12.5px/1.55 "Cascadia Code",Consolas,ui-monospace,monospace;color:#e6edf3;white-space:pre}
+/* runbook */
+ol.rb{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ol.rb li{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 14px;display:grid;grid-template-columns:28px 1fr;gap:10px}
+ol.rb input{inline-size:18px;block-size:18px;margin-top:3px;accent-color:#3fb950}
+ol.rb li.done{opacity:.55}
+.callout{border:1px solid #d2992255;background:#d2992212;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}
+.callout.blue{border-color:#58a6ff55;background:#58a6ff10}
+footer{max-width:1320px;margin:auto;padding:20px;color:var(--mut);font-size:12.5px}
+@media print{header.top{position:static}.wfbar,.stagechips{display:none}}
+
+svg.pipe{display:block;min-width:1100px;width:100%;height:auto}
+.pc rect.box{fill:#11161d;stroke:#6e5cf6;stroke-width:1.4;transition:all .35s}
+.pc.human rect.box{fill:#1c2330;stroke:#c9d1d9}
+.pc.prod rect.box{stroke:#58a6ff}
+.pc.dashed rect.box{stroke-dasharray:6 5}
+.pc .num{fill:#8b80ff;font:600 12px Consolas,monospace}
+.pc .tag{fill:#8b80ff;font:700 12px Consolas,monospace;letter-spacing:.06em}
+.pc.prod .tag{fill:#58a6ff}
+.pc .nm{fill:#e6edf3;font-weight:700;font-size:13px}
+.pc .ln{fill:#8b949e;font-size:11.5px}
+.pc.human .nm{font-size:13px;font-weight:600}
+.pc.active rect.box{stroke-width:2.6;filter:drop-shadow(0 0 10px #8b80ffaa);fill:#171a3a}
+.pc.human.active rect.box{filter:drop-shadow(0 0 10px #f0883eaa);stroke:#f0883e;fill:#2a1d12}
+.pc.prod.active rect.box{filter:drop-shadow(0 0 10px #58a6ffaa);fill:#0f2547}
+.pc.done rect.box{stroke-opacity:.9;fill:#141a22}
+.pc .chk{opacity:0;fill:#3fb950;font-size:14px;font-weight:800;transition:opacity .3s}
+.pc.done .chk{opacity:1}
+.pc{cursor:pointer}
+.conn{stroke:#6e5cf6;stroke-width:1.4;fill:none}
+.cdot{fill:#0d1117;stroke:#6e5cf6;stroke-width:1.4}
+.carr{fill:none;stroke:#8b80ff;stroke-width:1.6}
+.sigline{stroke:#f0883e;stroke-width:1.4;fill:none}
+.sig rect{fill:#c2542d;transition:all .3s}
+.sig text{fill:#fff;font-size:12.5px;font-weight:600}
+.sig.active rect{fill:#f0883e;filter:drop-shadow(0 0 10px #f0883ecc)}
+.sig.done rect{fill:#9a4426}
+.loopline{stroke:#f0883e;stroke-width:1.6;fill:none;stroke-dasharray:7 6;animation:dash 1.2s linear infinite;opacity:.55}
+.loopline.active{opacity:1;stroke-width:2.4}
+#ptok{pointer-events:none}
+#ptok .c{fill:#fff;stroke:#8b80ff;stroke-width:3}
+#ptok .p{fill:none;stroke:#8b80ff;animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pipewrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+@media (max-width:1100px){.pipewrap{grid-template-columns:1fr}}
+.dtl table td:first-child{color:var(--mut);width:130px;font-size:12.5px}
+.legend2{display:flex;gap:18px;flex-wrap:wrap;font:600 12px Consolas,monospace;margin:6px 0}
+.legend2 span b{display:inline-block;width:13px;height:13px;border-radius:3px;margin-inline-end:6px;vertical-align:-2px}
+/* generic players */
+.gpwrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px}
+@media (max-width:1150px){.gpwrap{grid-template-columns:1fr}}
+svg.flow2{display:block;min-width:900px;width:100%;height:auto}
+.gnode rect{fill:#161b22;stroke-width:1.3;transition:all .35s}
+.gnode .t1{fill:#e6edf3;font-weight:700;font-size:12px}
+.gnode .t2{fill:#8b949e;font-size:10.5px}
+.gnode{cursor:default}
+.gnode.active rect:first-child{stroke:#e6edf3!important;stroke-width:2.4;fill:#0f2547;filter:drop-shadow(0 0 9px #58a6ffaa)}
+.gnode.err rect:first-child{stroke:#f85149!important;stroke-width:2.4;fill:#3a1214;filter:drop-shadow(0 0 10px #f85149aa);animation:shake .45s 2}
+.gnode.ok rect:first-child{stroke:#3fb950!important;stroke-width:2.4;fill:#12261a;filter:drop-shadow(0 0 9px #3fb950aa)}
+.gnode.done rect:first-child{fill:#141b24}
+.edge{stroke:#484f58;stroke-width:1.3;fill:none}
+.elab rect{fill:#0d1117;stroke:#30363d}
+.elab text{fill:#8b949e;font-size:10.5px}
+.tok2 .c{fill:#58a6ff}.tok2.e .c{fill:#f85149}.tok2.k .c{fill:#3fb950}
+.tok2 .p{fill:none;stroke:#58a6ff;animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.tok2.e .p{stroke:#f85149}.tok2.k .p{stroke:#3fb950}
+.tok2{transition:transform .65s cubic-bezier(.6,.05,.3,1)}
+.cap2{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cap2.e{border-color:#f85149}.cap2.k{border-color:#3fb950}
+.cap2 h3{margin:6px 0 4px;font-size:16.5px}
+.cap2 p{margin:0;font-size:13.5px;color:#c9d1d9}
+.src{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+.term{margin-top:10px;background:#010409;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.termhd{font:600 11.5px Consolas,monospace;color:var(--mut);padding:6px 10px;border-block-end:1px solid #21262d;display:flex;gap:6px;align-items:center}
+.termhd i{width:9px;height:9px;border-radius:50%;background:#30363d;display:inline-block}
+.termbody{font:12px/1.5 "Cascadia Code",Consolas,monospace;padding:8px 10px;height:250px;overflow:auto;white-space:pre-wrap}
+.termbody div{color:#8b949e;opacity:.75}
+.termbody div.cur{color:#e6edf3;opacity:1;animation:fadein .4s}
+.termbody div.cur.e{color:#ffa198}.termbody div.cur.k{color:#7ee787}
+.termbody div.sep{color:#484f58;opacity:1}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.scn{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.scn button{font-size:12px;padding:5px 10px}
+.scn button.cur{background:#1f6feb33;outline:2px solid var(--acc)}
+.scn button small{display:block;color:var(--mut);font-size:10.5px}
+.gpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.three .card{border-top:3px solid var(--c)}
+</style></head><body>
+<header class="top"><div class="in"><b>GitHub Copilot · Agentic SDLC</b><nav><a href="#ringkas">Summary</a><a href="#pipeline">Agent pipeline</a><a href="#letak">Where workflows live</a><a href="#error">Error workflow</a><a href="#roster">Agent roster</a><a href="#harness">Harness</a><a href="#files">Blueprint</a><a href="#runbook">Runbook</a><a href="#ledger">Limits & sources</a><a href="../" style="color:#e6edf3;border:1px solid #30363d">🇮🇩 Bahasa Indonesia</a></nav></div></header>
+<main>
+<div class="kick" style="margin-top:26px">L400 guide · version 2 · 17 December 2026 · fictional Contoso Leave Portal example</div>
+<h1>Agentic SDLC: an agent at every step, running automatically through signals, from requirement to production and back</h1>
+<p class="lead">GitHub Copilot cloud agent, custom agents, Spec Kit (SDD), agentic workflows, Agent Merge and the harness (instructions, skills, hooks, setup steps, firewall, rulesets). Every step has an agent; every error has a recovery path the agent understands.</p>
+<span class="pill">Requirements Agent (EARS + Spec Kit)</span><span class="pill">Copilot cloud agent</span><span class="pill">Specialist agents</span><span class="pill">Quality gates + Agent Merge</span><span class="pill">Observability Agent</span><span class="pill">Deployment Agent</span><span class="pill">Telemetry loop</span>
+
+<section id="ringkas">
+<div class="kick">60-second summary</div>
+<h2>An agent at every step, signals that connect them, humans only at the gates</h2>
+<div class="grid g3">
+ <div class="card"><h3>An agent at every step</h3><p>Requirements, Build (Copilot cloud agent), Specialists, gate fixing (Agent Merge), Observability, Deployment and Telemetry. Each one is a <b>custom agent</b> with a scoped role, tools and file area.</p></div>
+ <div class="card"><h3>Automated through signals</h3><p>There is no “boss agent”. Each step is triggered by a GitHub event and run by <b>agentic workflows</b> (Markdown → GitHub Actions). The result: a fixed, auditable order that resists prompt injection, because the agent never holds write permissions.</p></div>
+ <div class="card"><h3>Human gates</h3><p>Approve the spec PR, review & merge, approve the production deployment. By default GitHub also asks you to approve workflows on Copilot pushes. Agents <b>cannot</b> take over these gates: Copilot cannot approve or merge its own pull request.</p></div>
+</div>
+<div class="callout blue"><b>L400 principle:</b> instructions and skills are <em>requests</em> to the model. Hooks, safe outputs, rulesets, environment protection and required checks are <em>enforcement</em> by the platform. Every rule that must never be broken belongs in the enforcement layer.</div>
+</section>
+
+<section id="pipeline">
+<div class="kick">Requirements end-to-end · an agent at every step</div>
+<h2>From the Requirements Agent to production, and back</h2>
+<p class="lead">Every step is done by an agent. Moving between steps happens automatically through <b>signals</b>, which are GitHub events (an issue is labeled, a spec is merged, a PR is opened, gates turn green, a schedule fires). Humans only appear at the gates that agents must not take over.</p>
+<div class="legend2"><span style="color:#8b80ff"><b style="background:#6e5cf6"></b>AGENTS</span><span style="color:#c9d1d9"><b style="background:#1c2330;border:1px solid #c9d1d9"></b>HUMANS</span><span style="color:#f0883e"><b style="background:#c2542d"></b>SIGNALS</span></div>
+<div class="wf">
+ <div class="gpbar"><button id="pPlay" class="on">❚❚ Pause</button><button id="pPrev">◀ Prev</button><button id="pNext">Next ▶</button><button id="pReset">↺ Restart</button>
+ <label class="mut" style="font-size:13px">Speed <select id="pSpeed"><option value="5200">Slow</option><option value="3600" selected>Normal</option><option value="2200">Fast</option></select></label><span class="mut" style="font-size:12.5px">Click a card or a signal for details.</span></div>
+ <div class="svgbox"><svg class="pipe" viewBox="0 0 1360 470" role="img" aria-label="Agent at every step, automated by signals"><path id="loopln" class="loopline" d="M1289 302 L1289 440 L89 440 L89 302"/><path d="M83 310 L89 302 L95 310" class="carr" style="stroke:#f0883e"/><line class="conn" x1="168" y1="171" x2="192" y2="171"/><circle class="cdot" cx="180.0" cy="171" r="8"/><path class="carr" d="M178.0 167 L182.0 171 L178.0 175"/><line class="conn" x1="296" y1="171" x2="322" y2="171"/><circle class="cdot" cx="309.0" cy="171" r="8"/><path class="carr" d="M307.0 167 L311.0 171 L307.0 175"/><line class="conn" x1="480" y1="171" x2="500" y2="171"/><circle class="cdot" cx="490.0" cy="171" r="8"/><path class="carr" d="M488.0 167 L492.0 171 L488.0 175"/><line class="conn" x1="658" y1="171" x2="678" y2="171"/><circle class="cdot" cx="668.0" cy="171" r="8"/><path class="carr" d="M666.0 167 L670.0 171 L666.0 175"/><line class="conn" x1="848" y1="171" x2="868" y2="171"/><circle class="cdot" cx="858.0" cy="171" r="8"/><path class="carr" d="M856.0 167 L860.0 171 L856.0 175"/><line class="conn" x1="1026" y1="171" x2="1046" y2="171"/><circle class="cdot" cx="1036.0" cy="171" r="8"/><path class="carr" d="M1034.0 167 L1038.0 171 L1034.0 175"/><path class="conn" d="M1204 171 L1216 171 L1216 88 L1228 88"/><circle class="cdot" cx="1216" cy="130" r="8"/><path class="carr" d="M1212 128 L1216 132 L1220 128"/><line class="conn" x1="1289" y1="136" x2="1289" y2="186"/><circle class="cdot" cx="1289" cy="161" r="8"/><path class="carr" d="M1285 159 L1289 163 L1293 159"/><path class="sigline" d="M309 179 L309 338"/><g class="sig" id="p-s_spec"><rect x="253.3" y="338" width="111.4" height="26" rx="13"/><text x="309" y="355" text-anchor="middle">Spec merged</text></g><path class="sigline" d="M490 179 L490 338"/><g class="sig" id="p-s_pr"><rect x="445.4" y="338" width="89.2" height="26" rx="13"/><text x="490" y="355" text-anchor="middle">PR ready</text></g><path class="sigline" d="M1216 179 L1216 338"/><g class="sig" id="p-s_green"><rect x="1160.3" y="338" width="111.4" height="26" rx="13"/><text x="1216" y="355" text-anchor="middle">Gates green</text></g><g class="sig" id="p-s_loop"><rect x="507.5" y="428" width="345.0" height="26" rx="13"/><text x="680" y="445" text-anchor="middle">↺ Production telemetry  ›  the next requirement</text></g><g class="pc agent" id="p-req" data-card="req"><rect class="box" x="10" y="40" width="158" height="262" rx="6"/><text class="chk" x="150" y="60">✓</text><text class="num" x="22" y="64">01</text><text class="tag" x="22" y="82">REQUIREMENTS</text><text class="nm" x="22" y="112">Requirements Agent</text><text class="ln" x="22" y="140">Issue → EARS</text><text class="ln" x="22" y="157">requirements, spec,</text><text class="ln" x="22" y="174">plan, tasks and</text><text class="ln" x="22" y="191">acceptance tests</text><text class="ln" x="22" y="208">(failing first).</text><text class="ln" x="22" y="225">Asks on the issue</text><text class="ln" x="22" y="242">if it is ambiguous.</text></g><g class="pc human" id="p-hspec" data-card="hspec"><rect class="box" x="192" y="120" width="104" height="96" rx="6"/><text class="chk" x="278" y="140">✓</text><text class="nm" x="244.0" y="164.0" text-anchor="middle">Approve</text><text class="nm" x="244.0" y="182.0" text-anchor="middle">spec PR</text></g><g class="pc agent" id="p-build" data-card="build"><rect class="box" x="322" y="40" width="158" height="262" rx="6"/><text class="chk" x="462" y="60">✓</text><text class="num" x="334" y="64">02</text><text class="tag" x="334" y="82">BUILD</text><text class="nm" x="334" y="112">Copilot cloud agent</text><text class="ln" x="334" y="140">Custom agent</text><text class="ln" x="334" y="157">implementer.</text><text class="ln" x="334" y="174"></text><text class="ln" x="334" y="191">Builds until the</text><text class="ln" x="334" y="208">spec&#x27;s tests pass.</text><text class="ln" x="334" y="225">Opens a draft PR.</text></g><g class="pc agent" id="p-spec" data-card="spec"><rect class="box" x="500" y="40" width="158" height="262" rx="6"/><text class="chk" x="640" y="60">✓</text><text class="num" x="512" y="64">03</text><text class="tag" x="512" y="82">SPECIALISTS</text><text class="nm" x="512" y="112">Specialist agents</text><text class="ln" x="512" y="140">Only if the files</text><text class="ln" x="512" y="157">need them:</text><text class="ln" x="512" y="174">• Database</text><text class="ln" x="512" y="191">• API contract</text><text class="ln" x="512" y="208">• Infrastructure</text><text class="ln" x="512" y="225">• Web / mobile UI</text></g><g class="pc agent" id="p-gates" data-card="gates"><rect class="box" x="678" y="40" width="170" height="262" rx="6"/><text class="chk" x="830" y="60">✓</text><text class="num" x="690" y="64">04</text><text class="tag" x="690" y="82">QUALITY GATES</text><text class="nm" x="690" y="112">Always, in this order</text><text class="ln" x="690" y="140">Tests →</text><text class="ln" x="690" y="157">Accessibility →</text><text class="ln" x="690" y="174">Performance →</text><text class="ln" x="690" y="191">Code review →</text><text class="ln" x="690" y="208">Security</text><text class="ln" x="690" y="225">(last, sees every</text><text class="ln" x="690" y="242">fix)</text></g><g class="pc agent" id="p-obs" data-card="obs"><rect class="box" x="868" y="40" width="158" height="262" rx="6"/><text class="chk" x="1008" y="60">✓</text><text class="num" x="880" y="64">05</text><text class="tag" x="880" y="82">OBSERVE</text><text class="nm" x="880" y="112">Observability Agent</text><text class="ln" x="880" y="140">Adds OpenTelemetry</text><text class="ln" x="880" y="157">→ Azure Monitor</text><text class="ln" x="880" y="174">(App Insights)</text><text class="ln" x="880" y="191">before the merge.</text></g><g class="pc agent dashed" id="p-dep" data-card="dep"><rect class="box" x="1046" y="40" width="158" height="262" rx="6"/><text class="chk" x="1186" y="60">✓</text><text class="num" x="1058" y="64">06</text><text class="tag" x="1058" y="82">DEPLOY</text><text class="nm" x="1058" y="112">Deployment Agent</text><text class="ln" x="1058" y="140">Picks the best</text><text class="ln" x="1058" y="157">deploy strategy</text><text class="ln" x="1058" y="174">+ rollback (slot</text><text class="ln" x="1058" y="191">swap, canary).</text><text class="ln" x="1058" y="208"></text><text class="ln" x="1058" y="225">*Optional</text></g><g class="pc human" id="p-hmerge" data-card="hmerge"><rect class="box" x="1228" y="40" width="122" height="96" rx="6"/><text class="chk" x="1332" y="60">✓</text><text class="nm" x="1289.0" y="84.0" text-anchor="middle">Review &amp;</text><text class="nm" x="1289.0" y="102.0" text-anchor="middle">merge PR</text></g><g class="pc prod" id="p-prod" data-card="prod"><rect class="box" x="1228" y="186" width="122" height="116" rx="6"/><text class="chk" x="1332" y="206">✓</text><text class="tag" x="1289.0" y="214" text-anchor="middle">PRODUCTION</text><text class="nm" x="1289.0" y="244" text-anchor="middle">App Insights</text><text class="ln" x="1289.0" y="264" text-anchor="middle">telemetry</text><text class="ln" x="1289.0" y="280" text-anchor="middle">+ approve prod</text></g><g id="ptok"><circle class="p" r="9"/><circle class="c" r="7"/></g></svg></div>
+ <div class="pipewrap">
+  <div class="cap2" id="pCap"><div class="mut" style="font-size:12px" id="pNum"></div><span class="src" id="pWho"></span><h3 id="pTitle"></h3><p id="pBody"></p><div class="prog"><i id="pProg"></i></div></div>
+  <div class="cap2 dtl"><div class="mut" style="font-size:12px">Implementation details</div><h3 id="dTitle" style="font-size:15px"></h3><div class="tbl" style="border:0"><table id="dTbl"></table></div></div>
+ </div>
+</div>
+<script type="application/json" id="pipeData">{"steps": [["req", "card", "01 Requirements Agent writes the spec", "Triggered by an issue labeled requirement, from a human or from the Telemetry Agent. The agent uses Spec Kit (/speckit-specify, clarify, plan, tasks) with an EARS template and writes acceptance tests that fail for now, then opens a spec PR. If the ticket is ambiguous, it asks on the issue and stops.", "agent"], ["hspec", "card", "Human gate: approve the spec PR", "You read spec.md (EARS requirements), the plan and the acceptance tests, then approve and merge. This is the only business decision at the start of the cycle.", "human"], ["s_spec", "signal", "Signal: Spec merged", "A push to main that touches specs/**/tasks.md triggers spec-dispatcher. It creates one issue per phase and assigns it straight to Copilot with the implementer custom agent.", "signal"], ["build", "card", "02 Copilot cloud agent builds", "One phase per session, test-first, until the spec's acceptance tests are green. Hooks guard commands and the playbook skill handles errors. The result is a draft PR.", "agent"], ["s_pr", "signal", "Signal: PR ready", "The session ends and the agentStop hook confirms tests are green. The pull_request event triggers the next workflows.", "signal"], ["spec", "card", "03 Specialist agents (conditional)", "specialists-router checks the changed files. migrations/** → Database Agent, contracts/** → API Contract Agent, infra/** → Infrastructure Agent, apps/web/** → UI Agent. They review and, when safe, push small fixes to the PR branch.", "agent"], ["gates", "card", "04 Ordered quality gates", "quality-gates.yml: tests → accessibility → performance → security (chained with needs:). Copilot code review runs automatically from the ruleset. When a gate is red, Agent Merge (Watch and fix) fixes the failing workflow. Security runs last so it checks every fix.", "agent"], ["obs", "card", "05 Observability Agent", "Once gates are green, the agent adds OpenTelemetry spans, metrics and alert rules for the new requirements and pushes them to the PR. That push runs the gates again.", "agent"], ["dep", "card", "06 Deployment Agent (optional)", "The agent reads the change (migrations, config, traffic) and writes a deployment plan on the PR: strategy (slot swap / canary), migration order and rollback criteria. release.yml still performs the deployment.", "agent"], ["s_green", "signal", "Signal: Gates green", "All required checks are green and the observed and deploy-planned labels are set. The PR is ready for a human decision.", "signal"], ["hmerge", "card", "Human gate: review & merge", "A human reviewer (not the requester) approves and merges. Copilot cannot approve or merge its own pull request.", "human"], ["prod", "card", "Production + telemetry", "release.yml deploys to staging, then production after the environment approval. Application Insights collects traces, errors and latency per requirement.", "human"], ["s_loop", "signal", "Signal: telemetry → the next requirement", "The Telemetry Agent (daily schedule) reads Application Insights, finds patterns (rising errors, p95 latency, unused features) and opens an issue labeled requirement with evidence. The cycle returns to 01 automatically.", "signal"]], "pts": {"req": [89.0, 40], "hspec": [244, 120], "build": [401.0, 40], "spec": [579.0, 40], "gates": [763.0, 40], "obs": [947.0, 40], "dep": [1125.0, 40], "hmerge": [1289.0, 40], "prod": [1289, 186], "s_spec": [309, 338], "s_pr": [490, 338], "s_green": [1216, 338], "s_loop": [680, 428]}, "via": {"prod>s_loop": [[1289, 440]], "s_loop>req": [[89, 440], [89, 302]], "s_spec>build": [[309, 171]], "hspec>s_spec": [[309, 171]], "build>s_pr": [[490, 171]], "s_pr>spec": [[490, 171]], "dep>s_green": [[1216, 171]], "s_green>hmerge": [[1216, 88]]}, "det": {"req": [["Agent", "Requirements Agent"], ["File", ".github/agents/requirements.agent.md + speckit-* skills"], ["Triggered by", "issues: labeled requirement → .github/workflows/requirements-intake.md"], ["Runs on", "Agentic workflow on GitHub Actions (Copilot engine)"], ["Output → signal", "create-pull-request (spec PR) or add-comment (questions) → signal: spec PR opened"], ["Human gate", "Approve the spec PR"], ["On failure", "Ambiguous ticket → question comment + needs-info label, stop. Checklist fails → /speckit-clarify."], ["Status", "PoC: running Spec Kit inside an agentic workflow"]], "hspec": [["Agent", "— (human)"], ["File", "Ruleset on main: PR required + 1 approval"], ["Triggered by", "Spec PR opened"], ["Runs on", "GitHub.com"], ["Output → signal", "Merge → Spec merged signal"], ["Human gate", "Yes: business decision"], ["On failure", "Spec rejected → comment; the Requirements Agent runs again when the issue is relabeled requirement"], ["Status", "Documented"]], "build": [["Agent", "Copilot cloud agent + implementer custom agent"], ["File", ".github/agents/implementer.agent.md"], ["Triggered by", "push specs/**/tasks.md → spec-dispatcher.md → create-issue (assignees: copilot)"], ["Runs on", "Copilot cloud agent, GitHub Actions environment (setup steps, max 59 minutes)"], ["Output → signal", "Draft PR per phase → PR ready signal"], ["Human gate", "Approve and run workflows (default; can be automated in settings)"], ["On failure", "Hooks (preToolUse, postToolUseFailure, agentStop) + sdlc-error-playbook skill"], ["Status", "Documented (assign via safe output), PoC (full chain)"]], "spec": [["Agent", "db-specialist, api-contract-specialist, infra-specialist, ui-specialist"], ["File", ".github/agents/*-specialist.agent.md"], ["Triggered by", "pull_request (paths) → specialists-router.md"], ["Runs on", "Agentic workflow (read-only) + safe outputs"], ["Output → signal", "submit-pull-request-review, push-to-pull-request-branch (small fixes)"], ["Human gate", "—"], ["On failure", "Unsure → 'request changes' review with reasons; no push"], ["Status", "PoC"]], "gates": [["Agent", "Agent Merge + Copilot code review (+ test-fixer)"], ["File", ".github/workflows/quality-gates.yml + ruleset"], ["Triggered by", "pull_request / push to the PR branch"], ["Runs on", "GitHub Actions (deterministic); fixes by Copilot"], ["Output → signal", "All checks green"], ["Human gate", "Approve and run workflows for Copilot pushes (default)"], ["On failure", "Agent Merge: Fix failed Actions workflows + Resolve merge conflicts"], ["Status", "Documented"]], "obs": [["Agent", "Observability Agent"], ["File", ".github/agents/observability.agent.md"], ["Triggered by", "workflow_run quality-gates succeeded → observe.md"], ["Runs on", "Agentic workflow + push-to-pull-request-branch safe output"], ["Output → signal", "Instrumentation commit + observed label"], ["Human gate", "—"], ["On failure", "Gates red after instrumentation → Agent Merge; nothing to instrument → noop"], ["Status", "PoC"]], "dep": [["Agent", "Deployment Agent"], ["File", ".github/agents/deployment.agent.md"], ["Triggered by", "label observed → deploy-advisor.md"], ["Runs on", "Agentic workflow (read-only)"], ["Output → signal", "add-comment deployment plan + deploy-planned label → Gates green signal"], ["Human gate", "—"], ["On failure", "High risk (destructive migration) → needs-human-deploy-review label"], ["Status", "PoC (optional)"]], "hmerge": [["Agent", "— (human)"], ["File", "Ruleset: approval + required checks"], ["Triggered by", "Gates green"], ["Runs on", "GitHub.com"], ["Output → signal", "Merge to main"], ["Human gate", "Yes: a reviewer other than the requester"], ["On failure", "Changes requested → @copilot on the PR (while it is open)"], ["Status", "Documented"]], "prod": [["Agent", "— (deterministic workflow)"], ["File", ".github/workflows/release.yml + production environment"], ["Triggered by", "push to main / tag v*"], ["Runs on", "GitHub Actions + Azure (OIDC)"], ["Output → signal", "Deployment + telemetry in Application Insights"], ["Human gate", "Approve the production deployment"], ["On failure", "Smoke test fails → rollback + release-failure issue (assignees: copilot after triage)"], ["Status", "Documented (Actions)"]], "s_spec": [["Event", "push to main (paths: specs/**/tasks.md), which happens when the spec PR is merged"], ["Listened to by", ".github/workflows/spec-dispatcher.md"], ["Result", "One issue per phase with assignees: copilot → Copilot cloud agent starts"]], "s_pr": [["Event", "pull_request opened / synchronize"], ["Listened to by", "specialists-router.md (paths-conditional) + quality-gates.yml"], ["Note", "Copilot pushes need 'Approve and run workflows' unless the setting is changed"]], "s_green": [["Event", "All required checks ✓ + labels observed and deploy-planned"], ["Listened to by", "You (review & merge). Optional: auto-merge after approval"], ["Note", "Copilot cannot approve or merge; the reviewer must not be the requester"]], "s_loop": [["Event", "daily schedule (cron)"], ["Listened to by", "telemetry-feedback.md (Telemetry Agent)"], ["Result", "create-issue labeled requirement → triggers requirements-intake.md → back to 01"]]}}</script>
+</section>
+
+<section id="letak">
+<div class="kick">Where the agentic SDLC workflow lives</div>
+<h2>Agentic workflows are the automatic “glue” between steps: they live in <code>.github/workflows/*.md</code> and run on GitHub Actions</h2>
+<p class="lead">An agentic workflow does not replace Copilot cloud agent or CI. It sits <b>between</b> steps: it listens for a signal, runs an agent with read-only permissions, then requests writes through <b>safe outputs</b> executed by separate jobs. Follow one full loop below. The light-blue dashed lane is the agentic workflow layer.</p>
+<div class="wf" id="map-root">
+ 
+ <div class="gpbar"><button id="map-play" class="on">❚❚ Pause</button><button id="map-prev">◀ Prev</button><button id="map-next">Next ▶</button><button id="map-reset">↺ Restart</button>
+ <label class="mut" style="font-size:13px">Speed <select id="map-speed"><option value="4200">Slow</option><option value="2900" selected>Normal</option><option value="1800">Fast</option></select></label></div>
+ <div class="gpwrap"><div class="svgbox"><svg class="flow2" viewBox="0 0 1292 456" role="img" aria-label="Where agentic workflows sit in the SDLC"><rect x="0" y="30" width="1292" height="84" fill="#ffffff04"/><text class="lane-lbl" x="10" y="76.0">Signal (GitHub event)</text><rect x="0" y="114" width="1292" height="84" fill="#ffffff0a"/><rect x="1" y="115" width="1290" height="82" fill="none" stroke="#39c5cf" stroke-dasharray="5 4" rx="6"/><text class="lane-lbl" x="10" y="152.0">Agentic workflow</text><text class="lane-lbl" x="10" y="168.0" style="font-weight:400;font-size:10.5px">.github/workflows/*.md</text><rect x="0" y="198" width="1292" height="84" fill="#ffffff04"/><text class="lane-lbl" x="10" y="236.0">Safe output</text><text class="lane-lbl" x="10" y="252.0" style="font-weight:400;font-size:10.5px">separate write job</text><rect x="0" y="282" width="1292" height="84" fill="#ffffff0a"/><text class="lane-lbl" x="10" y="320.0">Copilot cloud agent</text><text class="lane-lbl" x="10" y="336.0" style="font-weight:400;font-size:10.5px">&amp; Agent Merge</text><rect x="0" y="366" width="1292" height="84" fill="#ffffff04"/><text class="lane-lbl" x="10" y="404.0">Humans &amp; deterministic</text><text class="lane-lbl" x="10" y="420.0" style="font-weight:400;font-size:10.5px">workflows (.yml)</text><text class="col-lbl" x="221.0" y="20" text-anchor="middle">01 Req</text><line x1="150" y1="30" x2="150" y2="456" stroke="#21262d"/><text class="col-lbl" x="363.0" y="20" text-anchor="middle">02 Build</text><line x1="292" y1="30" x2="292" y2="456" stroke="#21262d"/><text class="col-lbl" x="505.0" y="20" text-anchor="middle">03 Specialist</text><line x1="434" y1="30" x2="434" y2="456" stroke="#21262d"/><text class="col-lbl" x="647.0" y="20" text-anchor="middle">04 Gates</text><line x1="576" y1="30" x2="576" y2="456" stroke="#21262d"/><text class="col-lbl" x="789.0" y="20" text-anchor="middle">05 Observe</text><line x1="718" y1="30" x2="718" y2="456" stroke="#21262d"/><text class="col-lbl" x="931.0" y="20" text-anchor="middle">06 Deploy</text><line x1="860" y1="30" x2="860" y2="456" stroke="#21262d"/><text class="col-lbl" x="1073.0" y="20" text-anchor="middle">Merge</text><line x1="1002" y1="30" x2="1002" y2="456" stroke="#21262d"/><text class="col-lbl" x="1215.0" y="20" text-anchor="middle">Prod + loop</text><line x1="1144" y1="30" x2="1144" y2="456" stroke="#21262d"/><g id="map-trails"></g><g class="gnode" id="m-E1"><rect x="153.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="153.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="223.0" y="69.0" text-anchor="middle">issues: labeled</text><text class="t2" x="223.0" y="86.0" text-anchor="middle">requirement</text></g><g class="gnode" id="m-W1"><rect x="153.0" y="128.0" width="136" height="56" rx="10" style="stroke:#39c5cf66"/><rect class="bar" x="153.0" y="128.0" width="5" height="56" rx="2" style="fill:#39c5cf"/><text class="t1" x="223.0" y="153.0" text-anchor="middle">requirements-intake</text><text class="t2" x="223.0" y="170.0" text-anchor="middle">Requirements Agent</text></g><g class="gnode" id="m-O1"><rect x="153.0" y="212.0" width="136" height="56" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="153.0" y="212.0" width="5" height="56" rx="2" style="fill:#3fb950"/><text class="t1" x="223.0" y="237.0" text-anchor="middle">create-pull-request</text><text class="t2" x="223.0" y="254.0" text-anchor="middle">spec PR</text></g><g class="gnode" id="m-H1"><rect x="153.0" y="380.0" width="136" height="56" rx="10" style="stroke:#f0883e66"/><rect class="bar" x="153.0" y="380.0" width="5" height="56" rx="2" style="fill:#f0883e"/><text class="t1" x="223.0" y="405.0" text-anchor="middle">Approve spec PR</text><text class="t2" x="223.0" y="422.0" text-anchor="middle">human gate</text></g><g class="gnode" id="m-E2"><rect x="295.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="295.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="365.0" y="69.0" text-anchor="middle">push main</text><text class="t2" x="365.0" y="86.0" text-anchor="middle">specs/**/tasks.md</text></g><g class="gnode" id="m-W2"><rect x="295.0" y="128.0" width="136" height="56" rx="10" style="stroke:#39c5cf66"/><rect class="bar" x="295.0" y="128.0" width="5" height="56" rx="2" style="fill:#39c5cf"/><text class="t1" x="365.0" y="153.0" text-anchor="middle">spec-dispatcher</text><text class="t2" x="365.0" y="170.0" text-anchor="middle">reads tasks.md</text></g><g class="gnode" id="m-O2"><rect x="295.0" y="212.0" width="136" height="56" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="295.0" y="212.0" width="5" height="56" rx="2" style="fill:#3fb950"/><text class="t1" x="365.0" y="237.0" text-anchor="middle">create-issue ×N</text><text class="t2" x="365.0" y="254.0" text-anchor="middle">assignees: copilot</text></g><g class="gnode" id="m-C2"><rect x="295.0" y="296.0" width="136" height="56" rx="10" style="stroke:#a371f766"/><rect class="bar" x="295.0" y="296.0" width="5" height="56" rx="2" style="fill:#a371f7"/><text class="t1" x="365.0" y="321.0" text-anchor="middle">implementer</text><text class="t2" x="365.0" y="338.0" text-anchor="middle">draft PR per phase</text></g><g class="gnode" id="m-E3"><rect x="437.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="437.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="507.0" y="69.0" text-anchor="middle">pull_request</text><text class="t2" x="507.0" y="86.0" text-anchor="middle">paths filter</text></g><g class="gnode" id="m-W3"><rect x="437.0" y="128.0" width="136" height="56" rx="10" style="stroke:#39c5cf66"/><rect class="bar" x="437.0" y="128.0" width="5" height="56" rx="2" style="fill:#39c5cf"/><text class="t1" x="507.0" y="153.0" text-anchor="middle">specialists-router</text><text class="t2" x="507.0" y="170.0" text-anchor="middle">db · api · infra · ui</text></g><g class="gnode" id="m-O3"><rect x="437.0" y="212.0" width="136" height="56" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="437.0" y="212.0" width="5" height="56" rx="2" style="fill:#3fb950"/><text class="t1" x="507.0" y="237.0" text-anchor="middle">submit-review</text><text class="t2" x="507.0" y="254.0" text-anchor="middle">+ push small fix</text></g><g class="gnode" id="m-C4"><rect x="579.0" y="296.0" width="136" height="56" rx="10" style="stroke:#a371f766"/><rect class="bar" x="579.0" y="296.0" width="5" height="56" rx="2" style="fill:#a371f7"/><text class="t1" x="649.0" y="321.0" text-anchor="middle">Agent Merge</text><text class="t2" x="649.0" y="338.0" text-anchor="middle">+ Copilot code review</text></g><g class="gnode" id="m-D4"><rect x="579.0" y="380.0" width="136" height="56" rx="10" style="stroke:#58a6ff66"/><rect class="bar" x="579.0" y="380.0" width="5" height="56" rx="2" style="fill:#58a6ff"/><text class="t1" x="649.0" y="405.0" text-anchor="middle">quality-gates.yml</text><text class="t2" x="649.0" y="422.0" text-anchor="middle">test→a11y→perf→sec</text></g><g class="gnode" id="m-E5"><rect x="721.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="721.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="791.0" y="69.0" text-anchor="middle">workflow_run</text><text class="t2" x="791.0" y="86.0" text-anchor="middle">quality-gates ✓</text></g><g class="gnode" id="m-W5"><rect x="721.0" y="128.0" width="136" height="56" rx="10" style="stroke:#39c5cf66"/><rect class="bar" x="721.0" y="128.0" width="5" height="56" rx="2" style="fill:#39c5cf"/><text class="t1" x="791.0" y="153.0" text-anchor="middle">observe</text><text class="t2" x="791.0" y="170.0" text-anchor="middle">Observability Agent</text></g><g class="gnode" id="m-O5"><rect x="721.0" y="212.0" width="136" height="56" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="721.0" y="212.0" width="5" height="56" rx="2" style="fill:#3fb950"/><text class="t1" x="791.0" y="237.0" text-anchor="middle">push-to-pr-branch</text><text class="t2" x="791.0" y="254.0" text-anchor="middle">+ label observed</text></g><g class="gnode" id="m-E6"><rect x="863.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="863.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="933.0" y="69.0" text-anchor="middle">pull_request</text><text class="t2" x="933.0" y="86.0" text-anchor="middle">labeled observed</text></g><g class="gnode" id="m-W6"><rect x="863.0" y="128.0" width="136" height="56" rx="10" style="stroke:#39c5cf66"/><rect class="bar" x="863.0" y="128.0" width="5" height="56" rx="2" style="fill:#39c5cf"/><text class="t1" x="933.0" y="153.0" text-anchor="middle">deploy-advisor</text><text class="t2" x="933.0" y="170.0" text-anchor="middle">Deployment Agent</text></g><g class="gnode" id="m-O6"><rect x="863.0" y="212.0" width="136" height="56" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="863.0" y="212.0" width="5" height="56" rx="2" style="fill:#3fb950"/><text class="t1" x="933.0" y="237.0" text-anchor="middle">add-comment</text><text class="t2" x="933.0" y="254.0" text-anchor="middle">+ label deploy-planned</text></g><g class="gnode" id="m-E7"><rect x="1005.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="1005.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="1075.0" y="69.0" text-anchor="middle">Gates green</text><text class="t2" x="1075.0" y="86.0" text-anchor="middle">all checks ✓</text></g><g class="gnode" id="m-H7"><rect x="1005.0" y="380.0" width="136" height="56" rx="10" style="stroke:#f0883e66"/><rect class="bar" x="1005.0" y="380.0" width="5" height="56" rx="2" style="fill:#f0883e"/><text class="t1" x="1075.0" y="405.0" text-anchor="middle">Review + merge</text><text class="t2" x="1075.0" y="422.0" text-anchor="middle">human gate</text></g><g class="gnode" id="m-D8"><rect x="1147.0" y="380.0" width="136" height="56" rx="10" style="stroke:#58a6ff66"/><rect class="bar" x="1147.0" y="380.0" width="5" height="56" rx="2" style="fill:#58a6ff"/><text class="t1" x="1217.0" y="405.0" text-anchor="middle">release.yml</text><text class="t2" x="1217.0" y="422.0" text-anchor="middle">+ approve production</text></g><g class="gnode" id="m-E8"><rect x="1147.0" y="44.0" width="136" height="56" rx="10" style="stroke:#8b949e66"/><rect class="bar" x="1147.0" y="44.0" width="5" height="56" rx="2" style="fill:#8b949e"/><text class="t1" x="1217.0" y="69.0" text-anchor="middle">schedule: daily</text><text class="t2" x="1217.0" y="86.0" text-anchor="middle">telemetry</text></g><g class="gnode" id="m-W8"><rect x="1147.0" y="128.0" width="136" height="56" rx="10" style="stroke:#39c5cf66"/><rect class="bar" x="1147.0" y="128.0" width="5" height="56" rx="2" style="fill:#39c5cf"/><text class="t1" x="1217.0" y="153.0" text-anchor="middle">telemetry-feedback</text><text class="t2" x="1217.0" y="170.0" text-anchor="middle">Telemetry Agent</text></g><g class="gnode" id="m-O8"><rect x="1147.0" y="212.0" width="136" height="56" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="1147.0" y="212.0" width="5" height="56" rx="2" style="fill:#3fb950"/><text class="t1" x="1217.0" y="237.0" text-anchor="middle">create-issue</text><text class="t2" x="1217.0" y="254.0" text-anchor="middle">label requirement</text></g><g class="tok2" id="map-tok"><circle class="p" r="9"/><circle class="c" r="7"/></g></svg></div>
+  <div><div class="cap2" id="map-cap"><div class="mut" style="font-size:12px" id="map-num"></div><span class="src" id="map-src"></span><h3 id="map-title"></h3><p id="map-body"></p><div class="prog"><i id="map-prog"></i></div></div>
+  <div class="term"><div class="termhd"><i></i><i></i><i></i>&nbsp;Event log</div><div class="termbody" id="map-log"></div></div></div>
+ </div>
+ <script type="application/json" id="map-data">{"pos": {"E1": [221.0, 72.0], "W1": [221.0, 156.0], "O1": [221.0, 240.0], "H1": [221.0, 408.0], "E2": [363.0, 72.0], "W2": [363.0, 156.0], "O2": [363.0, 240.0], "C2": [363.0, 324.0], "E3": [505.0, 72.0], "W3": [505.0, 156.0], "O3": [505.0, 240.0], "C4": [647.0, 324.0], "D4": [647.0, 408.0], "E5": [789.0, 72.0], "W5": [789.0, 156.0], "O5": [789.0, 240.0], "E6": [931.0, 72.0], "W6": [931.0, 156.0], "O6": [931.0, 240.0], "E7": [1073.0, 72.0], "H7": [1073.0, 408.0], "D8": [1215.0, 408.0], "E8": [1215.0, 72.0], "W8": [1215.0, 156.0], "O8": [1215.0, 240.0]}, "scen": [[{"n": "E1", "src": "event", "t": "Signal: issue labeled requirement", "b": "From a human or from the Telemetry Agent in the previous loop.", "log": ["on: issues  types: [labeled]"], "k": ""}, {"n": "W1", "src": "aw", "t": "Requirements Agent runs", "b": "The agentic workflow is compiled to .lock.yml and runs on GitHub Actions. The agent job is read-only.", "log": ["permissions: contents: read, issues: read", "agent: EARS requirements + spec/plan/tasks + acceptance tests"], "k": ""}, {"n": "O1", "src": "so", "t": "Safe output opens the spec PR", "b": "A separate job with write permission. The agent itself never holds a write token.", "log": ["create_pull_request '[spec] 002-leave-cancel'"], "k": ""}, {"n": "H1", "src": "human", "t": "You approve and merge", "b": "", "log": ["you: approve + merge spec PR"], "k": ""}, {"n": "E2", "src": "event", "t": "Signal: Spec merged", "b": "", "log": ["on: push  paths: [specs/**/tasks.md]"], "k": ""}, {"n": "W2", "src": "aw", "t": "Dispatcher reads tasks.md", "b": "", "log": ["4 phases -> 4 issues"], "k": ""}, {"n": "O2", "src": "so", "t": "Issues created and assigned to Copilot", "b": "create-issue with assignees: [copilot]. For existing issues: assign-to-agent (can pick a custom-agent).", "log": ["create_issue x4  assignees: copilot"], "k": ""}, {"n": "C2", "src": "agent", "t": "Copilot cloud agent builds", "b": "The harness is active: setup steps, hooks, playbook skill.", "log": ["copilot/phase-1 -> draft PR #70"], "k": ""}, {"n": "E3", "src": "event", "t": "Signal: PR ready", "b": "", "log": ["on: pull_request  paths: [migrations/**, contracts/**, infra/**, apps/web/**]"], "k": ""}, {"n": "W3", "src": "aw", "t": "Only the relevant specialist", "b": "This PR touches migrations/**, so only the Database Agent runs.", "log": ["matched: migrations/** -> db-specialist"], "k": ""}, {"n": "O3", "src": "so", "t": "Review + small fix", "b": "", "log": ["submit_pull_request_review: COMMENT (index on leave.employee_id)", "push_to_pull_request_branch: add index"], "k": ""}, {"n": "D4", "src": "ci", "t": "Ordered quality gates", "b": "Deterministic workflow; the order is set with needs:.", "log": ["tests ✓ -> a11y ✕ -> perf (skipped) -> security (skipped)"], "k": "err"}, {"n": "C4", "src": "agent", "t": "Agent Merge fixes it", "b": "Watch and fix detects the failed workflow and fixes the aria-label.", "log": ["agent merge: fix failed workflow 'quality-gates'", "commit: add aria-label to Cancel button"], "k": ""}, {"n": "D4", "src": "ci", "t": "Gates green", "b": "", "log": ["tests ✓ a11y ✓ perf ✓ security ✓"], "k": "ok"}, {"n": "E5", "src": "event", "t": "Signal: workflow_run succeeded", "b": "", "log": ["on: workflow_run  workflows: [quality-gates]  types: [completed]"], "k": ""}, {"n": "W5", "src": "aw", "t": "Observability Agent", "b": "", "log": ["add span 'leave.cancel', metric leave_cancel_total, alert p95 > 800ms"], "k": ""}, {"n": "O5", "src": "so", "t": "Push instrumentation", "b": "The new push runs the gates again.", "log": ["push_to_pull_request_branch + add_labels: [observed]"], "k": ""}, {"n": "E6", "src": "event", "t": "Signal: label observed", "b": "", "log": ["on: pull_request  types: [labeled]"], "k": ""}, {"n": "W6", "src": "aw", "t": "Deployment Agent", "b": "", "log": ["strategy: slot swap; migration before swap; rollback: swap back"], "k": ""}, {"n": "O6", "src": "so", "t": "Deployment plan on the PR", "b": "", "log": ["add_comment (plan) + add_labels: [deploy-planned]"], "k": ""}, {"n": "E7", "src": "event", "t": "Signal: Gates green", "b": "", "log": ["required checks ✓  labels: observed, deploy-planned"], "k": "ok"}, {"n": "H7", "src": "human", "t": "You review and merge", "b": "", "log": ["you: approve + merge PR #70"], "k": ""}, {"n": "D8", "src": "ci", "t": "Release to production", "b": "", "log": ["release.yml: staging ✓ -> approve -> production ✓"], "k": "ok"}, {"n": "E8", "src": "event", "t": "Signal: daily schedule", "b": "", "log": ["on: schedule  cron: '0 1 * * *'"], "k": ""}, {"n": "W8", "src": "aw", "t": "Telemetry Agent reads App Insights", "b": "Through MCP/KQL. The Azure hosts must be allowed by the workflow firewall/network.", "log": ["exceptions(leave.cancel) +240% since v1.3.0"], "k": ""}, {"n": "O8", "src": "so", "t": "New requirement issue", "b": "Back to 01. The cycle runs by itself; humans only act at the gates.", "log": ["create_issue '[requirement] handle cancel after approval' labels: [requirement]"], "k": "ok"}]], "src": {"agent": ["Copilot agent", "#a371f7"], "hook": ["Hook (deterministic)", "#3fb950"], "instr": ["Instructions (always loaded)", "#d29922"], "skill": ["Playbook skill (loaded when relevant)", "#db61a2"], "plat": ["GitHub platform", "#58a6ff"], "human": ["You (human)", "#f0883e"], "err": ["Error signal", "#f85149"], "event": ["GitHub event", "#8b949e"], "aw": ["Agentic workflow (read-only)", "#39c5cf"], "so": ["Safe output (separate job)", "#3fb950"], "ci": ["Deterministic Actions", "#58a6ff"]}, "prefix": "m-"}</script>
+</div>
+<h3>Three kinds of “engine” in your repository</h3>
+<div class="tbl"><table><tr><th></th><th>Copilot cloud agent</th><th>Agentic workflow (gh-aw)</th><th>Regular Actions workflow</th></tr><tr><td><b>File location</b></td><td>No workflow file; triggered by assigning an issue. Profile: <code>.github/agents/*.agent.md</code></td><td><code>.github/workflows/&lt;name&gt;.md</code> + compiled <code>&lt;name&gt;.lock.yml</code></td><td><code>.github/workflows/*.yml</code></td></tr><tr><td><b>Runs on</b></td><td>Cloud agent environment (GitHub Actions or cloud sandbox)</td><td>GitHub Actions runner (agent job + safe-output jobs)</td><td>GitHub Actions runner</td></tr><tr><td><b>Triggered by</b></td><td>Issue assigned to Copilot, @copilot, Agent Merge</td><td>Any Actions event: issues, push, pull_request, workflow_run, schedule</td><td>Actions events</td></tr><tr><td><b>Writes code?</b></td><td>Yes, on a copilot/* branch through a draft PR</td><td>Not directly. Requests via safe outputs (PR, push to PR branch, issue, comment, label)</td><td>Yes (per script)</td></tr><tr><td><b>Nature</b></td><td>AI, one task one PR</td><td>Read-only AI + controlled writes</td><td>Deterministic</td></tr><tr><td><b>Role in the pipeline</b></td><td>02 Build, gate fixing (Agent Merge)</td><td>Signal orchestrator: 01, 03, 05, 06, dispatcher, telemetry loop</td><td>04 Gates, release, deploy</td></tr></table></div>
+<div class="callout"><b>Required for signals to chain automatically:</b> PRs or pushes made with <code>GITHUB_TOKEN</code> do not trigger other workflows (GitHub Actions cascade prevention). Use a GitHub App or a dedicated token in safe outputs (<code>github-app:</code>, <code>GH_AW_CI_TRIGGER_TOKEN</code>). Without it, the chain stops at the first step.</div>
+</section>
+
+<section id="error">
+<div class="kick">How the agent knows the fix when something fails</div>
+<h2>Error-recovery workflow: from the failure signal to the next step</h2>
+<p class="lead">Pick a scenario. The token follows the path that is actually taken. The right panel shows <b>what the agent sees</b> in its context at each step: the original error, the hook's hint, the playbook row, up to your decision.</p>
+<div class="wf" id="err-root">
+ <div class="scn"><button data-scn-for="err" data-i="0" style="border-color:#a371f7" class="cur">Ambiguous ticket (automated)<small>01 Requirements</small></button><button data-scn-for="err" data-i="1" style="border-color:#3fb950" class="">Host blocked by the firewall<small>02 Build</small></button><button data-scn-for="err" data-i="2" style="border-color:#3fb950" class="">Command denied by the guard<small>02 Build</small></button><button data-scn-for="err" data-i="3" style="border-color:#3fb950" class="">Tests fail when the agent says done<small>02 Build</small></button><button data-scn-for="err" data-i="4" style="border-color:#f78166" class="">CI red on the PR (Agent Merge)<small>04 Gates</small></button><button data-scn-for="err" data-i="5" style="border-color:#f78166" class="">Accessibility gate red<small>04 Gates</small></button><button data-scn-for="err" data-i="6" style="border-color:#f78166" class="">Flaky test → escalation<small>04 Gates</small></button><button data-scn-for="err" data-i="7" style="border-color:#db61a2" class="">Staging smoke test fails<small>Prod</small></button></div>
+ <div class="gpbar"><button id="err-play" class="on">❚❚ Pause</button><button id="err-prev">◀ Prev</button><button id="err-next">Next ▶</button><button id="err-reset">↺ Restart</button>
+ <label class="mut" style="font-size:13px">Speed <select id="err-speed"><option value="4200">Slow</option><option value="2900" selected>Normal</option><option value="1800">Fast</option></select></label></div>
+ <div class="gpwrap"><div class="svgbox"><svg class="flow2" viewBox="0 0 1248 462" role="img" aria-label="Error recovery workflow"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#484f58"/></marker></defs><path class="edge" d="M156.0 100.0 L192.0 100.0" marker-end="url(#ah)"/><path class="edge" d="M336.0 100.0 L372.0 100.0" marker-end="url(#ah)"/><g class="elab"><rect x="333.0" y="91.0" width="42.0" height="17" rx="8"/><text x="354.0" y="103.5" text-anchor="middle">allow</text></g><path class="edge" d="M234 71.0 C234 23.0,114 23.0,114 71.0" marker-end="url(#ah)"/><g class="elab"><rect x="129.0" y="22.0" width="90.0" height="17" rx="8"/><text x="174.0" y="34.5" text-anchor="middle">deny + reason</text></g><path class="edge" d="M516.0 100.0 L552.0 100.0" marker-end="url(#ah)"/><g class="elab"><rect x="516.0" y="91.0" width="36.0" height="17" rx="8"/><text x="534.0" y="103.5" text-anchor="middle">fail</text></g><path class="edge" d="M516.0 130.0 L732.0 220.0" marker-end="url(#ah)"/><g class="elab"><rect x="597.0" y="166.0" width="54.0" height="17" rx="8"/><text x="624.0" y="178.5" text-anchor="middle">success</text></g><path class="edge" d="M696.0 100.0 L732.0 100.0" marker-end="url(#ah)"/><path class="edge" d="M876.0 100.0 L912.0 100.0" marker-end="url(#ah)"/><path class="edge" d="M1056.0 100.0 L1092.0 100.0" marker-end="url(#ah)"/><path class="edge" d="M1164.0 132.0 L1164.0 218.0" marker-end="url(#ah)"/><path class="edge" d="M1092.0 250.0 L1056.0 250.0" marker-end="url(#ah)"/><path class="edge" d="M912.0 250.0 L876.0 250.0" marker-end="url(#ah)"/><path class="edge" d="M732.0 250.0 L696.0 250.0" marker-end="url(#ah)"/><g class="elab"><rect x="699.0" y="241.0" width="30.0" height="17" rx="8"/><text x="714.0" y="253.5" text-anchor="middle">yes</text></g><path class="edge" d="M552.0 250.0 L516.0 250.0" marker-end="url(#ah)"/><g class="elab"><rect x="523.0" y="241.0" width="22.0" height="17" rx="8"/><text x="534.0" y="253.5" text-anchor="middle">✓</text></g><path class="edge" d="M644 221.0 C664 159.0,1124 159.0,1144 221.0" marker-end="url(#ah)"/><g class="elab"><rect x="993.0" y="168.0" width="42.0" height="17" rx="8"/><text x="1014.0" y="180.5" text-anchor="middle">block</text></g><path class="edge" d="M372.0 250.0 L336.0 250.0" marker-end="url(#ah)"/><g class="elab"><rect x="343.0" y="241.0" width="22.0" height="17" rx="8"/><text x="354.0" y="253.5" text-anchor="middle">✓</text></g><path class="edge" d="M482.4 218.0 L585.6 132.0" marker-end="url(#ah)"/><g class="elab"><rect x="510.0" y="166.0" width="48.0" height="17" rx="8"/><text x="534.0" y="178.5" text-anchor="middle">CI red</text></g><path class="edge" d="M804.0 282.0 L804.0 368.0" marker-end="url(#ah)"/><g class="elab"><rect x="792.0" y="316.0" width="24.0" height="17" rx="8"/><text x="804.0" y="328.5" text-anchor="middle">no</text></g><path class="edge" d="M876.0 370.0 L1092.0 280.0" marker-end="url(#ah)"/><g class="elab"><rect x="951.0" y="316.0" width="66.0" height="17" rx="8"/><text x="984.0" y="328.5" text-anchor="middle">try again</text></g><path class="edge" d="M732.0 400.0 L336.0 400.0" marker-end="url(#ah)"/><g class="elab"><rect x="507.0" y="391.0" width="54.0" height="17" rx="8"/><text x="534.0" y="403.5" text-anchor="middle">used up</text></g><path class="edge" d="M225.6 368.0 L122.4 282.0" marker-end="url(#ah)"/><path class="edge" d="M84.0 218.0 L84.0 132.0" marker-end="url(#ah)"/><g class="elab"><rect x="54.0" y="166.0" width="60.0" height="17" rx="8"/><text x="84.0" y="178.5" text-anchor="middle">decision</text></g><g id="err-trails"></g><g class="gnode" id="e-act"><rect x="15.0" y="71.0" width="138" height="58" rx="10" style="stroke:#a371f766"/><rect class="bar" x="15.0" y="71.0" width="5" height="58" rx="2" style="fill:#a371f7"/><text class="t1" x="86" y="97" text-anchor="middle">Agent acts</text><text class="t2" x="86" y="114" text-anchor="middle">tool call / command</text></g><g class="gnode" id="e-pre"><rect x="195.0" y="71.0" width="138" height="58" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="195.0" y="71.0" width="5" height="58" rx="2" style="fill:#3fb950"/><text class="t1" x="266" y="97" text-anchor="middle">preToolUse hook</text><text class="t2" x="266" y="114" text-anchor="middle">allow / deny</text></g><g class="gnode" id="e-run"><rect x="375.0" y="71.0" width="138" height="58" rx="10" style="stroke:#a371f766"/><rect class="bar" x="375.0" y="71.0" width="5" height="58" rx="2" style="fill:#a371f7"/><text class="t1" x="446" y="97" text-anchor="middle">Tool runs</text><text class="t2" x="446" y="114" text-anchor="middle">bash · edit · MCP</text></g><g class="gnode" id="e-err"><rect x="555.0" y="71.0" width="138" height="58" rx="10" style="stroke:#f8514966"/><rect class="bar" x="555.0" y="71.0" width="5" height="58" rx="2" style="fill:#f85149"/><text class="t1" x="626" y="97" text-anchor="middle">Error detected</text><text class="t2" x="626" y="114" text-anchor="middle">exit ≠ 0 · CI red</text></g><g class="gnode" id="e-hint"><rect x="735.0" y="71.0" width="138" height="58" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="735.0" y="71.0" width="5" height="58" rx="2" style="fill:#3fb950"/><text class="t1" x="806" y="97" text-anchor="middle">postToolUseFailure</text><text class="t2" x="806" y="114" text-anchor="middle">playbook hint (exit 2)</text></g><g class="gnode" id="e-instr"><rect x="915.0" y="71.0" width="138" height="58" rx="10" style="stroke:#d2992266"/><rect class="bar" x="915.0" y="71.0" width="5" height="58" rx="2" style="fill:#d29922"/><text class="t1" x="986" y="97" text-anchor="middle">Instructions</text><text class="t2" x="986" y="114" text-anchor="middle">error protocol</text></g><g class="gnode" id="e-skill"><rect x="1095.0" y="71.0" width="138" height="58" rx="10" style="stroke:#db61a266"/><rect class="bar" x="1095.0" y="71.0" width="5" height="58" rx="2" style="fill:#db61a2"/><text class="t1" x="1166" y="97" text-anchor="middle">Playbook skill</text><text class="t2" x="1166" y="114" text-anchor="middle">classify the step</text></g><g class="gnode" id="e-human"><rect x="15.0" y="221.0" width="138" height="58" rx="10" style="stroke:#f0883e66"/><rect class="bar" x="15.0" y="221.0" width="5" height="58" rx="2" style="fill:#f0883e"/><text class="t1" x="86" y="247" text-anchor="middle">You decide</text><text class="t2" x="86" y="264" text-anchor="middle">reply @copilot</text></g><g class="gnode" id="e-done"><rect x="195.0" y="221.0" width="138" height="58" rx="10" style="stroke:#58a6ff66"/><rect class="bar" x="195.0" y="221.0" width="5" height="58" rx="2" style="fill:#58a6ff"/><text class="t1" x="266" y="247" text-anchor="middle">Next step</text><text class="t2" x="266" y="264" text-anchor="middle">PR ready for review</text></g><g class="gnode" id="e-plat"><rect x="375.0" y="221.0" width="138" height="58" rx="10" style="stroke:#58a6ff66"/><rect class="bar" x="375.0" y="221.0" width="5" height="58" rx="2" style="fill:#58a6ff"/><text class="t1" x="446" y="247" text-anchor="middle">Platform</text><text class="t2" x="446" y="264" text-anchor="middle">CI · Agent Merge</text></g><g class="gnode" id="e-stop"><rect x="555.0" y="221.0" width="138" height="58" rx="10" style="stroke:#3fb95066"/><rect class="bar" x="555.0" y="221.0" width="5" height="58" rx="2" style="fill:#3fb950"/><text class="t1" x="626" y="247" text-anchor="middle">agentStop hook</text><text class="t2" x="626" y="264" text-anchor="middle">test gate</text></g><g class="gnode" id="e-ok"><rect x="735.0" y="221.0" width="138" height="58" rx="10" style="stroke:#a371f766"/><rect class="bar" x="735.0" y="221.0" width="5" height="58" rx="2" style="fill:#a371f7"/><text class="t1" x="806" y="247" text-anchor="middle">Succeeded?</text><text class="t2" x="806" y="264" text-anchor="middle">check the result</text></g><g class="gnode" id="e-retry"><rect x="915.0" y="221.0" width="138" height="58" rx="10" style="stroke:#a371f766"/><rect class="bar" x="915.0" y="221.0" width="5" height="58" rx="2" style="fill:#a371f7"/><text class="t1" x="986" y="247" text-anchor="middle">Rerun</text><text class="t2" x="986" y="264" text-anchor="middle">the same command</text></g><g class="gnode" id="e-fix"><rect x="1095.0" y="221.0" width="138" height="58" rx="10" style="stroke:#a371f766"/><rect class="bar" x="1095.0" y="221.0" width="5" height="58" rx="2" style="fill:#a371f7"/><text class="t1" x="1166" y="247" text-anchor="middle">Apply the fix</text><text class="t2" x="1166" y="264" text-anchor="middle">per the playbook</text></g><g class="gnode" id="e-blocked"><rect x="195.0" y="371.0" width="138" height="58" rx="10" style="stroke:#f0883e66"/><rect class="bar" x="195.0" y="371.0" width="5" height="58" rx="2" style="fill:#f0883e"/><text class="t1" x="266" y="397" text-anchor="middle">## BLOCKED</text><text class="t2" x="266" y="414" text-anchor="middle">in the PR description</text></g><g class="gnode" id="e-budget"><rect x="735.0" y="371.0" width="138" height="58" rx="10" style="stroke:#a371f766"/><rect class="bar" x="735.0" y="371.0" width="5" height="58" rx="2" style="fill:#a371f7"/><text class="t1" x="806" y="397" text-anchor="middle">Retry budget</text><text class="t2" x="806" y="414" text-anchor="middle">2x used up?</text></g><g class="tok2" id="err-tok"><circle class="p" r="9"/><circle class="c" r="7"/></g></svg></div>
+  <div><div class="cap2" id="err-cap"><div class="mut" style="font-size:12px" id="err-num"></div><span class="src" id="err-src"></span><h3 id="err-title"></h3><p id="err-body"></p><div class="prog"><i id="err-prog"></i></div></div>
+  <div class="term"><div class="termhd"><i></i><i></i><i></i>&nbsp;What the agent sees (context)</div><div class="termbody" id="err-log"></div></div></div>
+ </div>
+ <script type="application/json" id="err-data">{"pos": {"act": [84, 100], "pre": [264, 100], "run": [444, 100], "err": [624, 100], "hint": [804, 100], "instr": [984, 100], "skill": [1164, 100], "human": [84, 250], "done": [264, 250], "plat": [444, 250], "stop": [624, 250], "ok": [804, 250], "retry": [984, 250], "fix": [1164, 250], "blocked": [264, 400], "budget": [804, 400]}, "scen": [[{"n": "act", "src": "agent", "t": "Requirements Agent starts", "b": "Triggered by the requirement label. The agent tries to write EARS requirements from the issue.", "log": ["issue #80 'Employees can cancel leave'", "/speckit-specify ..."], "k": ""}, {"n": "run", "src": "agent", "t": "Requirements checklist", "b": "", "log": ["✕ CHK003 Until when is cancellation allowed? (not stated)", "✕ CHK005 Must the manager approve a cancellation?"], "k": "err"}, {"n": "err", "src": "err", "t": "Quality gate failed", "b": "EARS needs a clear trigger and response: 'When <trigger>, the system shall <response>'.", "log": ["requirements checklist: 2 failing items"], "k": "err"}, {"n": "instr", "src": "instr", "t": "Instructions forbid guessing", "b": "", "log": ["[instructions] Never implement behaviour that is not in spec.md."], "k": ""}, {"n": "skill", "src": "skill", "t": "Playbook row REQUIREMENTS", "b": "Ambiguous ticket: ask on the issue, add needs-info, stop (noop). Do not open a spec PR.", "log": ["[skill] REQ | ambiguous ticket -> add-comment questions + needs-info, stop"], "k": ""}, {"n": "budget", "src": "agent", "t": "Cannot be solved alone", "b": "The answer is a business decision, so it goes straight to a human (no retry).", "log": ["escalate: business decision"], "k": ""}, {"n": "blocked", "src": "human", "t": "Questions posted (safe output)", "b": "Comment on the issue via add-comment, not on a PR.", "log": ["add_comment #80:", "Q1 Until when is cancellation allowed?", "Q2 Does the manager need to approve?", "add_labels: [needs-info]"], "k": ""}, {"n": "human", "src": "human", "t": "You answer on the issue", "b": "Then the requirement label is re-applied: the signal triggers the agent again.", "log": ["you: up to 1 day before the leave; no approval needed", "label: requirement"], "k": ""}, {"n": "act", "src": "agent", "t": "Agent runs again with the answers", "b": "", "log": ["EARS: When an employee cancels approved leave at least 1 day before start, the system shall restore the balance."], "k": ""}, {"n": "retry", "src": "agent", "t": "Checklist again", "b": "", "log": ["/speckit-checklist ✓ all items pass"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Passed", "b": "", "log": ["gate passed"], "k": "ok"}, {"n": "done", "src": "plat", "t": "Spec PR opened", "b": "Waiting for your approval (human gate #1).", "log": ["create_pull_request '[spec] 002-leave-cancel'"], "k": "ok"}], [{"n": "act", "src": "agent", "t": "Agent installs a package", "b": "The agent tries to install pdf-lib from a registry mirror that is not on the allowlist.", "log": ["$ npm install pdf-lib --registry https://npm.mirror.example.net"], "k": ""}, {"n": "pre", "src": "hook", "t": "preToolUse allows it", "b": "The command is not destructive, so the guard returns {} (allow).", "log": ["[hook preToolUse] {}  -> allow"], "k": ""}, {"n": "run", "src": "agent", "t": "The command runs", "b": "The firewall blocks the connection. GitHub also writes a warning in the PR body with the blocked address and the command.", "log": ["npm ERR! getaddrinfo ENOTFOUND npm.mirror.example.net"], "k": "err"}, {"n": "err", "src": "err", "t": "Tool call failed", "b": "The failure fires the postToolUseFailure event.", "log": ["[tool result] FAILURE (exit 1)"], "k": "err"}, {"n": "hint", "src": "hook", "t": "The hook attaches a hint", "b": "The script matches the ENOTFOUND pattern and exits 2. The hint text is appended to the error message the agent reads. Deterministic, independent of the model.", "log": ["PLAYBOOK HINT: Network host blocked (BUILD/firewall).", "Do not retry other mirrors. Use the lockfile or preinstalled tools."], "k": ""}, {"n": "instr", "src": "instr", "t": "Protocol from the instructions", "b": "copilot-instructions.md is always in context: use the playbook skill, never bypass the firewall.", "log": ["[instructions] On failure use sdlc-error-playbook. Never bypass the firewall."], "k": ""}, {"n": "skill", "src": "skill", "t": "Playbook skill loaded", "b": "The skill description matches the situation (a failure), so SKILL.md enters the context. The agent finds the matching row.", "log": ["[skill] sdlc-error-playbook -> BUILD | host blocked by firewall", "  fix: use packages already in the lockfile"], "k": ""}, {"n": "fix", "src": "agent", "t": "Agent picks the fix", "b": "pdf-lib is already in package-lock.json, so npm ci from the default registry is enough.", "log": ["plan: pdf-lib@1.17.1 is in package-lock.json -> npm ci"], "k": ""}, {"n": "retry", "src": "agent", "t": "Rerun", "b": "Attempt 1 of 2.", "log": ["$ npm ci", "added 412 packages in 9s"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "Continue to the next task, then the agent declares it is done.", "log": ["attempt 1/2: success"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "Test gate", "b": "The agentStop hook runs npm test: green, decision allow.", "log": ["[hook agentStop] npm test -> 48 passed -> {}"], "k": "ok"}, {"n": "plat", "src": "plat", "t": "The platform verifies", "b": "After you click Approve and run workflows: CI, CodeQL and Copilot code review run.", "log": ["ci / verify  ✓", "CodeQL       ✓", "Copilot code review: 0 High"], "k": "ok"}, {"n": "done", "src": "plat", "t": "PR ready for review", "b": "Draft PR with a summary: tasks done, FRs covered, commands run.", "log": ["PR #42 ready for human review"], "k": "ok"}], [{"n": "act", "src": "agent", "t": "Agent tries a shortcut", "b": "There is a peer dependency conflict, so the agent tries --force.", "log": ["$ npm install chart.js --force"], "k": ""}, {"n": "pre", "src": "hook", "t": "preToolUse denies it", "b": "The guard denies it BEFORE the command runs. The denial reason is sent to the agent.", "log": ["[hook preToolUse] deny:", "Forced installs are not allowed. Align versions with plan.md."], "k": "err"}, {"n": "act", "src": "agent", "t": "Agent reads the reason", "b": "The agent picks an allowed alternative: pin a compatible version per plan.md.", "log": ["plan: pin chart.js@4.4.7 (compatible with react-chartjs-2@5)"], "k": ""}, {"n": "pre", "src": "hook", "t": "Guard allows it", "b": "No forbidden pattern.", "log": ["[hook preToolUse] {} -> allow"], "k": ""}, {"n": "run", "src": "agent", "t": "The command runs", "b": "Install succeeds without --force.", "log": ["$ npm install chart.js@4.4.7", "added 1 package"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "No retry needed.", "log": ["success"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "Test gate", "b": "npm test is green.", "log": ["[hook agentStop] 48 passed -> {}"], "k": "ok"}, {"n": "plat", "src": "plat", "t": "CI green", "b": "Required checks pass.", "log": ["ci / verify ✓"], "k": "ok"}, {"n": "done", "src": "plat", "t": "Done", "b": "On to human review.", "log": ["PR #43 ready"], "k": "ok"}], [{"n": "act", "src": "agent", "t": "Agent declares it is done", "b": "The agent believes phase 3 is complete and ends its turn.", "log": ["agent: Phase 3 (US1 submit leave) complete."], "k": ""}, {"n": "stop", "src": "hook", "t": "agentStop runs the tests", "b": "npm test fails. The hook returns decision block with 40 lines of output, forcing one more turn.", "log": ["[hook agentStop] npm test -> FAIL", "✕ applyLeave deducts 0.5 day (expected 11.5, received 12)", "decision: block"], "k": "err"}, {"n": "skill", "src": "skill", "t": "Playbook row TEST", "b": "The hook's reason names the TEST step. Skill: fix the code; change the test only if the spec changed.", "log": ["[skill] TEST | unit test fails -> reproduce single test, fix code"], "k": ""}, {"n": "fix", "src": "agent", "t": "Agent fixes the code", "b": "Half-day rounding in applyLeave() is fixed. The test is unchanged because spec FR-006 is clear.", "log": ["edit packages/domain/leave.ts  (half-day = 0.5)"], "k": ""}, {"n": "retry", "src": "agent", "t": "Rerun the test", "b": "Runs the test that failed.", "log": ["$ npm test -- -t applyLeave", "✓ applyLeave deducts 0.5 day"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "", "log": ["attempt 1/2: success"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "agentStop again", "b": "stop_hook_active=true and tests green, so allow. The one-forced-turn limit prevents long loops.", "log": ["[hook agentStop] 49 passed -> {}"], "k": "ok"}, {"n": "plat", "src": "plat", "t": "CI green", "b": "", "log": ["ci / verify ✓"], "k": "ok"}, {"n": "done", "src": "plat", "t": "Done", "b": "", "log": ["PR #44 ready"], "k": "ok"}], [{"n": "plat", "src": "plat", "t": "CI fails after approval", "b": "Integration tests fail on Actions although they passed in the agent environment (missing latest migration).", "log": ["ci / verify ✕", "error: relation \"leave_balance\" does not exist"], "k": "err"}, {"n": "err", "src": "err", "t": "Agent Merge detects the blocker", "b": "Watch and fix is on. A timeline event appears: Copilot started work because a workflow failed.", "log": ["[agent merge] blocker: failed workflow 'ci' -> starting session"], "k": "err"}, {"n": "skill", "src": "skill", "t": "CI debugging pattern", "b": "test-fixer skill/agent: list_workflow_runs → summarize_job_log_failures → get_job_logs if needed → reproduce.", "log": ["list_workflow_runs(pr=44)", "summarize_job_log_failures -> missing migration 004"], "k": ""}, {"n": "fix", "src": "agent", "t": "Fix at the source", "b": "Adds the missing 004_leave_balance.sql migration.", "log": ["create apps/api/migrations/004_leave_balance.sql"], "k": ""}, {"n": "retry", "src": "agent", "t": "Reproduce + rerun", "b": "Runs the same command as CI.", "log": ["$ npm run test:int", "✓ 12 passed"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "", "log": ["attempt 1/2: success"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "Test gate", "b": "", "log": ["[hook agentStop] -> {}"], "k": "ok"}, {"n": "human", "src": "human", "t": "Approve and run workflows", "b": "Copilot's new push waits for your approval again before workflows run.", "log": ["you: Approve and run workflows"], "k": ""}, {"n": "plat", "src": "plat", "t": "CI green", "b": "", "log": ["ci / verify ✓"], "k": "ok"}, {"n": "done", "src": "plat", "t": "Done", "b": "", "log": ["PR #44 mergeable"], "k": "ok"}], [{"n": "plat", "src": "plat", "t": "quality-gates: a11y fails", "b": "Tests pass, accessibility fails; performance and security have not run yet (chained needs:).", "log": ["tests ✓", "a11y ✕  axe: button has no accessible name (#cancel-leave)", "perf  - skipped   security - skipped"], "k": "err"}, {"n": "err", "src": "err", "t": "Agent Merge detects the blocker", "b": "Watch and fix is on; timeline: Copilot started work.", "log": ["[agent merge] blocker: failed workflow 'quality-gates'"], "k": "err"}, {"n": "skill", "src": "skill", "t": "Playbook row GATES", "b": "Read the job log, reproduce with the same command, fix the component.", "log": ["[skill] GATES | a11y fails -> reproduce with npm run test:a11y, fix component"], "k": ""}, {"n": "fix", "src": "agent", "t": "Fix the component", "b": "", "log": ["edit apps/web/src/LeaveCard.tsx  aria-label='Cancel leave'"], "k": ""}, {"n": "retry", "src": "agent", "t": "Reproduce + rerun", "b": "", "log": ["$ npm run test:a11y", "✓ 0 violations"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "", "log": ["attempt 1/2: success"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "Test gate", "b": "", "log": ["[hook agentStop] -> {}"], "k": "ok"}, {"n": "human", "src": "human", "t": "Approve and run workflows", "b": "Security default for Copilot pushes (can be automated in settings).", "log": ["you: Approve and run workflows"], "k": ""}, {"n": "plat", "src": "plat", "t": "All gates green", "b": "Security runs last and sees this fix too.", "log": ["tests ✓  a11y ✓  perf ✓  security ✓"], "k": "ok"}, {"n": "done", "src": "plat", "t": "On to 05 Observe", "b": "", "log": ["signal: workflow_run quality-gates success"], "k": "ok"}], [{"n": "run", "src": "agent", "t": "Test fails sometimes", "b": "", "log": ["$ npm test", "✕ notifies manager by email (timeout 5000ms)"], "k": "err"}, {"n": "err", "src": "err", "t": "Tool failed", "b": "", "log": ["[tool result] FAILURE"], "k": "err"}, {"n": "hint", "src": "hook", "t": "TEST hint", "b": "", "log": ["PLAYBOOK HINT: Test failure (TEST). Re-run only the failing test, fix the code."], "k": ""}, {"n": "skill", "src": "skill", "t": "Playbook row flaky", "b": "Rerun once to confirm. Flaky tests are always escalated.", "log": ["[skill] TEST | flaky -> rerun once, then report run IDs"], "k": ""}, {"n": "retry", "src": "agent", "t": "Rerun once", "b": "Passes with no code change: a sign of flakiness.", "log": ["$ npm test -- -t 'notifies manager'", "✓ passed (no code change)"], "k": ""}, {"n": "ok", "src": "agent", "t": "Not counted as fixed", "b": "Passing without a code change must not be reported as a fix.", "log": ["result: inconclusive -> escalate"], "k": "err"}, {"n": "budget", "src": "agent", "t": "Escalation rule", "b": "Playbook: flaky tests are always decided by a human (quarantine or fix).", "log": ["retry budget: n/a (always escalate)"], "k": ""}, {"n": "blocked", "src": "human", "t": "Agent writes ## BLOCKED", "b": "Standard format in the PR description so you can decide quickly.", "log": ["## BLOCKED", "- Stage: TEST  - Error class: flaky", "- Exact error: ✕ notifies manager (timeout 5000ms)", "- Tried: rerun x1 (passed)", "- Decision needed: quarantine or raise SMTP mock timeout?"], "k": ""}, {"n": "human", "src": "human", "t": "You decide", "b": "You reply on the PR. Comments from users with write access are passed to the agent.", "log": ["you: @copilot raise the SMTP mock timeout to 10s, do not quarantine"], "k": ""}, {"n": "act", "src": "agent", "t": "Agent applies the decision", "b": "", "log": ["edit apps/api/test/setup.ts (smtpMock timeout 10000)"], "k": ""}, {"n": "pre", "src": "hook", "t": "Guard", "b": "", "log": ["[hook preToolUse] {} -> allow"], "k": ""}, {"n": "run", "src": "agent", "t": "Test 3x in a row", "b": "", "log": ["$ npm test (x3)", "✓ ✓ ✓"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "", "log": ["stable"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "Test gate", "b": "", "log": ["[hook agentStop] -> {}"], "k": "ok"}, {"n": "plat", "src": "plat", "t": "CI green", "b": "", "log": ["ci / verify ✓"], "k": "ok"}, {"n": "done", "src": "plat", "t": "Done", "b": "", "log": ["PR #45 ready"], "k": "ok"}], [{"n": "plat", "src": "plat", "t": "release.yml fails", "b": "The staging smoke test returns 502.", "log": ["release v1.2.0: smoke-test staging ✕ 502 /api/leave"], "k": "err"}, {"n": "err", "src": "err", "t": "on-failure job", "b": "Automatic rollback to the previous tag and an issue with the run link.", "log": ["rollback -> v1.1.3", "issue #31 'Release v1.2.0 failed' (label release-failure)"], "k": "err"}, {"n": "human", "src": "human", "t": "You triage", "b": "The rollback/hotfix decision stays with a human. The issue is assigned to Copilot (test-fixer).", "log": ["you: assign #31 to Copilot (test-fixer)"], "k": ""}, {"n": "act", "src": "agent", "t": "Agent reads the run log", "b": "", "log": ["get_job_logs(run=…) -> DB_POOL_SIZE undefined in staging"], "k": ""}, {"n": "skill", "src": "skill", "t": "Playbook row RELEASE", "b": "Open a fix PR linked to the failed run. Do not touch release.yml (protected).", "log": ["[skill] RELEASE | smoke test fails -> fix PR linked to failed run"], "k": ""}, {"n": "fix", "src": "agent", "t": "Config fix", "b": "", "log": ["edit apps/api/config/staging.ts (DB_POOL_SIZE default 10)"], "k": ""}, {"n": "retry", "src": "agent", "t": "Build + test", "b": "", "log": ["$ npm run build && npm test  ✓"], "k": "ok"}, {"n": "ok", "src": "agent", "t": "Succeeded", "b": "", "log": ["success"], "k": "ok"}, {"n": "stop", "src": "hook", "t": "Test gate", "b": "", "log": ["[hook agentStop] -> {}"], "k": "ok"}, {"n": "plat", "src": "plat", "t": "CI green", "b": "", "log": ["ci / verify ✓"], "k": "ok"}, {"n": "done", "src": "plat", "t": "Release again", "b": "Merge, tag v1.2.1, release.yml runs again.", "log": ["tag v1.2.1 -> release"], "k": "ok"}]], "src": {"agent": ["Copilot agent", "#a371f7"], "hook": ["Hook (deterministic)", "#3fb950"], "instr": ["Instructions (always loaded)", "#d29922"], "skill": ["Playbook skill (loaded when relevant)", "#db61a2"], "plat": ["GitHub platform", "#58a6ff"], "human": ["You (human)", "#f0883e"], "err": ["Error signal", "#f85149"], "event": ["GitHub event", "#8b949e"], "aw": ["Agentic workflow (read-only)", "#39c5cf"], "so": ["Safe output (separate job)", "#3fb950"], "ci": ["Deterministic Actions", "#58a6ff"]}, "prefix": "e-"}</script>
+</div>
+<div class="three"><div class="card" style="--c:#d29922"><h3>1 · Instructions (always loaded)</h3><p style="margin:0;font-size:14px"><code>copilot-instructions.md</code> holds the protocol: use the playbook skill, retry budget 2, no shortcuts, the <code>## BLOCKED</code> format. A request to the model.</p></div><div class="card" style="--c:#db61a2"><h3>2 · Playbook skill (when relevant)</h3><p style="margin:0;font-size:14px"><code>.github/skills/sdlc-error-playbook/SKILL.md</code> holds the table <em>step → signal → fix → when to escalate</em>. Loaded automatically because its description matches a failure.</p></div><div class="card" style="--c:#3fb950"><h3>3 · Hooks (deterministic)</h3><p style="margin:0;font-size:14px"><code>preToolUse</code> denies with a reason, <code>postToolUseFailure</code> attaches a hint on error (exit 2), <code>agentStop</code> forces a fix when tests are red. The platform runs them, not the model.</p></div><div class="card" style="--c:#58a6ff"><h3>4 · Platform + humans</h3><p style="margin:0;font-size:14px">Agent Merge fixes failed workflows, Copilot code review, required checks. When the budget is used up: <code>## BLOCKED</code> → you decide → the agent continues.</p></div></div>
+<h3>Full playbook table (skill content, per step)</h3>
+<div class="tabs" id="pbtabs"><button data-pane="pb-setup" class="cur" style="border-color:#8b949e">0 Setup</button><button data-pane="pb-req" class="" style="border-color:#a371f7">01 Requirements</button><button data-pane="pb-build" class="" style="border-color:#3fb950">02 Build</button><button data-pane="pb-spec" class="" style="border-color:#d29922">03 Specialists</button><button data-pane="pb-gates" class="" style="border-color:#f78166">04 Quality gates</button><button data-pane="pb-obs" class="" style="border-color:#39c5cf">05 Observe</button><button data-pane="pb-dep" class="" style="border-color:#58a6ff">06 Deploy</button><button data-pane="pb-merge" class="" style="border-color:#db61a2">Merge + Prod</button><button data-pane="pb-loop" class="" style="border-color:#f0883e">↺ Telemetry loop</button></div><div class="pane cur" id="pb-setup"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Copilot missing from Assignees / assignment from a workflow fails</b></td><td>No session</td><td>Check the paid Copilot plan and that cloud agent is enabled (github.com/settings/copilot/features or org policy). For the assign safe output, use the token/App described in the gh-aw reference.</td><td>Org admin</td></tr><tr><td><b>Chained signals stop (PRs/issues from a workflow do not trigger other workflows)</b></td><td>No follow-up run</td><td>PRs from GITHUB_TOKEN do not trigger CI (cascade prevention). Set GH_AW_CI_TRIGGER_TOKEN or github-token-for-extra-empty-commit: app.</td><td>Repo owner (create PAT/App)</td></tr><tr><td><b>copilot-setup-steps does not run</b></td><td>Missing tools</td><td>Must be on the default branch, job named copilot-setup-steps, timeout-minutes ≤ 59.</td><td>—</td></tr><tr><td><b>Hooks do not run / every tool call is denied</b></td><td>Denied by preToolUse hook (hook errored)</td><td>Valid JSON, version 1, executable scripts. preToolUse fails closed on a crash: add guards.</td><td>Immediately</td></tr><tr><td><b>Agentic workflow does not compile</b></td><td>gh aw compile error</td><td>Fix the frontmatter; commit the .md and .lock.yml together.</td><td>—</td></tr></table></div></div><div class="pane " id="pb-req"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Ambiguous ticket</b></td><td>Agent cannot write testable EARS</td><td>add-comment with at most 5 questions + needs-info label, then noop. Never invent requirements.</td><td>Always: product owner answers</td></tr><tr><td><b>Requirements checklist fails</b></td><td>Red item in checklists/requirements.md</td><td>/speckit-clarify on that area; rerun the checklist.</td><td>If a business decision is needed</td></tr><tr><td><b>Requirement conflicts with the constitution</b></td><td>analyze finding</td><td>Change the requirement or propose a constitution change in a separate PR.</td><td>Always</td></tr><tr><td><b>Duplicate issue</b></td><td>A similar spec exists</td><td>Comment with a link to the existing spec, noop.</td><td>—</td></tr></table></div></div><div class="pane " id="pb-build"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Host blocked by the firewall</b></td><td>Warning in the PR + ENOTFOUND</td><td>postToolUseFailure hint → use the lockfile/installed tools; propose an allowlist entry under ## BLOCKED.</td><td>Admin allowlist</td></tr><tr><td><b>Tool call denied by the guard</b></td><td>Deny reason</td><td>Pick an allowed alternative; protected file → ## BLOCKED.</td><td>If no alternative exists</td></tr><tr><td><b>Tests red when the agent finishes</b></td><td>agentStop block + test output</td><td>One extra turn to fix the code (not the tests).</td><td>CI judges next</td></tr><tr><td><b>Session timeout at 59 minutes</b></td><td>Session stops</td><td>Split the phase; the dispatcher creates smaller issues.</td><td>If it repeats</td></tr><tr><td><b>Merge conflict</b></td><td>Merge box</td><td>Agent Merge: Resolve merge conflicts.</td><td>Another team's area</td></tr></table></div></div><div class="pane " id="pb-spec"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Destructive migration (DROP/ALTER of populated columns)</b></td><td>Diff in migrations/**</td><td>Database Agent: request changes + suggest an expand/contract migration. No push.</td><td>DBA / data owner</td></tr><tr><td><b>Breaking API contract change</b></td><td>Diff in contracts/openapi.yaml</td><td>API Contract Agent: flag as breaking, suggest a new endpoint version.</td><td>API consumer owner</td></tr><tr><td><b>Unsafe IaC (public endpoint, no private link)</b></td><td>Diff in infra/**</td><td>Infra Agent: review + small fix (e.g. publicNetworkAccess: Disabled).</td><td>Platform team</td></tr><tr><td><b>Specialist and implementer clash on the same branch</b></td><td>Push conflict</td><td>Specialist only reviews while a Copilot session is active; pushes only when the PR is idle.</td><td>—</td></tr></table></div></div><div class="pane " id="pb-gates"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Workflows do not run on a Copilot PR</b></td><td>Waiting for approval</td><td>Security default: Approve and run workflows. Can be changed to run automatically (weigh the risk).</td><td>Human (default)</td></tr><tr><td><b>Test / a11y / perf fails</b></td><td>Red check</td><td>Agent Merge fixes failed workflows; test-fixer: list_workflow_runs → summarize_job_log_failures → get_job_logs.</td><td>After 2 attempts</td></tr><tr><td><b>Flaky test</b></td><td>Passes on rerun</td><td>Not considered fixed; ## BLOCKED with run IDs.</td><td>Always</td></tr><tr><td><b>CodeQL / High-Critical dependency</b></td><td>Security gate red</td><td>Fix or upgrade to a patched version; security runs last so it sees every fix.</td><td>No patch exists</td></tr><tr><td><b>Copilot code review comments</b></td><td>Severity High/Medium/Low</td><td>Fix with Copilot.</td><td>Rejected comments</td></tr></table></div></div><div class="pane " id="pb-obs"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Instrumentation breaks tests</b></td><td>Gates red after the push</td><td>Agent Merge fixes it; if it repeats, the Observability Agent reverts its own commit.</td><td>After 2 attempts</td></tr><tr><td><b>Sensitive data in telemetry (PII)</b></td><td>Review / secret scanning</td><td>Remove the attribute; redact in a processor.</td><td>Always (privacy)</td></tr><tr><td><b>Nothing to instrument</b></td><td>—</td><td>noop + still add the observed label.</td><td>—</td></tr></table></div></div><div class="pane " id="pb-dep"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Migration needs downtime</b></td><td>Diff analysis</td><td>needs-human-deploy-review label + maintenance window plan.</td><td>Always</td></tr><tr><td><b>Strategy not supported by the target</b></td><td>E.g. no deployment slot</td><td>Fall back to a rolling deploy + rollback to the previous tag.</td><td>—</td></tr></table></div></div><div class="pane " id="pb-merge"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Cannot merge: approval required</b></td><td>Ruleset</td><td>Copilot cannot approve/merge; the requester cannot approve. Another reviewer.</td><td>Always</td></tr><tr><td><b>Production smoke test fails</b></td><td>release.yml red</td><td>Automatic rollback + release-failure issue → triage → assign Copilot.</td><td>Always</td></tr><tr><td><b>Deployment waiting</b></td><td>Environment protection</td><td>Approve production.</td><td>Always</td></tr></table></div></div><div class="pane " id="pb-loop"><div class="tbl"><table><tr><th style="width:22%">Symptom</th><th style="width:20%">Signal the agent sees</th><th>Fix (agent + harness)</th><th style="width:16%">Escalation</th></tr><tr><td><b>Telemetry Agent opens too many issues</b></td><td>Many similar issues</td><td>Small create-issue max + deduplicate-by-title + close-older-issues.</td><td>Product owner prioritizes</td></tr><tr><td><b>Cannot query App Insights</b></td><td>Network/auth error</td><td>Allow the Azure hosts in the workflow network; use OIDC/managed identity, not static secrets.</td><td>Cloud admin</td></tr><tr><td><b>False signal (noise)</b></td><td>Short spike</td><td>Minimum 24h threshold + compare with the previous version; when unsure, noop.</td><td>—</td></tr></table></div></div>
+</section>
+<section id="roster"><div class="kick">Agent roster</div><h2>Who does what, triggered by which signal</h2>
+<div class="tbl"><table><tr><th>Step</th><th>Agent</th><th>Profile</th><th>Signal</th><th>Workflow</th><th>Safe outputs</th><th>Human gate</th></tr><tr><td><b>01</b></td><td>Requirements Agent</td><td><code>requirements.agent.md</code></td><td>issues: labeled requirement</td><td><code>requirements-intake.md</code></td><td>create-pull-request, add-comment</td><td>Approve spec PR</td></tr><tr><td><b>02</b></td><td>Build (Copilot cloud agent)</td><td><code>implementer.agent.md</code></td><td>push specs/**/tasks.md</td><td><code>spec-dispatcher.md</code></td><td>create-issue (assignees: copilot)</td><td>Approve and run workflows*</td></tr><tr><td><b>03</b></td><td>Specialist agents</td><td><code>db-/api-contract-/infra-/ui-specialist.agent.md</code></td><td>pull_request (paths)</td><td><code>specialists-router.md</code></td><td>submit-pull-request-review, push-to-pull-request-branch</td><td>—</td></tr><tr><td><b>04</b></td><td>Gates: Agent Merge + Copilot code review</td><td><code>test-fixer.agent.md + ruleset</code></td><td>pull_request / push</td><td><code>quality-gates.yml (deterministic)</code></td><td>— (fixes directly on the PR branch)</td><td>Approve and run workflows*</td></tr><tr><td><b>05</b></td><td>Observability Agent</td><td><code>observability.agent.md</code></td><td>workflow_run quality-gates ✓</td><td><code>observe.md</code></td><td>push-to-pull-request-branch, add-labels</td><td>—</td></tr><tr><td><b>06</b></td><td>Deployment Agent (optional)</td><td><code>deployment.agent.md</code></td><td>pull_request labeled observed</td><td><code>deploy-advisor.md</code></td><td>add-comment, add-labels</td><td>—</td></tr><tr><td><b>—</b></td><td>Merge</td><td><code>—</code></td><td>Gates green</td><td><code>ruleset</code></td><td>—</td><td>Review + merge</td></tr><tr><td><b>↺</b></td><td>Telemetry Agent</td><td><code>telemetry.agent.md</code></td><td>daily schedule</td><td><code>telemetry-feedback.md</code></td><td>create-issue (label requirement)</td><td>Approve production (release.yml)</td></tr></table></div>
+<p class="mut" style="font-size:13px">* GitHub security default: workflows on Copilot pushes wait for approval. This can be configured to run automatically; weigh the risk.</p></section>
+
+<section id="harness">
+<div class="kick">Harness anatomy</div>
+<h2>What is inside the “harness” and when each part runs</h2>
+<div class="loopwrap">
+ <div><svg class="loop" viewBox="0 0 420 420" role="img" aria-label="Harness agent loop"><circle cx="210" cy="210" r="158" fill="none" stroke="#30363d" stroke-width="2" stroke-dasharray="4 6"/><g class="spin"><circle cx="210" cy="52" r="7" fill="#58a6ff"/><circle cx="210" cy="52" r="14" fill="#58a6ff33"/></g><rect x="148" y="28" width="124" height="48" rx="10" fill="#161b22" stroke="#58a6ff88"/><text x="210" y="49" text-anchor="middle" fill="#e6edf3" font-weight="700" font-size="13">Context</text><text x="210" y="65" text-anchor="middle" fill="#8b949e" font-size="10">instructions · skills · memory</text><rect x="306" y="186" width="124" height="48" rx="10" fill="#161b22" stroke="#58a6ff88"/><text x="368" y="207" text-anchor="middle" fill="#e6edf3" font-weight="700" font-size="13">Think</text><text x="368" y="223" text-anchor="middle" fill="#8b949e" font-size="10">the model plans a step</text><rect x="148" y="344" width="124" height="48" rx="10" fill="#161b22" stroke="#58a6ff88"/><text x="210" y="365" text-anchor="middle" fill="#e6edf3" font-weight="700" font-size="13">Act</text><text x="210" y="381" text-anchor="middle" fill="#8b949e" font-size="10">tool: bash · edit · MCP</text><rect x="-10" y="186" width="124" height="48" rx="10" fill="#161b22" stroke="#58a6ff88"/><text x="52" y="207" text-anchor="middle" fill="#e6edf3" font-weight="700" font-size="13">Observe</text><text x="52" y="223" text-anchor="middle" fill="#8b949e" font-size="10">tool result / error</text><g class="hk" style="animation-delay:0s"><rect x="238" y="84" width="124" height="24" rx="12" fill="#3fb95022" stroke="#3fb950"/><text x="300" y="100" text-anchor="middle" fill="#56d364" font-size="11" font-weight="700">hook: sessionStart</text></g><g class="hk" style="animation-delay:4s"><rect x="256" y="306" width="124" height="24" rx="12" fill="#3fb95022" stroke="#3fb950"/><text x="318" y="322" text-anchor="middle" fill="#56d364" font-size="11" font-weight="700">hook: preToolUse</text></g><g class="hk" style="animation-delay:5.9s"><rect x="30" y="310" width="124" height="24" rx="12" fill="#3fb95022" stroke="#3fb950"/><text x="92" y="326" text-anchor="middle" fill="#56d364" font-size="11" font-weight="700">hook: postToolUse / Failure</text></g><g class="hk" style="animation-delay:7.4s"><rect x="42" y="84" width="124" height="24" rx="12" fill="#3fb95022" stroke="#3fb950"/><text x="104" y="100" text-anchor="middle" fill="#56d364" font-size="11" font-weight="700">hook: agentStop</text></g><text x="210" y="205" text-anchor="middle" fill="#e6edf3" font-weight="800" font-size="15">Agent harness</text><text x="210" y="224" text-anchor="middle" fill="#8b949e" font-size="11">loop: think → act → observe</text></svg><p class="mut" style="font-size:13px">A green pill lights up when its hook fires in the loop. In Copilot cloud agent every tool is pre-approved, so <code>preToolUse</code> is the only place to allow/deny programmatically (an <code>ask</code> decision is treated as <code>deny</code>).</p></div>
+ <div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div class="card"><h3>Hooks used in this guide</h3><ul style="margin:0;padding-inline-start:18px;font-size:14px">
+    <li><code>sessionStart</code>: inject the active feature + error protocol (additionalContext)</li>
+    <li><code>preToolUse</code>: deny destructive commands and edits to protected files</li>
+    <li><code>postToolUseFailure</code>: exit 2 → playbook hint appended to the error</li>
+    <li><code>agentStop</code>: run tests; on failure <code>decision: block</code> → one more turn</li></ul></div>
+   <div class="card"><h3>Agent environment</h3><ul style="margin:0;padding-inline-start:18px;font-size:14px">
+    <li><b>GitHub Actions</b>: supports setup steps, larger/self-hosted runners. 59-minute limit, one repository.</li>
+    <li><b>Cloud sandbox</b>: faster on average, can span repositories, but no setup steps or self-hosted runners.</li>
+    <li>For an SDLC with a database + special tools like this example, choose <b>GitHub Actions</b>. Agent Merge runs there too.</li></ul></div>
+  </div>
+ </div>
+</div>
+<h3>Harness component map</h3>
+<div class="tbl"><table><tr><th>Component</th><th>Location</th><th>When it loads/runs</th><th>Nature</th><th>Used for</th></tr><tr><td><b>Repository instructions</b></td><td><code>.github/copilot-instructions.md</code></td><td>Always, every request</td><td><span class="tag t-ask">Model is asked to comply</span></td><td>Build/test commands, definition of done, error protocol</td></tr><tr><td><b>Path instructions</b></td><td><code>.github/instructions/*.instructions.md (applyTo)</code></td><td>When matching files are touched</td><td><span class="tag t-ask">Model is asked to comply</span></td><td>Rules for apps/api/** or **/*.test.ts</td></tr><tr><td><b>Agent instructions</b></td><td><code>AGENTS.md (nearest wins)</code></td><td>Every agent session</td><td><span class="tag t-ask">Model is asked to comply</span></td><td>Roles per step, protected files</td></tr><tr><td><b>Custom agents</b></td><td><code>.github/agents/*.agent.md</code></td><td>Selected manually or automatically from the description</td><td><span class="tag t-ok">Tools restricted by the platform (tools:)</span></td><td>requirements, implementer, specialists, observability...</td></tr><tr><td><b>Agent skills</b></td><td><code>.github/skills/&lt;name&gt;/SKILL.md</code></td><td>When relevant (based on the description)</td><td><span class="tag t-ask">Model is asked to comply</span></td><td>sdlc-error-playbook, speckit-*</td></tr><tr><td><b>Hooks</b></td><td><code>.github/hooks/*.json</code></td><td>At lifecycle points (sessionStart, preToolUse, postToolUseFailure, agentStop, ...)</td><td><span class="tag t-ok">Enforced (code runs)</span></td><td>Deny destructive commands, hints on errors, test gate</td></tr><tr><td><b>Setup steps</b></td><td><code>.github/workflows/copilot-setup-steps.yml</code></td><td>Before the agent starts (GitHub Actions sessions)</td><td><span class="tag t-ok">Enforced</span></td><td>Node, npm ci, Postgres, jq</td></tr><tr><td><b>MCP servers</b></td><td><code>Repo settings / mcp-servers in the agent profile</code></td><td>When a tool is called</td><td><span class="tag t-ok">Tool access</span></td><td>GitHub MCP: workflow runs, job logs</td></tr><tr><td><b>Firewall</b></td><td><code>Settings → Copilot → Internet access</code></td><td>Agent Bash processes</td><td><span class="tag t-ok">Enforced (not comprehensive)</span></td><td>Recommended allowlist + custom hosts</td></tr><tr><td><b>Ruleset / environments</b></td><td><code>Repo settings</code></td><td>On push, merge, deploy</td><td><span class="tag t-ok">Enforced</span></td><td>Approvals, required checks, required reviewers</td></tr></table></div>
+</section>
+<section id="files"><div class="kick">Repository blueprint</div><h2>24 files: harness, one agent per step, and agentic workflows</h2>
+<p class="mut">The <code>.md</code> files in <code>.github/workflows/</code> are agentic workflows compiled into <code>.lock.yml</code>.</p>
+<div class="files"><div class="tree"><button data-file="f0" class="cur">.github/copilot-instructions.md</button><button data-file="f1" class="">AGENTS.md</button><button data-file="f2" class="">.github/agents/requirements.agent.md</button><button data-file="f3" class="">.github/agents/implementer.agent.md</button><button data-file="f4" class="">.github/agents/db-specialist.agent.md</button><button data-file="f5" class="">.github/agents/test-fixer.agent.md</button><button data-file="f6" class="">.github/agents/observability.agent.md</button><button data-file="f7" class="">.github/agents/deployment.agent.md</button><button data-file="f8" class="">.github/agents/telemetry.agent.md</button><button data-file="f9" class="">.github/skills/sdlc-error-playbook/SKILL.md</button><button data-file="f10" class="">.github/hooks/sdlc-guardrails.json</button><button data-file="f11" class="">.github/hooks/scripts/session-start.sh</button><button data-file="f12" class="">.github/hooks/scripts/pre-tool-guard.sh</button><button data-file="f13" class="">.github/hooks/scripts/on-tool-failure.sh</button><button data-file="f14" class="">.github/hooks/scripts/stop-gate.sh</button><button data-file="f15" class="">.github/workflows/requirements-intake.md</button><button data-file="f16" class="">.github/workflows/spec-dispatcher.md</button><button data-file="f17" class="">.github/workflows/specialists-router.md</button><button data-file="f18" class="">.github/workflows/quality-gates.yml</button><button data-file="f19" class="">.github/workflows/observe.md</button><button data-file="f20" class="">.github/workflows/deploy-advisor.md</button><button data-file="f21" class="">.github/workflows/telemetry-feedback.md</button><button data-file="f22" class="">.github/workflows/copilot-setup-steps.yml</button><button data-file="f23" class="">.github/workflows/release.yml</button></div><div><div class="pane code cur" id="f0"><div class="hd"><span>.github/copilot-instructions.md</span><button data-copy="pre-f0">Copy</button></div><div class="note">Always loaded by every agent in this repo. The shared contract: validated commands, SDD rules, definition of done, error protocol and inter-agent rules (who may change what).</div><pre id="pre-f0"># Contoso Leave Portal - repository instructions
+
+## Project
+- Leave-request web app: TypeScript, Node.js 22, Express API (apps/api), React + Vite (apps/web),
+  PostgreSQL (migrations in apps/api/migrations), OpenAPI contract in contracts/openapi.yaml, Bicep in infra/.
+- Specs live in specs/&lt;NNN-feature&gt;/ (spec.md, plan.md, tasks.md). Requirements use EARS:
+  &quot;When &lt;trigger&gt;, the &lt;system&gt; shall &lt;response&gt;.&quot; Each requirement has an ID (FR-001...).
+
+## Validated commands
+- npm ci | npm run lint &amp;&amp; npm run typecheck | npm test | npm run test:int | npm run test:a11y | npm run build
+
+## Rules for every agent
+- spec.md is the source of truth. Never implement behaviour that is not in spec.md.
+- One agent, one job: stay inside the files your role may edit (see AGENTS.md).
+- Definition of done: lint, typecheck, unit tests and build pass; new behaviour has tests tagged with FR IDs.
+
+## When something fails
+- Use the sdlc-error-playbook skill. Retry budget: 2 attempts per error class, then escalate.
+- Never skip/delete tests, use --force installs, disable lint rules, edit protected files, or bypass the firewall.
+- Escalate with a &quot;## BLOCKED&quot; section (stage, error class, exact error, what you tried, decision needed)
+  in the PR description, or as an issue comment when there is no PR.
+</pre></div><div class="pane code " id="f1"><div class="hd"><span>AGENTS.md</span><button data-copy="pre-f1">Copy</button></div><div class="note">Role map for all agents. Each agent may only touch its own area, so automatically running agents do not overwrite each other.</div><pre id="pre-f1"># AGENTS.md
+
+| Step | Agent (.github/agents/)  | Triggered by (signal)            | May edit                                 |
+|------|--------------------------|----------------------------------|------------------------------------------|
+| 01   | requirements             | issue labeled `requirement`      | specs/**, tests/acceptance/**            |
+| 02   | implementer              | issue assigned by spec-dispatcher| apps/**, packages/**, specs/**/tasks.md  |
+| 03   | db-specialist            | PR touches apps/api/migrations/**| apps/api/migrations/**                   |
+| 03   | api-contract-specialist  | PR touches contracts/**          | contracts/**                             |
+| 03   | infra-specialist         | PR touches infra/**              | infra/**                                 |
+| 03   | ui-specialist            | PR touches apps/web/**           | apps/web/**                              |
+| 04   | test-fixer (Agent Merge) | failed quality-gates run         | apps/**, packages/**, test config        |
+| 05   | observability            | quality-gates succeeded          | apps/**/telemetry/**, infra/monitoring/**|
+| 06   | deployment               | PR labeled `observed`            | nothing (comment only)                   |
+| loop | telemetry                | daily schedule                   | nothing (creates issues only)            |
+
+Protected (humans only): .github/workflows/**, .github/hooks/**, .specify/memory/constitution.md
+</pre></div><div class="pane code " id="f2"><div class="hd"><span>.github/agents/requirements.agent.md</span><button data-copy="pre-f2">Copy</button></div><div class="note">Step 01. Turns an issue into EARS requirements + spec/plan/tasks + acceptance tests. When ambiguous it asks and stops; it never guesses.</div><pre id="pre-f2">---
+name: requirements
+description: Turns a requirement issue into EARS requirements, spec.md, plan.md, tasks.md and failing acceptance tests using Spec Kit. Use for issues labeled &quot;requirement&quot;.
+tools: [&quot;read&quot;, &quot;search&quot;, &quot;edit&quot;, &quot;execute&quot;]
+---
+1. Read the issue, linked telemetry evidence and the constitution.
+2. If the issue is ambiguous (no clear trigger, actor or expected response), STOP:
+   output at most 5 numbered questions as an issue comment and request the label needs-info. Do not open a PR.
+3. Otherwise run Spec Kit in order: specify -&gt; clarify -&gt; checklist -&gt; plan -&gt; tasks -&gt; analyze.
+4. Write every functional requirement in EARS form with an ID:
+   &quot;FR-007 When an employee cancels approved leave at least 1 day before it starts, the system shall restore the leave balance.&quot;
+5. Generate acceptance tests in tests/acceptance/&lt;feature&gt;.spec.ts, one per FR, tagged with the FR ID. They must fail now.
+6. Open one spec pull request. Edit only specs/** and tests/acceptance/**.
+</pre></div><div class="pane code " id="f3"><div class="hd"><span>.github/agents/implementer.agent.md</span><button data-copy="pre-f3">Copy</button></div><div class="note">Step 02. Run by Copilot cloud agent on the issues created by spec-dispatcher. Goal: make the acceptance tests from step 01 green.</div><pre id="pre-f3">---
+name: implementer
+description: Implements one phase of specs/&lt;feature&gt;/tasks.md test-first. Use when an issue says &quot;implement phase N&quot; or links a tasks.md phase.
+tools: [&quot;read&quot;, &quot;search&quot;, &quot;edit&quot;, &quot;execute&quot;]
+---
+1. Read spec.md, plan.md, tasks.md and the constitution before editing code.
+2. Implement only the phase named in the issue. For each task: write/adjust the test, make it pass, mark `[X]`.
+3. Before finishing, run: `npm run lint &amp;&amp; npm run typecheck &amp;&amp; npm test &amp;&amp; npm run build`.
+4. On any failure use the `sdlc-error-playbook` skill (retry budget: 2 per error class).
+5. Never edit protected files (see AGENTS.md). If a protected file must change, describe the change
+   under `## BLOCKED` in the PR description.
+6. PR description: phase, tasks done, FR IDs covered, commands + results, remaining risks.
+</pre></div><div class="pane code " id="f4"><div class="hd"><span>.github/agents/db-specialist.agent.md</span><button data-copy="pre-f4">Copy</button></div><div class="note">Step 03 (example specialist). Active only when the PR touches migrations. Other specialists (api-contract, infra, ui) follow the same pattern.</div><pre id="pre-f4">---
+name: db-specialist
+description: Reviews database migrations in a pull request for safety, performance and backward compatibility. Use when files under apps/api/migrations/ change.
+tools: [&quot;read&quot;, &quot;search&quot;]
+---
+Review only apps/api/migrations/** in the pull request.
+- Block destructive changes (DROP/ALTER of populated columns) unless an expand/contract plan exists.
+- Every new foreign key or filter column needs an index.
+- Migrations must be idempotent and reversible (down migration present).
+Output: one review. Use REQUEST_CHANGES with reasons when unsafe; COMMENT otherwise.
+If a fix is a one-line, low-risk change (missing index), provide it as a patch for push-to-pull-request-branch.
+</pre></div><div class="pane code " id="f5"><div class="hd"><span>.github/agents/test-fixer.agent.md</span><button data-copy="pre-f5">Copy</button></div><div class="note">Step 04. Fix pattern for red quality gates (used by Agent Merge / @copilot).</div><pre id="pre-f5">---
+name: test-fixer
+description: Diagnoses and fixes failing GitHub Actions checks, flaky tests and coverage drops on an open pull request.
+tools: [&quot;read&quot;, &quot;search&quot;, &quot;edit&quot;, &quot;execute&quot;, &quot;github/*&quot;]
+---
+1. Find the failing run: use list_workflow_runs for this PR, then summarize_job_log_failures.
+   Only if needed, read full logs with get_job_logs.
+2. Reproduce the failure locally in your environment with the same command as the CI job.
+3. Classify: code bug | test bug | flaky | environment (missing tool, blocked host) | spec mismatch.
+4. Fix code bugs in code. Change a test only when spec.md says the expected behaviour changed.
+5. Flaky (passes on rerun without code change): do not mark as fixed. Add it under `## BLOCKED`
+   with the run IDs so a human decides on quarantine.
+6. Environment problems: propose the exact copilot-setup-steps.yml or allowlist change under `## BLOCKED`.
+</pre></div><div class="pane code " id="f6"><div class="hd"><span>.github/agents/observability.agent.md</span><button data-copy="pre-f6">Copy</button></div><div class="note">Step 05. Adds telemetry for every new requirement before merge, so the Telemetry Agent has data for the next loop.</div><pre id="pre-f6">---
+name: observability
+description: Adds OpenTelemetry instrumentation and Azure Monitor alert rules for the requirements changed in a pull request. Use after quality gates pass.
+tools: [&quot;read&quot;, &quot;search&quot;, &quot;edit&quot;, &quot;execute&quot;]
+---
+1. For each FR ID touched by the PR, add a span named after the use case (e.g. leave.cancel) with attributes
+   fr_id and outcome. Never record personal data (names, emails, free-text reasons).
+2. Add a counter metric per business event and one latency alert rule in infra/monitoring/alerts.bicep.
+3. Use the Azure Monitor OpenTelemetry distro already configured in apps/api/src/telemetry.ts.
+4. Run npm test and npm run build. If nothing needs instrumentation, make no change.
+</pre></div><div class="pane code " id="f7"><div class="hd"><span>.github/agents/deployment.agent.md</span><button data-copy="pre-f7">Copy</button></div><div class="note">Step 06 (optional). Only writes a plan; deployment is still done by release.yml with environment approval.</div><pre id="pre-f7">---
+name: deployment
+description: Writes a deployment plan for a pull request - strategy, migration order, rollback criteria. Never deploys.
+tools: [&quot;read&quot;, &quot;search&quot;]
+---
+Analyse the PR diff and produce a deployment plan comment:
+- Strategy: slot swap (default for apps/api), canary if traffic-sensitive, maintenance window if a migration locks tables.
+- Order: migrations first (expand), app second, contract cleanup later (contract).
+- Rollback: exact trigger (e.g. 5xx &gt; 2% for 5 min in App Insights) and exact action (swap back / previous tag).
+- If the plan needs downtime or a destructive migration, request the label needs-human-deploy-review.
+</pre></div><div class="pane code " id="f8"><div class="hd"><span>.github/agents/telemetry.agent.md</span><button data-copy="pre-f8">Copy</button></div><div class="note">Loop. Reads production telemetry and turns meaningful findings into new requirement issues, which trigger step 01 again.</div><pre id="pre-f8">---
+name: telemetry
+description: Reads production telemetry from Application Insights and turns significant, persistent findings into requirement issues.
+tools: [&quot;read&quot;, &quot;search&quot;, &quot;azure-monitor/*&quot;]
+---
+1. Compare the last 24h with the previous 7 days per operation (leave.*): failure rate, p95 latency, usage.
+2. Only report findings that persist for 24h and exceed thresholds (failures +50%, p95 &gt; 800 ms, usage drop 40%).
+3. For each finding, create one issue: title &quot;[requirement] &lt;problem&gt;&quot;, evidence (KQL query + numbers),
+   the FR IDs involved, and a suggested EARS requirement. Label: requirement. Max 3 issues per run.
+4. If nothing qualifies, do nothing.
+</pre></div><div class="pane code " id="f9"><div class="hd"><span>.github/skills/sdlc-error-playbook/SKILL.md</span><button data-copy="pre-f9">Copy</button></div><div class="note">The core of &#x27;the agent knows the fix for each step&#x27;. The skill loads automatically when its description matches the situation (a failure). Same table as the Error playbook on this page.</div><pre id="pre-f9">---
+name: sdlc-error-playbook
+description: Use whenever a command, test, quality gate, dependency install, hook denial, firewall block, Spec Kit gate, specialist review, deployment or telemetry step fails. Classifies the error by SDLC step and gives the approved fix and escalation rule.
+---
+# SDLC error playbook
+
+## Protocol
+1. Identify the step: SETUP | REQ | BUILD | SPECIALIST | GATES | OBSERVE | DEPLOY | RELEASE | LOOP.
+2. Copy the exact failing line (error code, test name, blocked host). Do not paraphrase it.
+3. Find the row below, apply the &quot;Agent fix&quot;, re-run the same command that failed.
+4. Retry budget: 2 attempts per error class. On the 3rd failure, escalate.
+5. Forbidden: skipping/deleting tests, lowering thresholds, --force installs, disabling lint rules,
+   editing protected files, working around the firewall.
+
+| Step | Signal | Agent fix | Escalate when |
+|---|---|---|---|
+| REQ | ticket ambiguous / checklist fails | ask max 5 questions on the issue, label needs-info, stop | always (business answer) |
+| BUILD | hook denied a tool call | read the reason, use an allowed alternative | only path is a protected file |
+| BUILD | host blocked / ENOTFOUND | use lockfile or preinstalled tools | a new host is truly needed |
+| BUILD | compile / typecheck error | fix at the source, no @ts-ignore | generated or vendored code |
+| BUILD | tests fail at agentStop | fix code; change tests only if spec changed | spec and test disagree |
+| SPECIALIST | unsafe migration / breaking API / insecure IaC | request changes with the safe pattern | owner decision needed |
+| GATES | tests, a11y or perf job fails | reproduce with the same npm script, fix | after 2 attempts |
+| GATES | flaky test | rerun once, report run IDs | always |
+| GATES | CodeQL / High-Critical dependency | fix or upgrade to patched version | no patch exists |
+| OBSERVE | instrumentation breaks tests | fix or revert own commit | after 2 attempts |
+| OBSERVE | personal data in telemetry | remove attribute | always (privacy) |
+| DEPLOY | downtime or destructive migration | label needs-human-deploy-review | always |
+| RELEASE | smoke test fails | fix PR linked to the failed run | always notify release owner |
+| LOOP | telemetry query fails | report missing data, create no issue | auth/network change needed |
+
+## Escalation format
+## BLOCKED
+- Step: &lt;step&gt;  - Error class: &lt;class&gt;
+- Exact error: `&lt;line&gt;`
+- Tried: &lt;attempt 1&gt;, &lt;attempt 2&gt;
+- Decision needed: &lt;one clear question for a human&gt;
+</pre></div><div class="pane code " id="f10"><div class="hd"><span>.github/hooks/sdlc-guardrails.json</span><button data-copy="pre-f10">Copy</button></div><div class="note">A hook is code run by the platform, not a request to the model. Must be on the default branch. In cloud agent only the bash (or command) field is honored; powershell is ignored.</div><pre id="pre-f10">{
+  &quot;version&quot;: 1,
+  &quot;hooks&quot;: {
+    &quot;sessionStart&quot;: [
+      { &quot;type&quot;: &quot;command&quot;, &quot;bash&quot;: &quot;./.github/hooks/scripts/session-start.sh&quot;, &quot;cwd&quot;: &quot;.&quot;, &quot;timeoutSec&quot;: 10 }
+    ],
+    &quot;preToolUse&quot;: [
+      { &quot;type&quot;: &quot;command&quot;, &quot;bash&quot;: &quot;./.github/hooks/scripts/pre-tool-guard.sh&quot;, &quot;cwd&quot;: &quot;.&quot;, &quot;timeoutSec&quot;: 10 }
+    ],
+    &quot;postToolUseFailure&quot;: [
+      { &quot;type&quot;: &quot;command&quot;, &quot;bash&quot;: &quot;./.github/hooks/scripts/on-tool-failure.sh&quot;, &quot;cwd&quot;: &quot;.&quot;, &quot;timeoutSec&quot;: 10 }
+    ],
+    &quot;agentStop&quot;: [
+      { &quot;type&quot;: &quot;command&quot;, &quot;bash&quot;: &quot;./.github/hooks/scripts/stop-gate.sh&quot;, &quot;cwd&quot;: &quot;.&quot;, &quot;timeoutSec&quot;: 600 }
+    ]
+  }
+}
+</pre></div><div class="pane code " id="f11"><div class="hd"><span>.github/hooks/scripts/session-start.sh</span><button data-copy="pre-f11">Copy</button></div><div class="note">sessionStart may return additionalContext. Used to inject the active feature and the playbook reminder at the start of every session.</div><pre id="pre-f11">#!/bin/bash
+# Injects the active feature folder and the error protocol into every new session.
+set -euo pipefail
+cat &gt; /dev/null                      # consume the JSON payload on stdin
+command -v jq &gt;/dev/null || { echo &#x27;{}&#x27;; exit 0; }
+FEATURE=$(ls -d specs/*/ 2&gt;/dev/null | sort | tail -1 || true)
+CTX=&quot;Active feature folder: ${FEATURE:-none}. Read its spec.md, plan.md and tasks.md first. On any failure follow the sdlc-error-playbook skill (retry budget 2, then ## BLOCKED).&quot;
+jq -cn --arg c &quot;$CTX&quot; &#x27;{additionalContext: $c}&#x27;
+</pre></div><div class="pane code " id="f12"><div class="hd"><span>.github/hooks/scripts/pre-tool-guard.sh</span><button data-copy="pre-f12">Copy</button></div><div class="note">preToolUse is the only point to allow/deny tools deterministically. Important (L400): preToolUse command hooks fail closed. If the script crashes (e.g. jq missing) EVERY tool call is denied, hence the &#x27;command -v jq&#x27; guard. Timeouts fail open.</div><pre id="pre-f12">#!/bin/bash
+# Deterministic guardrail. Prints exactly ONE JSON object.
+set -uo pipefail
+INPUT=$(cat)
+command -v jq &gt;/dev/null || { echo &#x27;{}&#x27;; exit 0; }   # never crash: a crash denies every tool call
+TOOL=$(echo &quot;$INPUT&quot; | jq -r &#x27;.toolName // empty&#x27;)
+ARGS=$(echo &quot;$INPUT&quot; | jq -r &#x27;.toolArgs | if type==&quot;string&quot; then . else tojson end&#x27;)
+
+deny() { jq -cn --arg r &quot;$1&quot; &#x27;{permissionDecision:&quot;deny&quot;, permissionDecisionReason:$r}&#x27;; exit 0; }
+
+if [ &quot;$TOOL&quot; = &quot;bash&quot; ]; then
+  echo &quot;$ARGS&quot; | grep -Eq &#x27;rm -rf (/|~|\.\s*$)|git push (-f|--force)|curl[^|]*\|\s*(ba)?sh|chmod 777&#x27; \
+    &amp;&amp; deny &quot;Blocked by repo policy: destructive or remote-exec command. Use a scoped alternative.&quot;
+  echo &quot;$ARGS&quot; | grep -Eq -- &#x27;--legacy-peer-deps|npm (i|install) .*--force&#x27; \
+    &amp;&amp; deny &quot;Forced installs are not allowed. Align versions with plan.md (see sdlc-error-playbook).&quot;
+fi
+
+if [ &quot;$TOOL&quot; = &quot;edit&quot; ] || [ &quot;$TOOL&quot; = &quot;create&quot; ]; then
+  echo &quot;$ARGS&quot; | grep -Eq &#x27;\.github/hooks/|\.github/workflows/release\.yml|constitution\.md&#x27; \
+    &amp;&amp; deny &quot;Protected file. Describe the needed change under ## BLOCKED in the PR description.&quot;
+fi
+echo &#x27;{}&#x27;
+</pre></div><div class="pane code " id="f13"><div class="hd"><span>.github/hooks/scripts/on-tool-failure.sh</span><button data-copy="pre-f13">Copy</button></div><div class="note">postToolUseFailure: exit code 2 appends stdout to the failure message the agent sees. This is how you &#x27;teach&#x27; the agent the fix deterministically, exactly when the error happens.</div><pre id="pre-f13">#!/bin/bash
+# Maps a failed tool call to recovery guidance. Exit 2 =&gt; stdout is appended for the agent.
+set -uo pipefail
+INPUT=$(cat)
+command -v jq &gt;/dev/null || exit 0
+ERR=$(echo &quot;$INPUT&quot; | jq -r &#x27;.error // empty&#x27;)
+
+hint() { echo &quot;PLAYBOOK HINT: $1&quot;; exit 2; }
+
+case &quot;$ERR&quot; in
+  *ENOTFOUND*|*EAI_AGAIN*|*getaddrinfo*|*blocked*firewall*)
+    hint &quot;Network host blocked (BUILD/firewall). Do not retry other mirrors. Use the lockfile or preinstalled tools; if a host is required, propose an allowlist entry under ## BLOCKED.&quot; ;;
+  *ERESOLVE*|*&quot;peer dep&quot;*)
+    hint &quot;Dependency conflict (BUILD). Do not use --force. Pin versions that satisfy plan.md and the lockfile.&quot; ;;
+  *&quot;command not found&quot;*)
+    hint &quot;Tool missing (BUILD/SETUP). Prefer npm scripts or npx. If it must be installed, propose a step in copilot-setup-steps.yml.&quot; ;;
+  *&quot;error TS&quot;*)
+    hint &quot;TypeScript error (BUILD). Fix the type at its source. No @ts-ignore or any without justification.&quot; ;;
+  *FAIL*|*AssertionError*|*Expected*)
+    hint &quot;Test failure (TEST). Re-run only the failing test, fix the code. Change the test only if spec.md changed.&quot; ;;
+  *EACCES*|*&quot;Permission denied&quot;*)
+    hint &quot;Permission error. Check file mode (chmod +x for scripts) instead of using sudo.&quot; ;;
+esac
+exit 0
+</pre></div><div class="pane code " id="f14"><div class="hd"><span>.github/hooks/scripts/stop-gate.sh</span><button data-copy="pre-f14">Copy</button></div><div class="note">agentStop with decision &#x27;block&#x27; forces one more agent turn with the reason as the prompt. Limited to one forced turn (stop_hook_active) so it does not burn the 59-minute limit. The platform also has a runaway guard: 8 consecutive blocks.</div><pre id="pre-f14">#!/bin/bash
+# Quality gate when the agent says it is done: tests must pass, else force ONE more turn.
+set -uo pipefail
+INPUT=$(cat)
+command -v jq &gt;/dev/null || { echo &#x27;{}&#x27;; exit 0; }
+ACTIVE=$(echo &quot;$INPUT&quot; | jq -r &#x27;.stop_hook_active // false&#x27;)
+[ &quot;$ACTIVE&quot; = &quot;true&quot; ] &amp;&amp; { echo &#x27;{}&#x27;; exit 0; }      # already forced once: let it stop, CI will judge
+[ -f package.json ] || { echo &#x27;{}&#x27;; exit 0; }
+
+OUT=$(timeout 540 npm test --silent 2&gt;&amp;1); RC=$?
+if [ $RC -ne 0 ]; then
+  TAIL=$(echo &quot;$OUT&quot; | tail -n 40)
+  jq -cn --arg r &quot;Tests are failing. Fix them before finishing (sdlc-error-playbook, TEST stage). Last output: $TAIL&quot; \
+    &#x27;{decision:&quot;block&quot;, reason:$r}&#x27;
+  exit 0
+fi
+echo &#x27;{}&#x27;
+</pre></div><div class="pane code " id="f15"><div class="hd"><span>.github/workflows/requirements-intake.md</span><button data-copy="pre-f15">Copy</button></div><div class="note">Signal: issue labeled requirement → Requirements Agent. Agentic workflow (gh-aw): this .md file is compiled with &#x27;gh aw compile&#x27; into .lock.yml; commit both. Structural example, validate with the compiler (PoC).</div><pre id="pre-f15">---
+on:
+  issues:
+    types: [opened, labeled]
+permissions:
+  contents: read
+  issues: read
+engine: copilot
+safe-outputs:
+  github-app:                                 # App token so the spec PR can trigger other workflows
+    client-id: ${{ vars.SDLC_APP_CLIENT_ID }}
+    private-key: ${{ secrets.SDLC_APP_PRIVATE_KEY }}
+  create-pull-request:
+    title-prefix: &quot;[spec] &quot;
+    labels: [spec]
+    draft: false
+  add-comment:
+    max: 1
+  add-labels:
+    allowed: [needs-info]
+---
+# Requirements intake
+
+If the issue does not carry the label `requirement`, or already has an open &quot;[spec]&quot; PR, call noop and stop.
+
+Act as the `requirements` agent defined in .github/agents/requirements.agent.md for the triggering issue.
+- Ambiguous issue: post your questions with add-comment and add the label needs-info. Do not create a PR.
+- Clear issue: create one pull request containing specs/&lt;NNN-feature&gt;/ and tests/acceptance/.
+</pre></div><div class="pane code " id="f16"><div class="hd"><span>.github/workflows/spec-dispatcher.md</span><button data-copy="pre-f16">Copy</button></div><div class="note">Signal: Spec merged → one issue per phase, assigned straight to Copilot (create-issue with assignees: copilot). Agentic workflow (gh-aw): this .md file is compiled with &#x27;gh aw compile&#x27; into .lock.yml; commit both. Structural example, validate with the compiler (PoC).</div><pre id="pre-f16">---
+on:
+  push:
+    branches: [main]
+    paths: [&quot;specs/**/tasks.md&quot;]
+permissions:
+  contents: read
+  issues: read
+engine: copilot
+safe-outputs:
+  create-issue:
+    title-prefix: &quot;[build] &quot;
+    labels: [agent-ready]
+    assignees: [copilot]          # assign Copilot cloud agent immediately
+    max: 8
+    deduplicate-by-title: true
+---
+# Spec dispatcher
+
+Read the tasks.md files changed in this push. For each phase that has no open or closed &quot;[build]&quot; issue yet,
+create one issue: title &quot;&lt;feature&gt; phase &lt;N&gt;: &lt;phase name&gt;&quot;, body with the task IDs, FR IDs,
+links to spec.md/plan.md/tasks.md and the line &quot;Use the implementer custom agent. Implement this phase only.&quot;
+Create issues in phase order. Phases that depend on an unfinished phase must state &quot;Blocked by #&lt;issue&gt;&quot;.
+</pre></div><div class="pane code " id="f17"><div class="hd"><span>.github/workflows/specialists-router.md</span><button data-copy="pre-f17">Copy</button></div><div class="note">Signal: PR ready (pull_request) → only the specialists relevant to the changed files. Agentic workflow (gh-aw): this .md file is compiled with &#x27;gh aw compile&#x27; into .lock.yml; commit both. Structural example, validate with the compiler (PoC).</div><pre id="pre-f17">---
+on:
+  pull_request:
+    types: [opened, ready_for_review, synchronize]
+    paths: [&quot;apps/api/migrations/**&quot;, &quot;contracts/**&quot;, &quot;infra/**&quot;, &quot;apps/web/**&quot;]
+permissions:
+  contents: read
+  pull-requests: read
+engine: copilot
+safe-outputs:
+  submit-pull-request-review:
+    max: 1
+  create-pull-request-review-comment:
+    max: 10
+  push-to-pull-request-branch:
+    max: 1
+---
+# Specialists router
+
+List the files changed in this pull request. Apply only the matching specialist profiles from .github/agents/:
+migrations -&gt; db-specialist, contracts -&gt; api-contract-specialist, infra -&gt; infra-specialist, apps/web -&gt; ui-specialist.
+Combine findings into one review. Push a fix only if it is one low-risk change inside that specialist&#x27;s area
+and the PR has no active Copilot session; otherwise describe the fix in the review.
+</pre></div><div class="pane code " id="f18"><div class="hd"><span>.github/workflows/quality-gates.yml</span><button data-copy="pre-f18">Copy</button></div><div class="note">Step 04: deterministic gates in a fixed order via needs:. Copilot code review runs from the ruleset (Review new pushes). When a gate is red, Agent Merge fixes it.</div><pre id="pre-f18">name: quality-gates
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres: { image: &quot;postgres:16&quot;, env: { POSTGRES_PASSWORD: postgres }, ports: [&quot;5432:5432&quot;] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: &quot;22&quot;, cache: &quot;npm&quot; }
+      - run: npm ci &amp;&amp; npm run lint &amp;&amp; npm run typecheck
+      - run: npm test -- --coverage &amp;&amp; npm run test:int &amp;&amp; npx playwright test tests/acceptance
+  accessibility:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: &quot;22&quot;, cache: &quot;npm&quot; }
+      - run: npm ci &amp;&amp; npm run test:a11y            # Playwright + axe
+  performance:
+    needs: accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/perf-budget.sh               # e.g. k6 smoke: p95 &lt; 800 ms
+  security:
+    needs: performance                              # last: sees every fix made by earlier gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v3
+        with: { languages: javascript-typescript }
+      - uses: github/codeql-action/analyze@v3
+      - run: npm audit --audit-level=high
+</pre></div><div class="pane code " id="f19"><div class="hd"><span>.github/workflows/observe.md</span><button data-copy="pre-f19">Copy</button></div><div class="note">Signal: quality-gates succeeded → Observability Agent pushes instrumentation + observed label. Agentic workflow (gh-aw): this .md file is compiled with &#x27;gh aw compile&#x27; into .lock.yml; commit both. Structural example, validate with the compiler (PoC).</div><pre id="pre-f19">---
+on:
+  workflow_run:
+    workflows: [&quot;quality-gates&quot;]
+    types: [completed]
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+engine: copilot
+safe-outputs:
+  github-app:
+    client-id: ${{ vars.SDLC_APP_CLIENT_ID }}
+    private-key: ${{ secrets.SDLC_APP_PRIVATE_KEY }}
+  push-to-pull-request-branch:
+    max: 1
+  add-labels:
+    allowed: [observed]
+---
+# Observe
+
+If the run did not succeed, or its pull request already has the label `observed`, call noop.
+Otherwise act as the `observability` agent for that pull request, push the instrumentation commit,
+and add the label `observed`.
+</pre></div><div class="pane code " id="f20"><div class="hd"><span>.github/workflows/deploy-advisor.md</span><button data-copy="pre-f20">Copy</button></div><div class="note">Signal: label observed → Deployment Agent writes a deployment plan (read-only). Agentic workflow (gh-aw): this .md file is compiled with &#x27;gh aw compile&#x27; into .lock.yml; commit both. Structural example, validate with the compiler (PoC).</div><pre id="pre-f20">---
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+  pull-requests: read
+engine: copilot
+safe-outputs:
+  add-comment:
+    max: 1
+  add-labels:
+    allowed: [deploy-planned, needs-human-deploy-review]
+---
+# Deploy advisor
+
+If the label just added is not `observed`, call noop.
+Act as the `deployment` agent: post the deployment plan as one comment, then add `deploy-planned`
+(or `needs-human-deploy-review` when downtime or a destructive migration is involved).
+</pre></div><div class="pane code " id="f21"><div class="hd"><span>.github/workflows/telemetry-feedback.md</span><button data-copy="pre-f21">Copy</button></div><div class="note">Loop: daily schedule → Telemetry Agent → new requirement issue → step 01. Access to Application Insights via MCP/KQL with OIDC (PoC: network + auth from the runner). Agentic workflow (gh-aw): this .md file is compiled with &#x27;gh aw compile&#x27; into .lock.yml; commit both. Structural example, validate with the compiler (PoC).</div><pre id="pre-f21">---
+on:
+  schedule:
+    - cron: &quot;0 1 * * *&quot;          # 08:00 WIB
+permissions:
+  contents: read
+  issues: read
+  id-token: write                # OIDC to Azure, no stored secret
+engine: copilot
+safe-outputs:
+  github-app:
+    client-id: ${{ vars.SDLC_APP_CLIENT_ID }}
+    private-key: ${{ secrets.SDLC_APP_PRIVATE_KEY }}
+  create-issue:
+    title-prefix: &quot;[requirement] &quot;
+    labels: [requirement]        # this label is the signal that starts step 01
+    max: 3
+    deduplicate-by-title: 1
+---
+# Telemetry feedback
+
+Act as the `telemetry` agent defined in .github/agents/telemetry.agent.md.
+Query Application Insights for the operations leave.* and create at most 3 requirement issues with evidence.
+If nothing qualifies, call noop.
+</pre></div><div class="pane code " id="f22"><div class="hd"><span>.github/workflows/copilot-setup-steps.yml</span><button data-copy="pre-f22">Copy</button></div><div class="note">Prepared before the agent starts (only for sessions running on GitHub Actions, not cloud sandboxes). The job MUST be named copilot-setup-steps; timeout-minutes max 59. Setup-step processes are not subject to the agent firewall, so install dependencies here.</div><pre id="pre-f22">name: &quot;Copilot Setup Steps&quot;
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:            # name is mandatory
+    runs-on: ubuntu-latest
+    timeout-minutes: 30           # max 59
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: [&quot;5432:5432&quot;]
+    steps:
+      - uses: actions/checkout@v5          # pin to a commit SHA in production
+      - uses: actions/setup-node@v5
+        with: { node-version: &quot;22&quot;, cache: &quot;npm&quot; }
+      - run: npm ci
+      - run: sudo apt-get update &amp;&amp; sudo apt-get install -y jq   # hooks depend on jq
+      - run: pipx install git+https://github.com/github/spec-kit.git  # specify CLI (optional in cloud)
+</pre></div><div class="pane code " id="f23"><div class="hd"><span>.github/workflows/release.yml</span><button data-copy="pre-f23">Copy</button></div><div class="note">Release is done by the workflow + human approval, not by an agent. The &#x27;production&#x27; environment has required reviewers. If the smoke test fails: automatic rollback to the previous tag and an issue for the agent to fix.</div><pre id="pre-f23">name: release
+on:
+  push:
+    tags: [&quot;v*.*.*&quot;]
+permissions:
+  contents: write      # create the GitHub Release
+  issues: write        # open an issue when the release fails
+  id-token: write      # OIDC to the cloud provider (no stored secrets)
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: &quot;22&quot;, cache: &quot;npm&quot; }
+      - run: npm ci &amp;&amp; npm run build &amp;&amp; npm test
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+      - run: gh release create &quot;$GITHUB_REF_NAME&quot; --generate-notes --verify-tag
+        env: { GH_TOKEN: &quot;${{ github.token }}&quot; }
+
+  deploy-staging:
+    needs: build
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - run: ./scripts/deploy.sh staging dist        # e.g. Azure App Service via azure/login (OIDC)
+      - run: ./scripts/smoke-test.sh https://staging.contoso.com
+
+  deploy-production:
+    needs: deploy-staging
+    environment: production                          # required reviewers = human gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - run: ./scripts/deploy.sh production dist
+      - run: ./scripts/smoke-test.sh https://leave.contoso.com
+
+  on-failure:
+    needs: [deploy-staging, deploy-production]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }                     # tags needed to find the previous release
+      - run: ./scripts/rollback.sh &quot;$(git describe --tags --abbrev=0 &quot;$GITHUB_REF_NAME^&quot;)&quot;
+      - run: &gt;
+          gh issue create --title &quot;Release $GITHUB_REF_NAME failed&quot;
+          --label release-failure
+          --body &quot;Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Rolled back. Assign to Copilot (test-fixer) after triage.&quot;
+        env: { GH_TOKEN: &quot;${{ github.token }}&quot; }
+</pre></div></div></div></section>
+<section id="runbook"><div class="kick">Runbook</div><h2>Switching on the automated pipeline, step by step</h2><ol class="rb" id="rb"><li><input type="checkbox" aria-label="step 1"><div><b>1.</b> Repository in an organization; Copilot cloud agent enabled; the <em>Enable automations</em> policy on (needed by Agent Merge).</div></li><li><input type="checkbox" aria-label="step 2"><div><b>2.</b> Create a GitHub App 'contoso-sdlc' (contents, issues, pull-requests: write) and store <code>SDLC_APP_CLIENT_ID</code> + <code>SDLC_APP_PRIVATE_KEY</code>. Without it signals do not chain.</div></li><li><input type="checkbox" aria-label="step 3"><div><b>3.</b> Commit the harness: copilot-instructions.md, AGENTS.md, custom agents, playbook skill, hooks (chmod +x), copilot-setup-steps.yml.</div></li><li><input type="checkbox" aria-label="step 4"><div><b>4.</b> Install the gh-aw CLI, write the agentic workflows (.md), run <code>gh aw compile</code>, commit .md + .lock.yml.</div></li><li><input type="checkbox" aria-label="step 5"><div><b>5.</b> Ruleset on main: PR required, 1 approval, required check <code>quality-gates</code> (4 jobs), Automatically request Copilot code review + Review new pushes.</div></li><li><input type="checkbox" aria-label="step 6"><div><b>6.</b> Settings → Copilot: enable Agent Merge automatically (Fix failed Actions workflows + Resolve merge conflicts). Decide whether workflows on Copilot PRs still need approval (default) or run automatically.</div></li><li><input type="checkbox" aria-label="step 7"><div><b>7.</b> staging and production environments (required reviewers) + OIDC to Azure; Application Insights in place.</div></li><li><input type="checkbox" aria-label="step 8"><div><b>8.</b> Spec Kit: <code>specify init .</code> (Copilot integration), <code>/speckit-constitution</code>, EARS preset/template.</div></li><li><input type="checkbox" aria-label="step 9"><div><b>9.</b> Trial run in a sandbox repo: create a small issue labeled <code>requirement</code>. Watch every signal in the Actions tab.</div></li><li><input type="checkbox" aria-label="step 10"><div><b>10.</b> Approve the spec PR → watch dispatcher → Copilot → specialists → gates → observe → deploy plan.</div></li><li><input type="checkbox" aria-label="step 11"><div><b>11.</b> Review & merge → release → approve production. The next morning, check the issue from the Telemetry Agent.</div></li><li><input type="checkbox" aria-label="step 12"><div><b>12.</b> Log every failure in the PoC table; tighten the playbook and hooks before using it in a production repository.</div></li></ol></section>
+<section id="ledger"><div class="kick">Limits & honesty</div><h2>What is documented, what needs a PoC, and what is this guide's design</h2>
+<div class="tbl"><table><tr><th style="width:150px">Status</th><th>Statement</th></tr><tr><td><span class="tag t-ok">Documented</span></td><td>Copilot cloud agent cannot mark its PR ready for review, approve or merge it; the person who requested the PR cannot approve it.</td></tr><tr><td><span class="tag t-ok">Documented</span></td><td>Workflows on a Copilot PR do not run until a user with write access clicks Approve and run workflows; this setting can be changed to run automatically.</td></tr><tr><td><span class="tag t-ok">Documented</span></td><td>Agentic workflows (gh-aw): Markdown is compiled into GitHub Actions workflows; the agent job is read-only and writes go through safe outputs in separate jobs.</td></tr><tr><td><span class="tag t-ok">Documented</span></td><td>The assign-to-agent safe output (with custom-agent) and create-issue with assignees: copilot assign Copilot automatically.</td></tr><tr><td><span class="tag t-ok">Documented</span></td><td>PRs created with GITHUB_TOKEN do not trigger CI (cascade prevention); a PAT/GitHub App (GH_AW_CI_TRIGGER_TOKEN) is needed for chained signals.</td></tr><tr><td><span class="tag t-ok">Documented</span></td><td>Agent Merge fixes failed workflows and merge conflicts; needs the Enable automations policy; runs in a GitHub Actions environment.</td></tr><tr><td><span class="tag t-ok">Documented</span></td><td>A cloud agent session on GitHub Actions lasts at most 59 minutes; one branch and one PR per task.</td></tr><tr><td><span class="tag t-po">PoC</span></td><td>The full automatic chain 01 → 06 → telemetry → 01 has not been tested end to end in a real repository.</td></tr><tr><td><span class="tag t-po">PoC</span></td><td>The Requirements Agent running Spec Kit (speckit-* skills) inside an agentic workflow, and the gh-aw engine using the repo&#x27;s custom agents.</td></tr><tr><td><span class="tag t-po">PoC</span></td><td>Specialist push-to-pull-request-branch to a copilot/* branch while a Copilot session is still active (conflict risk).</td></tr><tr><td><span class="tag t-po">PoC</span></td><td>The Telemetry Agent reading Application Insights from the runner (MCP/KQL, OIDC, network).</td></tr><tr><td><span class="tag t-po">PoC</span></td><td>&#x27;Code review before security&#x27; can only be approximated: Copilot code review runs from the ruleset, not as a job in needs:.</td></tr><tr><td><span class="tag t-ds">Guide design</span></td><td>Signal/label names (requirement, observed, deploy-planned), retry budget 2, ## BLOCKED format, EARS template (via a Spec Kit preset/constitution).</td></tr><tr><td><span class="tag t-ds">Guide design</span></td><td>Azure Monitor Application Insights replaces New Relic from the reference image; both work.</td></tr></table></div>
+<h3>Sources (checked 17 December 2026)</h3><ol style="font-size:14px"><li><a href="https://github.github.com/gh-aw/introduction/how-they-work/" target="_blank" rel="noopener">Agentic workflows: How they work</a></li><li><a href="https://github.github.com/gh-aw/reference/safe-outputs/" target="_blank" rel="noopener">Agentic workflows: Safe Outputs</a></li><li><a href="https://github.github.com/gh-aw/reference/triggering-ci/" target="_blank" rel="noopener">Agentic workflows: Triggering CI</a></li><li><a href="https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github" target="_blank" rel="noopener">GitHub Copilot on GitHub.com (automations, Agent Merge, agentic workflows)</a></li><li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/use-copilot-agents/watch-and-fix-pull-requests" target="_blank" rel="noopener">Getting pull requests ready to merge with Agent Merge</a></li><li><a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations" target="_blank" rel="noopener">Risks and mitigations for Copilot cloud agent</a></li><li><a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/troubleshoot-cloud-agent" target="_blank" rel="noopener">Troubleshooting Copilot cloud agent</a></li><li><a href="https://docs.github.com/copilot/customizing-copilot/customizing-the-development-environment-for-copilot-coding-agent" target="_blank" rel="noopener">Configure the development environment for agents</a></li><li><a href="https://docs.github.com/copilot/concepts/agents/coding-agent/about-hooks" target="_blank" rel="noopener">Hooks for GitHub Copilot</a></li><li><a href="https://docs.github.com/en/copilot/reference/hooks-reference" target="_blank" rel="noopener">GitHub Copilot hooks reference</a></li><li><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration" target="_blank" rel="noopener">Custom agents configuration</a></li><li><a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills" target="_blank" rel="noopener">Adding agent skills</a></li><li><a href="https://docs.github.com/copilot/how-tos/custom-instructions/adding-repository-custom-instructions-for-github-copilot" target="_blank" rel="noopener">Adding repository custom instructions</a></li><li><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall" target="_blank" rel="noopener">Customizing or disabling the firewall</a></li><li><a href="https://docs.github.com/copilot/how-tos/agents/copilot-code-review/automatic-code-review" target="_blank" rel="noopener">Configuring code review by GitHub Copilot</a></li><li><a href="https://github.github.com/spec-kit/reference/agentic-sdd.html" target="_blank" rel="noopener">Spec Kit: Agentic SDD reference</a></li><li><a href="https://github.github.com/spec-kit/" target="_blank" rel="noopener">GitHub Spec Kit documentation</a></li><li><a href="https://github.com/microsoft/vscode-docs/blob/main/docs/agents/run/agent-harnesses.md" target="_blank" rel="noopener">VS Code docs: Choose an agent harness</a></li><li><a href="https://github.blog/ai-and-ml/github-copilot/beyond-code-generation-a-developers-guide-to-agentic-engineering/" target="_blank" rel="noopener">GitHub Blog: A developer&#x27;s guide to agentic engineering</a></li></ol></section>
+</main>
+<footer>Built from GitHub Docs, GitHub Agentic Workflows and Spec Kit documentation as of 17 December 2026. Items labeled PoC must be tested in a sandbox repository before production. Contoso Leave Portal is fictional.</footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+/* ---------- pipeline player ---------- */
+(function(){
+ const D=JSON.parse($('pipeData').textContent), ST=D.steps;
+ const WHO={agent:['Agent','#8b80ff'],human:['Human','#f0883e'],signal:['Signal','#f0883e']};
+ let idx=0,timer=null,playing=true,cur=[ST[0][0]].concat([]),raf=null;
+ const tok=$('ptok'); let tp=D.pts[ST[0][0]].slice();
+ function place(p){tok.setAttribute('transform','translate('+p[0]+','+p[1]+')');}
+ function move(from,to,path){
+   const pts=[from].concat(path||[]).concat([to]);
+   if(typeof requestAnimationFrame!=='function'){tp=to.slice();place(tp);return;}
+   let L=[],tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d;}
+   const dur=Math.min(1400,400+tot*0.9), t0=performance.now(); if(raf)cancelAnimationFrame(raf);
+   function f(now){let t=Math.min(1,(now-t0)/dur);t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let dist=t*tot,i=0;
+     while(i<L.length-1&&dist>L[i]){dist-=L[i];i++;} const r=L[i]?dist/L[i]:1;
+     tp=[pts[i][0]+(pts[i+1][0]-pts[i][0])*r,pts[i][1]+(pts[i+1][1]-pts[i][1])*r];place(tp);
+     if(t<1)raf=requestAnimationFrame(f);}
+   raf=requestAnimationFrame(f);
+ }
+ function detail(id){const rows=D.det[id]||[];const tb=$('dTbl');tb.innerHTML='';
+   rows.forEach(r=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=r[0];const b=document.createElement('td');b.textContent=r[1];tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr);});
+   const s=ST.find(x=>x[0]===id); $('dTitle').textContent=s?s[2]:id;}
+ function render(prev){
+   const s=ST[idx];
+   ST.forEach((x,i)=>{const el=$('p-'+x[0]); if(!el)return; el.classList.remove('active'); if(i<idx)el.classList.add('done'); else el.classList.remove('done');});
+   $('p-'+s[0]).classList.remove('done'); $('p-'+s[0]).classList.add('active');
+   $('loopln').classList.toggle('active', s[0]==='s_loop');
+   const w=WHO[s[4]]; $('pWho').textContent=w[0]; $('pWho').style.background=w[1]+'33'; $('pWho').style.color=w[1];
+   $('pNum').textContent='Step '+(idx+1)+' / '+ST.length; $('pTitle').textContent=s[2]; $('pBody').textContent=s[3];
+   $('pProg').style.width=((idx+1)/ST.length*100)+'%';
+   const to=D.pts[s[0]]; const key=(prev||'')+'>'+s[0]; move(tp,to,D.via[key]);
+   detail(s[0]);
+ }
+ function go(i){const prev=ST[idx][0]; idx=(i+ST.length)%ST.length; render(prev);}
+ function sp(){return +$('pSpeed').value;}
+ function play(){playing=true;$('pPlay').textContent='❚❚ Pause';$('pPlay').classList.add('on');clearInterval(timer);timer=setInterval(()=>go(idx+1),sp());}
+ function stop(){playing=false;$('pPlay').textContent='▶ Play';$('pPlay').classList.remove('on');clearInterval(timer);}
+ $('pPlay').addEventListener('click',()=>playing?stop():play());
+ $('pNext').addEventListener('click',()=>{stop();go(idx+1);});
+ $('pPrev').addEventListener('click',()=>{stop();go(idx-1);});
+ $('pReset').addEventListener('click',()=>{idx=0;tp=D.pts[ST[0][0]].slice();render();play();});
+ $('pSpeed').addEventListener('change',()=>{if(playing)play();});
+ ST.forEach((s,i)=>{const el=$('p-'+s[0]); if(el)el.addEventListener('click',()=>{stop();const prev=ST[idx][0];idx=i;render(prev);});});
+ place(tp); render(); play();
+})();
+/* ---------- generic players ---------- */
+function Player(px){
+ const D=JSON.parse($(px+'-data').textContent); let sc=0, idx=0, timer=null, playing=false;
+ const tok=$(px+'-tok'), trails=$(px+'-trails');
+ function steps(){return D.scen[sc];}
+ function node(id){return $(D.prefix+id);}
+ function render(){
+   const S=steps(); trails.innerHTML='';
+   Object.keys(D.pos).forEach(k=>{const n=node(k); if(n)n.classList.remove('active','err','ok','done');});
+   for(let i=0;i<=idx;i++){const s=S[i]; if(i<idx)node(s.n).classList.add('done');
+     if(i>0){const a=D.pos[S[i-1].n], b=D.pos[s.n]; if(a[0]!==b[0]||a[1]!==b[1]){
+       const mx=(a[0]+b[0])/2+(a[1]===b[1]?0:18), my=(a[1]+b[1])/2-(a[1]===b[1]?34:0);
+       const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+       p.setAttribute('d','M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1]);
+       p.setAttribute('class','trail'+(s.k==='err'?' e':'')+(i<idx-2?' old':'')); trails.appendChild(p);}}}
+   const s=S[idx], n=node(s.n); n.classList.remove('done'); n.classList.add(s.k==='err'?'err':(s.k==='ok'?'ok':'active'));
+   const p=D.pos[s.n]; tok.style.transform='translate('+p[0]+'px,'+(p[1]-30)+'px)';
+   tok.setAttribute('class','tok2'+(s.k==='err'?' e':(s.k==='ok'?' k':'')));
+   const src=D.src[s.src]||['',"#8b949e"]; const b=$(px+'-src'); b.textContent=src[0]; b.style.background=src[1]+'33'; b.style.color=src[1];
+   $(px+'-num').textContent='Step '+(idx+1)+' / '+S.length; $(px+'-title').textContent=s.t; $(px+'-body').textContent=s.b||'';
+   $(px+'-cap').className='cap2'+(s.k==='err'?' e':(s.k==='ok'?' k':''));
+   $(px+'-prog').style.width=((idx+1)/S.length*100)+'%';
+   const lg=$(px+'-log'); lg.innerHTML='';
+   for(let i=0;i<=idx;i++){S[i].log.forEach(l=>{const d=document.createElement('div'); d.textContent=l; d.className=(i===idx?'cur':'')+(i===idx&&S[i].k==='err'?' e':'')+(i===idx&&S[i].k==='ok'?' k':''); lg.appendChild(d);});}
+   lg.scrollTop=lg.scrollHeight;
+ }
+ function go(i){const S=steps(); if(i>=S.length){ if(playing){idx=0;} else return;} else idx=Math.max(0,i); render();}
+ function sp(){return +$(px+'-speed').value;}
+ function play(){playing=true;$(px+'-play').textContent='❚❚ Pause';$(px+'-play').classList.add('on');clearInterval(timer);timer=setInterval(()=>{if(idx>=steps().length-1){stop();return;}go(idx+1);},sp());}
+ function stop(){playing=false;$(px+'-play').textContent='▶ Play';$(px+'-play').classList.remove('on');clearInterval(timer);}
+ $(px+'-play').addEventListener('click',()=>{if(playing)stop();else{if(idx>=steps().length-1){idx=0;render();}play();}});
+ $(px+'-next').addEventListener('click',()=>{stop();go(Math.min(idx+1,steps().length-1));});
+ $(px+'-prev').addEventListener('click',()=>{stop();go(idx-1);});
+ $(px+'-reset').addEventListener('click',()=>{idx=0;render();play();});
+ $(px+'-speed').addEventListener('change',()=>{if(playing)play();});
+ document.querySelectorAll('[data-scn-for="'+px+'"]').forEach(b=>b.addEventListener('click',()=>{
+   document.querySelectorAll('[data-scn-for="'+px+'"]').forEach(x=>x.classList.toggle('cur',x===b)); sc=+b.dataset.i; idx=0; render(); play();}));
+ render();
+ const root=$(px+'-root');
+ if('IntersectionObserver' in window){let started=false;const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!started){started=true;play();}});},{threshold:.25});io.observe(root);} else play();
+ return {render,go,play,stop,get idx(){return idx},get sc(){return sc}};
+}
+window.__players={map:Player('map'),err:Player('err')};
+/* tabs, copy, runbook */
+function tabify(sel,attr){document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{
+  const id=b.getAttribute(attr); b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('cur',x===b));
+  const pane=document.getElementById(id); pane.parentNode.querySelectorAll(':scope > .pane').forEach(p=>p.classList.toggle('cur',p===pane));}));}
+tabify('#pbtabs button','data-pane'); tabify('.tree button','data-file');
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const t=document.getElementById(b.dataset.copy).textContent;
+  const done=()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1500);};
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,()=>{fb(t);done();});}else{fb(t);done();}}));
+function fb(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
+document.querySelectorAll('#rb input').forEach(c=>c.addEventListener('change',()=>c.closest('li').classList.toggle('done',c.checked)));
+})();
+</script>
+</body></html>
