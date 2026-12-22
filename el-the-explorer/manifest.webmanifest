@@ -1,0 +1,23 @@
+{
+ "name": "El the Explorer",
+ "short_name": "El Explorer",
+ "description": "El the Explorer: an interactive comic adventure around the world for kids aged 10 to 15, with 12 places, 60 challenges, music and MAI-Voice narration.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#38bdf8",
+ "theme_color": "#38bdf8",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
