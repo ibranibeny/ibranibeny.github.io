@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#38bdf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="El Explorer">
+<meta name="description" content="El the Explorer: an interactive comic adventure around the world for kids aged 10 to 15, with 12 places, 60 challenges, music and MAI-Voice narration.">
+<title>El the Explorer</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ibranibeny.github.io/el-the-explorer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="El the Explorer">
+<meta property="og:description" content="El the Explorer: an interactive comic adventure around the world for kids aged 10 to 15, with 12 places, 60 challenges, music and MAI-Voice narration.">
+<meta property="og:url" content="https://ibranibeny.github.io/el-the-explorer/">
+<meta property="og:image" content="https://ibranibeny.github.io/el-the-explorer/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="app.css?v=1c0c20e1">
+</head>
+<body>
+<div class="loading" id="loading" role="status">Loading El the Explorer…</div>
+<div id="app">
+  <div class="sky" aria-hidden="true"></div>
+
+  <section id="scr-title" class="screen" aria-label="Title">
+    <div class="cover" id="cover" role="img" aria-label="El, Pip the owl and Rascal the raccoon in front of a globe with famous places"></div>
+    <div class="title-top">
+      <svg class="logo" viewBox="0 0 640 200" role="img" aria-label="El the Explorer">
+        <defs><linearGradient id="lg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a3"/><stop offset=".55" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>
+        <g transform="rotate(-3 320 100)" font-family="Avenir Next, Arial Rounded MT Bold, Segoe UI Black, Arial Black, sans-serif" font-weight="900" text-anchor="middle">
+          <text x="320" y="70" font-size="52" fill="#1b1530" stroke="#1b1530" stroke-width="12" stroke-linejoin="round" dy="6">El the</text>
+          <text x="320" y="70" font-size="52" fill="#ffffff" stroke="#1b1530" stroke-width="10" stroke-linejoin="round" paint-order="stroke">El the</text>
+          <text x="320" y="176" font-size="108" fill="#1b1530" stroke="#1b1530" stroke-width="16" stroke-linejoin="round" dy="9" letter-spacing="2">EXPLORER</text>
+          <text x="320" y="176" font-size="108" fill="url(#lg-gold)" stroke="#1b1530" stroke-width="12" stroke-linejoin="round" paint-order="stroke" letter-spacing="2">EXPLORER</text>
+        </g>
+      </svg>
+      <div><span class="tagline">🌍 A comic adventure around the world · 12 places · 60 challenges</span></div>
+    </div>
+    <div class="title-bottom">
+      <button class="btn big go" id="b-start">▶ Start the adventure</button>
+      <div class="row">
+        <button class="btn alt small" id="b-map">🗺️ World map</button>
+        <button class="btn alt small" id="b-pass">🛂 Passport</button>
+        <button class="btn alt small" data-act="settings">⚙️ Settings</button>
+      </div>
+      <button class="link" id="b-grown">For grown-ups</button>
+    </div>
+  </section>
+
+  <section id="scr-name" class="screen" aria-label="Your name">
+    <div class="center-card">
+      <img class="pipbig pipbob" id="name-pip" alt="Pip, a little brass clockwork owl">
+      <h2>Hello, explorer!</h2>
+      <p class="say" id="name-say">I'm Pip. What should I call you?</p>
+      <label class="sr" for="name-in">Your explorer name</label>
+      <input class="namein" id="name-in" maxlength="18" placeholder="Your name" autocomplete="off" enterkeyhint="go">
+      <div class="row-c"><button class="btn go" id="name-go">Let's go! ▶</button><button class="btn alt small" id="name-skip">Skip</button></div>
+      <p class="note">🔒 Your name stays on this device. Nothing is sent anywhere.</p>
+    </div>
+  </section>
+
+  <section id="scr-comic" class="screen" aria-label="Comic">
+    <header class="topbar">
+      <button class="ibtn" data-act="map" aria-label="World map">🗺️</button>
+      <div class="tt"><div class="t1" id="c-t1"></div><div class="t2" id="c-t2"></div></div>
+      <button class="ibtn" data-act="music" aria-label="Music on or off">🎵</button>
+      <button class="ibtn" data-act="settings" aria-label="Settings">⚙️</button>
+      <div class="timebar" aria-hidden="true"><i></i></div>
+    </header>
+    <div class="comic-wrap" id="comic-wrap">
+      <div class="panel" id="panel" role="img" aria-label="Comic panel">
+        <div class="art"><img id="panel-img" alt=""></div>
+        <div class="chars" id="panel-chars"></div>
+        <div class="sfx" id="panel-sfx" aria-hidden="true"></div>
+        <div class="letter" id="panel-letter"></div>
+      </div>
+      <div class="bubble" id="bubble" aria-live="polite">
+        <div class="avatar" id="bub-av" aria-hidden="true"></div>
+        <div><div class="bub-who" id="bub-who"></div><div class="bub-text say" id="bub-text"></div></div>
+      </div>
+      <div class="dots" id="c-dots" aria-hidden="true"></div>
+      <div class="controls">
+        <button class="ibtn" id="c-prev" aria-label="Previous panel">◀</button>
+        <button class="ibtn" id="c-say" aria-label="Read this panel aloud">🔊</button>
+        <button class="btn go next" id="c-next">Next ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-map" class="screen" aria-label="World map">
+    <header class="topbar">
+      <button class="ibtn" data-act="title" aria-label="Title screen">🏠</button>
+      <div class="tt"><div class="t1">World Map</div><div class="t2" id="m-sub">Pick your next stop</div></div>
+      <button class="ibtn" data-act="music" aria-label="Music on or off">🎵</button>
+      <button class="ibtn" data-act="settings" aria-label="Settings">⚙️</button>
+      <div class="timebar" aria-hidden="true"><i></i></div>
+    </header>
+    <div class="mapbar">
+      <div class="gems" id="m-gems" aria-label="Crystals collected"></div>
+      <div class="statpill" id="m-stars">⭐ 0</div>
+      <button class="btn alt small" id="m-pass">🛂 Passport</button>
+    </div>
+    <div class="scroll" id="m-scroll">
+      <div class="mapbox"><div class="map-scroll" id="map-scroll"><div class="map-inner" id="map-inner"></div></div></div>
+      <div class="journey" id="journey"></div>
+    </div>
+  </section>
+
+  <section id="scr-explore" class="screen" aria-label="Explore">
+    <header class="topbar">
+      <button class="ibtn" data-act="map" aria-label="World map">🗺️</button>
+      <div class="tt"><div class="t1" id="x-t1"></div><div class="t2">🔎 Explore: tap the glowing spots</div></div>
+      <button class="ibtn" data-act="music" aria-label="Music on or off">🎵</button>
+      <button class="ibtn" data-act="settings" aria-label="Settings">⚙️</button>
+      <div class="timebar" aria-hidden="true"><i></i></div>
+    </header>
+    <div class="explore-wrap scroll" id="x-wrap">
+      <div class="scene" id="x-scene"><img id="x-img" alt=""></div>
+      <div class="explore-side">
+        <div class="hint" id="x-count"></div>
+        <div class="objchips" id="x-chips"></div>
+        <div class="explore-go"><button class="btn go" id="x-go">Start the challenges ▶</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-chal" class="screen" aria-label="Challenge">
+    <header class="topbar">
+      <button class="ibtn" data-act="map" aria-label="World map">🗺️</button>
+      <div class="tt"><div class="t1" id="q-t1"></div><div class="t2" id="q-t2"></div></div>
+      <button class="ibtn" data-act="music" aria-label="Music on or off">🎵</button>
+      <button class="ibtn" data-act="settings" aria-label="Settings">⚙️</button>
+      <div class="timebar" aria-hidden="true"><i></i></div>
+    </header>
+    <div class="pips" id="q-pips" aria-label="Challenge progress"></div>
+    <div class="ch-wrap" id="q-wrap">
+      <div class="q-card">
+        <img class="pipav pipbob" id="q-pip" alt="">
+        <div class="q-bub"><span class="q-kind" id="q-kind"></span>
+          <div class="q-row"><div class="q-text say" id="q-text" aria-live="polite"></div><button class="ibtn" id="q-say" aria-label="Read the question aloud">🔊</button></div>
+        </div>
+      </div>
+      <div class="q-body" id="q-body"></div>
+    </div>
+    <div class="feedback" id="fb" role="dialog" aria-live="assertive">
+      <div class="fb" id="fb-box">
+        <div class="fb-head"><span class="fb-icon" id="fb-icon"></span><span class="fb-title" id="fb-title"></span><span class="fb-stars" id="fb-stars"></span></div>
+        <p class="fb-text say" id="fb-text"></p>
+        <div class="fb-extra" id="fb-extra"></div>
+        <div class="fb-acts"><button class="ibtn" id="fb-say" aria-label="Read aloud again">🔊</button><button class="btn go" id="fb-btn">Next ▶</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-crystal" class="screen" aria-label="Crystal">
+    <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+    <div class="crystal-wrap">
+      <div id="cr-gem"></div>
+      <h2 class="bigtitle" id="cr-title"></h2>
+      <div class="stars-row" id="cr-stars"></div>
+      <p class="tagline" id="cr-sub"></p>
+      <button class="btn go big" id="cr-go">Continue ▶</button>
+    </div>
+  </section>
+
+  <section id="scr-break" class="screen" aria-label="Brain break">
+    <header class="topbar"><div class="tt"><div class="t1">Brain break 🧠</div><div class="t2">Move, breathe, reset</div></div><button class="btn alt small" id="br-skip">Skip ⏭</button></header>
+    <div class="break-wrap" id="br-wrap"></div>
+  </section>
+
+  <section id="scr-pass" class="screen" aria-label="Passport">
+    <header class="topbar">
+      <button class="ibtn" data-act="back" aria-label="Back">◀</button>
+      <div class="tt"><div class="t1">My Explorer Passport</div><div class="t2" id="p-sub"></div></div>
+      <button class="ibtn" data-act="settings" aria-label="Settings">⚙️</button>
+    </header>
+    <div class="scroll" id="p-scroll"></div>
+  </section>
+
+  <section id="scr-cert" class="screen" aria-label="Certificate">
+    <header class="topbar no-print">
+      <button class="ibtn" data-act="map" aria-label="World map">🗺️</button>
+      <div class="tt"><div class="t1">Certificate</div></div>
+      <button class="ibtn" id="cert-print" aria-label="Print">🖨️</button>
+    </header>
+    <div class="scroll" style="display:flex"><div class="cert" id="cert"></div></div>
+  </section>
+</div>
+<div class="backdrop" id="modal"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=9fb6113e"></script>
+<script src="app.js?v=848c2ef0"></script>
+</body>
+</html>
